@@ -400,7 +400,8 @@ def test_personalized_checkout_drops_returns_adds_preview():
     b = build_sales_leaks(_eval(), _PERSONALIZED_CFG, None)
     co = next(l for l in b["leaks"] if l["id"] == "checkout_abandonment")
     txt = " ".join(_texts(co["steps"])).lower()
-    assert "preview" in txt or "proof" in txt           # trust substitute for no-returns
+    assert "photo of a finished" in txt                 # show what they'll get
+    assert "proof before" not in txt and "remake" not in txt  # never invent a policy
     assert "personaliz" in txt                          # the form-friction lever
     # never tells a no-returns store to "add a returns guarantee"
     assert "returns/guarantee" not in txt
@@ -411,7 +412,8 @@ def test_personalized_leaky_product_drops_generic_returns():
     b = build_sales_leaks(_eval(), _PERSONALIZED_CFG, None)
     prod = next(l for l in b["leaks"] if l["id"].startswith("leaky_product:"))
     txt = " ".join(_texts(prod["steps"])).lower()
-    assert "preview" in txt or "proof" in txt
+    assert "photo of a finished" in txt
+    assert "proof before" not in txt and "remake" not in txt
     assert "returns / satisfaction guarantee" not in txt
 
 

@@ -181,11 +181,11 @@ def _leak_checkout(account: dict, profile: dict = None, funnel: dict = None) -> 
             "defaults; validate inline so no one hits 'go back and fix it' at the end.",
             "If you don't already offer them, add Apple Pay / Google Pay / Shop Pay — on "
             "mobile they skip the address/form slog. (Already have them? Tick this off.)",
-            "You can't take returns on personalized goods, so sell TRUST instead: a preview "
-            "or 'we email a proof before we print' promise, right by the Add-to-Cart and "
-            "Pay buttons.",
-            "Back it with a 'we remake any mistake of ours free' guarantee — reassurance "
-            "without being a returns policy.",
+            "Show exactly what they'll get: a clear photo of a finished item with a real "
+            "name, right next to the name field.",
+            "Only promise what you actually do. If you really check names before the order "
+            "goes to the maker, or fix your own mistakes free, say so by the Pay button. "
+            "If you don't, don't claim it.",
             "Quick checks (most stores already have these): free-shipping shown up front, "
             "guest checkout on, one-page checkout, abandoned-cart email live.",
         ]
@@ -311,10 +311,10 @@ def _leak_leaky_products(results: list, account: dict, profile: dict = None,
             steps = [
                 f"Open {r.get('url','the page')} on a phone and buy it yourself — watch the "
                 "personalization step for friction.",
-                "Add a preview / 'proof before we print' so the buyer can trust what they'll "
-                "get — with no returns, they need to see it before paying.",
-                "Make price, FREE shipping and 'we remake any error free' impossible to miss "
-                "above the fold.",
+                "Show exactly what they'll get: a clear photo of a finished item with a real "
+                "name, right next to the name field.",
+                "Make the price, free shipping and the Christmas order-by date impossible to "
+                "miss above the fold. Only state promises you actually keep.",
                 "Add 3–5 real customer reviews near the Add-to-Cart button — social proof "
                 "closes personalized carts.",
             ]
@@ -326,8 +326,8 @@ def _leak_leaky_products(results: list, account: dict, profile: dict = None,
                 "State the returns / satisfaction guarantee on the page, not buried in a footer link.",
             ]
             if _BOOK_RE.search(_label(r)):
-                steps.insert(1, "BOOKS: add a personalization preview or a 'free proof before we "
-                                "print' promise — the missing preview is your known book leak.")
+                steps.insert(1, "BOOKS: show a sample page with a real child's name; "
+                                "the missing preview is your known book leak.")
         out.append({
             "id": "leaky_product:" + (r.get("url") or _label(r)),
             "category": "conversion",
@@ -1434,8 +1434,9 @@ _MOMENTUM = [
      "why": "Public replies build trust and show the store is alive.",
      "how": ["Find one recent review (good or bad) and reply briefly and warmly."]},
     {"title": "Add one trust line to a product page", "minutes": 10,
-     "why": "A single reassurance ('Ships in 2 days • Easy returns') lifts conversion.",
-     "how": ["Add a short trust line right under the Add-to-Cart button on one page."]},
+     "why": "A single true reassurance ('Free shipping to the USA') lifts conversion.",
+     "how": ["Add a short trust line right under the Add-to-Cart button on one page. "
+             "Use only something that is true for that product."]},
     {"title": "Screenshot your checkout on a phone", "minutes": 10,
      "why": "You can't fix a leak you haven't watched happen.",
      "how": ["Start a real purchase on your phone; screenshot every step; note friction."]},
