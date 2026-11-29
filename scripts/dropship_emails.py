@@ -11,8 +11,7 @@ Settings in /var/www/seo/.env:
     DROPSHIP_SMTP_PASSWORD=the 16-letter Gmail app password
 
 The first run sends nothing: it only remembers "from now on", so old orders are never
-emailed. `--test` emails the most recent paid order (marked TEST) without recording it;
-`--check` shows Gmail's answers step by step (never the password) when sending fails.
+emailed. `--test` emails the most recent paid order (marked TEST) without recording it.
 Read-only toward Magento.
 """
 import argparse
@@ -103,61 +102,10 @@ def send(subj, text, body):
     msg["Subject"], msg["From"], msg["To"] = subj, f"Alphabet Trains Orders <{user}>", to
     msg.set_content(text)
     msg.add_alternative(body, subtype="html")
-    host = os.environ.get("DROPSHIP_SMTP_HOST", "smtp.gmail.com")
-    errors = []
-    for port in (587, 465):      # Gmail takes either; some servers can use only one
-        try:
-            s = _connect(host, port)
-            try:
-                s.login(user, pwd)
-                s.send_message(msg)
-            finally:
-                try:
-                    s.quit()        # a failed goodbye after sending must not send it twice
-                except Exception:
-                    pass
-            return
-        except smtplib.SMTPAuthenticationError:
-            raise                 # wrong address or app password: another port won't help
-        except (OSError, smtplib.SMTPException) as e:
-            errors.append(f"port {port}: {e!r}")
-    raise RuntimeError("Could not send through Gmail. " + "; ".join(errors))
-
-
-def _connect(host, port):
-    if port == 465:
-        return smtplib.SMTP_SSL(host, 465, timeout=30)
-    s = smtplib.SMTP(host, 587, timeout=30)
-    s.ehlo()
-    s.starttls()
-    s.ehlo()
-    return s
-
-
-def check():
-    """Show Gmail's answers step by step (never the password) to find why sending fails."""
-    user = os.environ.get("DROPSHIP_SMTP_USER", "").strip()
-    pwd = os.environ.get("DROPSHIP_SMTP_PASSWORD", "").replace(" ", "").strip()
-    print("sending account:", user, "| app password length:", len(pwd))
-    host = os.environ.get("DROPSHIP_SMTP_HOST", "smtp.gmail.com")
-    for port in (587, 465):
-        print(f"--- port {port}")
-        try:
-            s = _connect(host, port)
-            print("connected; Gmail offers:", s.esmtp_features.get("auth", "(no login offered)"))
-            try:
-                code, resp = s.login(user, pwd)
-                print("LOGIN OK:", code, resp.decode(errors="replace"))
-            except smtplib.SMTPAuthenticationError as e:
-                print("LOGIN REFUSED:", e.smtp_code, e.smtp_error.decode(errors="replace"))
-            except Exception as e:
-                print("LOGIN FAILED:", repr(e))
-            try:
-                s.quit()
-            except Exception:
-                pass
-        except Exception as e:
-            print("CONNECT FAILED:", repr(e))
+    with smtplib.SMTP(os.environ.get("DROPSHIP_SMTP_HOST", "smtp.gmail.com"), 587, timeout=30) as s:
+        s.starttls()
+        s.login(user, pwd)
+        s.send_message(msg)
 
 
 def email_order(o, test=False):
@@ -171,11 +119,7 @@ def email_order(o, test=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true", help="email the latest paid order once, marked TEST")
-    ap.add_argument("--check", action="store_true", help="show Gmail's answers to find a sending problem")
     args = ap.parse_args()
-    if args.check:
-        check()
-        return
     mc = MagentoClient()
     if args.test:
         since = (datetime.now(timezone.utc) - timedelta(days=10)).strftime("%Y-%m-%d %H:%M:%S")
