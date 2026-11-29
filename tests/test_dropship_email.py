@@ -1,0 +1,36 @@
+"""Drop-ship order emails: maker split, no prices, options shown, HTML escaped."""
+from src.analysis.dropship_email import maker_of, render, split_by_maker, subject
+
+TRAIN = {"sku": "6-letter-name-train", "name": "Maple Landmark's 6 Letter Alphabet Name Train", "qty": 1.0,
+         "price": 44.99, "options": ["Color: Primary", "Name to Spell?: WALKER", "Engine: None"]}
+
+
+def test_makers():
+    assert maker_of("6-letter-name-train", "Maple Landmark's 6 Letter Alphabet Name Train") == "Maple Landmark"
+    assert maker_of("42452Mapl", "Kids Puzzle - Fire Truck") == "Maple Landmark"
+    assert maker_of("WB0688", "EZ Clean Birch Changing Cabinet") == "Whitney Brothers"
+    assert maker_of("CH4049", "Whitney Plus Two Tub Sand & Water Table") == "Whitney Brothers"
+    assert maker_of("G6704", "Guidecraft Peekaboo Lock Boxes") == "Guidecraft"
+    assert maker_of("61316", "Carpets for kids Flower Power Seating Rug 6ft x 9ft") == "Carpets for Kids"
+    assert maker_of("XYZ", "Mystery item").startswith("Other")
+
+
+def test_one_email_per_maker():
+    order = {"number": "2000010253", "items": [TRAIN, {"sku": "G6704", "name": "Guidecraft Lock Boxes", "qty": 2}]}
+    parts = split_by_maker(order)
+    assert list(parts) == ["Maple Landmark", "Guidecraft"]
+    assert subject("2000010253", "Guidecraft", parts["Guidecraft"]) == "Order 2000010253: Guidecraft (2 items)"
+
+
+def test_render_has_name_and_no_prices():
+    text, body = render("2000010253", "Maple Landmark", [TRAIN])
+    for out in (text, body):
+        assert "6-letter-name-train" in out and "WALKER" in out and "Primary" in out
+        assert "44.99" not in out and "$" not in out
+    assert "<table" in body and ">SKU<" in body and ">Qty<" in body and ">1<" in body
+
+
+def test_render_escapes_customer_text():
+    item = dict(TRAIN, options=["Name to Spell?: <b>X</b>"])
+    _, body = render("1", "Maple Landmark", [item])
+    assert "<b>X</b>" not in body and "&lt;b&gt;X&lt;/b&gt;" in body

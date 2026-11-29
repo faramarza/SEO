@@ -48,9 +48,11 @@ def load_awin(path):
 _OPT_CACHE = {}
 
 
-def chosen_options(mc, sku, item):
+def chosen_options(mc, sku, item, include_text=False):
     """The customer's chosen custom options as "Title: Value" text. Magento's order
-    API gives only ids, so titles come from GET /products/{sku}/options (cached)."""
+    API gives only ids, so titles come from GET /products/{sku}/options (cached).
+    Typed text (the name to spell) is hidden unless include_text: reports don't need
+    it, drop-ship emails do."""
     sel = (((item.get("product_option") or {}).get("extension_attributes") or {}).get("custom_options") or [])
     if not sel:
         return []
@@ -69,7 +71,7 @@ def chosen_options(mc, sku, item):
         vals = {str(v.get("option_type_id")): v.get("title", "") for v in d.get("values") or []}
         raw = str(s_.get("option_value") or "")
         if d.get("type") in ("field", "area"):
-            out.append(f"{d.get('title', '')}: (typed text)")
+            out.append(f"{d.get('title', '')}: {raw if include_text else '(typed text)'}")
             continue
         for v in [x for x in raw.split(",") if x]:
             out.append(f"{d.get('title', '')}: {vals.get(v, v)}")
