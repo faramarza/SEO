@@ -47,27 +47,68 @@ def subject(number: str, maker: str, items: list) -> str:
     return f"Order {number}: {maker} ({_qty(n)} item{'' if n == 1 else 's'})"
 
 
-def render(number: str, maker: str, items: list) -> tuple[str, str]:
-    """(plain text, html) for one maker's part of one order. Pure."""
-    lines = [f"Order {number}", ""]
+COUNTRIES = {"US": "United States", "CA": "Canada", "GB": "United Kingdom", "AU": "Australia"}
+
+
+def address_lines(a: dict) -> list:
+    """Magento shipping address -> printable lines, like the customer email. Pure."""
+    if not a:
+        return []
+    name = " ".join(x for x in (a.get("firstname"), a.get("middlename"), a.get("lastname")) if x)
+    street = [x for x in (a.get("street") or []) if x]
+    city = ", ".join(x for x in (a.get("city"), a.get("region")) if x)
+    city = f"{city}, {a['postcode']}" if a.get("postcode") else city
+    out = [x for x in [name, a.get("company")] if x] + street + [city]
+    out.append(COUNTRIES.get(a.get("country_id"), a.get("country_id") or ""))
+    if a.get("telephone"):
+        out.append(f"T: {a['telephone']}")
+    return [x for x in out if x]
+
+
+def _split_opt(o: str) -> tuple[str, str]:
+    t, sep, v = str(o).partition(": ")
+    return (t, v) if sep else ("", t)
+
+
+def render(number: str, maker: str, items: list, address: dict = None) -> tuple[str, str]:
+    """(plain text, html) for one maker's part of one order: order number, shipping
+    address, then each item with SKU, every option and quantity. No prices. Pure."""
+    addr = address_lines(address or {})
+    lines = [f"Order #: {number}", ""]
+    if addr:
+        lines += ["SHIPPING ADDRESS"] + addr + [""]
     for it in items:
-        lines.append(f"{_qty(it.get('qty'))} x {it.get('name', '')}  (SKU {it.get('sku', '')})")
-        lines += [f"    {o}" for o in it.get("options") or []]
-    text = "\n".join(lines) + "\n"
+        lines.append(f"{_qty(it.get('qty'))} x {it.get('name', '')}")
+        lines.append(f"    SKU: {it.get('sku', '')}")
+        for o in it.get("options") or []:
+            t, v = _split_opt(o)
+            lines.append(f"    {t}: {v}" if t else f"    {v}")
+        lines.append("")
+    text = "\n".join(lines)
     e = html.escape
-    rows = "".join(
-        f"<tr><td style='{_TD}'>{e(str(it.get('sku', '')))}</td>"
-        f"<td style='{_TD}'><b>{e(str(it.get('name', '')))}</b>"
-        + "".join(f"<br><span style='font-size:13px;color:#333'>{e(o)}</span>" for o in it.get("options") or [])
-        + f"</td><td style='{_TD};text-align:center'>{e(_qty(it.get('qty')))}</td></tr>"
-        for it in items)
-    body = (f"<div style='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111'>"
-            f"<p style='font-size:16px;margin:0 0 10px'><b>Order {e(str(number))}</b></p>"
-            f"<table style='border-collapse:collapse;min-width:420px'>"
-            f"<tr><th style='{_TH}'>SKU</th><th style='{_TH}'>Product</th><th style='{_TH}'>Qty</th></tr>"
-            f"{rows}</table></div>")
+    rows = ""
+    for it in items:
+        img = (f"<img src='{e(it['image'])}' width='90' style='display:block;max-width:90px'>"
+               if it.get("image") else "")
+        opts = "".join(f"<div style='margin-top:6px'><b><i>{e(t)}</i></b><br>{e(v)}</div>" if t
+                       else f"<div style='margin-top:6px'>{e(v)}</div>"
+                       for t, v in (_split_opt(o) for o in it.get("options") or []))
+        rows += (f"<tr><td style='{_CELL};width:100px'>{img}</td>"
+                 f"<td style='{_CELL}'><b>{e(str(it.get('name', '')))}</b>"
+                 f"<div style='margin-top:4px'>SKU: {e(str(it.get('sku', '')))}</div>{opts}</td>"
+                 f"<td style='{_CELL};text-align:center;width:50px'>{e(_qty(it.get('qty')))}</td></tr>")
+    addr_html = "<br>".join(e(x) for x in addr)
+    body = (f"<div style='font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#111'>"
+            f"<table style='border-collapse:collapse;width:100%;max-width:640px;margin-bottom:6px'><tr>"
+            f"<td style='vertical-align:top;padding:0 20px 8px 0'><b>SUMMARY</b><br>Order #: {e(str(number))}</td>"
+            f"<td style='vertical-align:top;padding:0 0 8px 0'>"
+            + (f"<b>SHIPPING ADDRESS</b><br>{addr_html}" if addr else "")
+            + "</td></tr></table>"
+            f"<table style='border-collapse:collapse;width:100%;max-width:640px;border:1px solid #111'>"
+            f"<tr><th colspan='2' style='{_HEAD};text-align:left'>Items</th>"
+            f"<th style='{_HEAD};text-align:center'>Qty</th></tr>{rows}</table></div>")
     return text, body
 
 
-_TD = "border:1px solid #999;padding:6px 10px;vertical-align:top"
-_TH = "border:1px solid #999;padding:6px 10px;background:#eee;text-align:left"
+_CELL = "padding:10px;vertical-align:top"
+_HEAD = "padding:10px;border-bottom:1px solid #111"

@@ -27,7 +27,18 @@ def test_render_has_name_and_no_prices():
     for out in (text, body):
         assert "6-letter-name-train" in out and "WALKER" in out and "Primary" in out
         assert "44.99" not in out and "$" not in out
-    assert "<table" in body and ">SKU<" in body and ">Qty<" in body and ">1<" in body
+    assert "<table" in body and ">Items<" in body and ">Qty<" in body and ">1<" in body
+
+
+def test_address_and_option_layout():
+    addr = {"firstname": "Susan", "middlename": "S", "lastname": "Marinelli", "street": ["7021 Rue de Marquis"],
+            "city": "Naples", "region": "Florida", "postcode": "34108", "country_id": "US", "telephone": "8605550100"}
+    text, body = render("2000010248", "Maple Landmark", [dict(TRAIN, image="https://x/a.jpg")], addr)
+    assert "Susan S Marinelli" in body and "Naples, Florida, 34108" in body and "United States" in body
+    assert "T: 8605550100" in body and "Order #: 2000010248" in body and "SHIPPING ADDRESS" in body
+    assert "<b><i>Name to Spell?</i></b><br>WALKER" in body and "SKU: 6-letter-name-train" in body
+    assert "<img src='https://x/a.jpg'" in body
+    assert "Naples, Florida, 34108" in text and "Name to Spell?: WALKER" in text
 
 
 def test_render_escapes_customer_text():

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Email a clean drop-ship note for every new paid order: one email per maker, with
-only SKU, product (plus the customer's choices, like the name to spell) and quantity.
+the order number, shipping address, and each item with SKU, every option and quantity.
 No prices. Cron, every 10 minutes:
 
     */10 * * * * cd /var/www/seo && venv/bin/python scripts/dropship_emails.py
@@ -50,6 +50,22 @@ def save_state(state):
     os.replace(tmp, STATE)
 
 
+_IMG = {}
+
+
+def image_url(mc, sku):
+    """The product's main picture (cached); empty if Magento has none."""
+    if sku not in _IMG:
+        try:
+            p = mc._req("GET", "/products/" + str(sku).replace("/", "%2F").replace(" ", "%20")) or {}
+            imgs = p.get("media_gallery_entries") or []
+            main = next((m for m in imgs if "image" in (m.get("types") or [])), imgs[0] if imgs else None)
+            _IMG[sku] = mc.media_base_url() + main["file"] if main and main.get("file") else ""
+        except Exception:
+            _IMG[sku] = ""
+    return _IMG[sku]
+
+
 def recent_orders(mc, since_utc):
     """Orders created at or after since_utc ('YYYY-MM-DD HH:MM:SS', UTC), oldest first."""
     start = (datetime.strptime(since_utc[:10], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -61,11 +77,14 @@ def recent_orders(mc, since_utc):
         for o in data.get("items") or []:
             if (o.get("created_at") or "") < since_utc:
                 continue
+            ships = ((o.get("extension_attributes") or {}).get("shipping_assignments") or [{}])
             out.append({"number": o.get("increment_id"), "status": o.get("status") or "",
                         "created": o.get("created_at") or "",
+                        "address": ((ships[0].get("shipping") or {}).get("address") or {}),
                         "items": [{"sku": it.get("sku", ""), "name": it.get("name", ""),
                                    "qty": float(it.get("qty_ordered") or 0),
-                                   "options": chosen_options(mc, it.get("sku", ""), it, include_text=True)}
+                                   "options": chosen_options(mc, it.get("sku", ""), it, include_text=True),
+                                   "image": image_url(mc, it.get("sku", ""))}
                                   for it in o.get("items") or [] if not it.get("parent_item_id")]})
         if not data.get("items") or page * 100 >= int(data.get("total_count") or 0):
             break
@@ -91,7 +110,7 @@ def send(subj, text, body):
 
 def email_order(o, test=False):
     for maker, items in split_by_maker(o).items():
-        text, body = render(o["number"], maker, items)
+        text, body = render(o["number"], maker, items, o.get("address"))
         subj = subject(o["number"], maker, items)
         send(("TEST: " if test else "") + subj, text, body)
         print("sent:", subj)
