@@ -144,8 +144,10 @@ async function loadPriority(){
         const b=d.bundle||{}, F=b.funnel;
         const leak=(b.leaks||[])[0];
         if(!leak){ box.innerHTML=''; return; }
+        // Plain numbers only: the verdict comes from the leak itself (it used to say
+        // "add-to-cart is healthy" right under a headline saying it wasn't).
         const funnelLine=(F&&F.available)
-            ? `Only <b>${F.product_view_rate_pct}%</b> of visitors reach a product; of those who do, add-to-cart (${F.add_to_cart_rate_pct}%) and checkout (${F.close_rate_pct}%) are healthy. Your leak is getting buyers to products — not conversion.`
+            ? `Last 28 days: <b>${F.product_view_rate_pct}%</b> of visitors reach a product, <b>${F.add_to_cart_rate_pct}%</b> of them add to cart (healthy is about 5%), and <b>${F.close_rate_pct}%</b> of carts become orders.`
             : '';
         box.innerHTML=`<div class="dn-prio">
             <div class="dn-prio-top"><span class="dn-prio-badge">🎯 YOUR #1 PRIORITY</span>

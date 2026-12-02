@@ -74,3 +74,11 @@ def test_aio_step():
     s = aio_step([{"search": "montessori toys", "present": True, "cited": False, "who": ["montessorigeneration.com"]}])
     assert "montessorigeneration.com" in s and "FAQ" in s
     assert "already quotes" in aio_step([{"search": "x", "present": True, "cited": True, "who": []}])
+
+
+def test_retitle_keeps_what_the_page_is():
+    from scripts.product_demand import suggest_title
+    # Sorting Toys retitled for a broad search must keep "Sorting Toys" (Frank, Dec 2)
+    assert suggest_title("montessori educational toy", "Sorting Toys").startswith("Sorting Toys")
+    assert suggest_title("name train", "Name Trains") == "Name Train for Kids"
+    assert suggest_title("montessori toys for 2 year olds", "Montessori Toys for 2 Year Olds") == "Montessori Toys for 2 Year Olds"

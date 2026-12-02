@@ -513,7 +513,7 @@ def _leak_low_add_to_cart(results: list, account: dict, profile: dict = None,
                 "add-to-cart. Let them add first and personalize after, or cut required fields.",
                 "Make the price, FREE shipping and the Add-to-Cart button visible without "
                 "scrolling — on mobile especially.",
-                "Add a preview/proof + 2–3 reviews so a hesitant parent trusts it enough to add.",
+                "Show a photo of a finished item with a real name, plus 2–3 reviews, so a hesitant parent trusts it enough to add.",
             ]
         else:
             steps = [
@@ -739,7 +739,7 @@ def site_funnel(eval_data: dict) -> Optional[dict]:
                 "Watch 5 recordings of product-page visitors who didn't add to cart.",
                 "Don't force the full personalization form before add-to-cart.",
                 "Make price, FREE shipping and the Add-to-Cart button visible without scrolling.",
-                "Add a preview/proof + reviews near the button.",
+                "Show a photo of a finished item with a real name, and reviews, near the button.",
             ],
             "evidence": {"product_view_rate_pct": round(view_rate, 1),
                          "add_to_cart_rate_pct": round(atc_rate, 1)},

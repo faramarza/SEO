@@ -537,9 +537,26 @@ def live_title_h1(url):
 
 
 # ---------------------------------------------------------------- step-by-step "how"
+_GENERIC_T = {"toy", "toys", "kids", "kid", "for", "and", "the", "of", "a", "children", "childrens"}
+
+
 def suggest_title(search, page_name=""):
-    """A plain, ready-to-paste meta title leading with the search (no separators)."""
+    """A plain, ready-to-paste meta title leading with the search (no separators).
+    Never drops what the page IS: when the page's own topic words (e.g. "Sorting" in
+    Sorting Toys) are not in the search, the page name stays first, so retitling
+    "Sorting Toys" for "montessori educational toy" can't erase "sorting"."""
     t = " ".join(w.capitalize() if w not in STOP_T else w for w in search.split())
+    stem = lambda w: w.lower().rstrip("s")
+    have = {stem(w) for w in re.findall(r"[A-Za-z']+", search)}
+    own = [w for w in re.findall(r"[A-Za-z']+", page_name or "")
+           if w.lower() not in _GENERIC_T and stem(w) not in have
+           and w.lower() not in ("personalized", "wooden", "montessori", "classroom")]
+    if own:
+        name = re.sub(r"\s+", " ", page_name).strip()
+        for cand in (f"{name}, {t} for Kids", f"{name}, {t}", f"{name} for Kids"):
+            if len(cand) <= 60 and not (cand.endswith("for Kids") and re.search(r"kids|toddler|baby", t, re.I)):
+                return cand
+        return name[:60]
     extras = [w for w in re.findall(r"[A-Za-z']+", page_name or "")
               if w.lower() in ("personalized", "wooden", "montessori", "classroom", "kids")
               and w.lower() not in search.lower()]
@@ -548,7 +565,7 @@ def suggest_title(search, page_name=""):
         if len(cand) <= 60:
             t = cand
     for tail in (" for Kids",):   # never invent claims like "Made in USA"
-        if len(t + tail) <= 60 and not re.search(r"kids|classroom|toddler|baby", t, re.I):
+        if len(t + tail) <= 60 and not re.search(r"kids|classroom|toddler|baby|year olds?|preschool", t, re.I):
             return t + tail
     return t[:60]
 
