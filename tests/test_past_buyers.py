@@ -1,7 +1,7 @@
 """Past-buyer engine: which orders are due, what goes to Klaviyo."""
 from datetime import date
 
-from src.analysis.past_buyers import METRIC, anniversary, due, event_body, trains_in
+from src.analysis.past_buyers import METRIC, anniversary, due, event_body, join_names, trains_in
 
 ORDER = {"number": "2000009001", "date": "2025-12-03", "status": "complete", "email": "buyer@example.com",
          "first_name": "Ann", "items": [
@@ -27,11 +27,19 @@ def test_due_window():
 
 
 def test_event_body_and_test_override():
-    body = event_body(ORDER, trains_in(ORDER)[0])
+    body = event_body(ORDER, trains_in(ORDER))
     a = body["data"]["attributes"]
     assert a["metric"]["data"]["attributes"]["name"] == METRIC
     assert a["profile"]["data"]["attributes"]["email"] == "buyer@example.com"
-    assert a["properties"]["child_name"] == "Walker" and a["properties"]["order_number"] == "2000009001"
-    t = event_body(ORDER, trains_in(ORDER)[0], email_override="frank@example.com")["data"]["attributes"]
+    assert a["properties"]["child_names"] == "Walker" and a["properties"]["order_number"] == "2000009001"
+    assert a["unique_id"] == "anniv-2000009001"
+    t = event_body(ORDER, trains_in(ORDER), email_override="frank@example.com")["data"]["attributes"]
     assert t["profile"]["data"]["attributes"]["email"] == "frank@example.com"
     assert "first_name" not in t["profile"]["data"]["attributes"] and t["unique_id"].endswith("-test")
+
+
+def test_one_event_names_every_child():
+    four = dict(ORDER, items=[dict(ORDER["items"][0], options=[f"Name to Spell?: {n}"]) for n in ("solomon", "ruby", "ryan", "riggs")])
+    p = event_body(four, trains_in(four))["data"]["attributes"]["properties"]
+    assert p["child_names"] == "Solomon, Ruby, Ryan and Riggs" and p["children_count"] == 4 and p["first_child"] == "Solomon"
+    assert join_names(["Ruby", "Ryan"]) == "Ruby and Ryan" and join_names(["Ruby", "Ruby"]) == "Ruby"

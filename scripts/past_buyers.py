@@ -27,7 +27,7 @@ _load_dotenv()
 import httpx  # noqa: E402
 
 from scripts.order_profit import chosen_options  # noqa: E402
-from src.analysis.past_buyers import due, event_body, trains_in  # noqa: E402
+from src.analysis.past_buyers import due, event_body, join_names, trains_in  # noqa: E402
 from src.data_sources.magento_client import MagentoClient  # noqa: E402
 
 STATE = ROOT / "data" / "past_buyers_sent.json"
@@ -77,8 +77,8 @@ def main():
         for o in reversed(recent):
             t = trains_in(o)
             if t:
-                send_event(event_body(o, t[0], email_override=args.test))
-                print(f"Test event sent to {args.test} using order {o['number']} ({t[0]['child_name']}).")
+                send_event(event_body(o, t, email_override=args.test))
+                print(f"Test event sent to {args.test} using order {o['number']} ({join_names([x['child_name'] for x in t])}).")
                 return
         sys.exit("No paid name train order in the last 30 days to test with.")
     start = (today - timedelta(days=366 + args.window)).isoformat()
@@ -90,21 +90,23 @@ def main():
         sent = set()
     live = os.environ.get("PAST_BUYERS_LIVE", "").strip() == "1" and not args.preview
     n = 0
+    emailed_today = set()
     for o in orders:
         if not o["date"] or not due(datetime.strptime(o["date"], "%Y-%m-%d").date(), today, args.window):
             continue
-        for t in trains_in(o):
-            key = f"{o['number']}|{t['sku']}|{t['child_name']}"
-            if key in sent:
-                continue
-            if not live:
-                print(f"would send: order {o['number']} ({o['date']}) {t['child_name']} to {o['email']}")
-                continue
-            send_event(event_body(o, t))
-            sent.add(key)
-            n += 1
-            STATE.parent.mkdir(parents=True, exist_ok=True)
-            STATE.write_text(json.dumps(sorted(sent)))
+        trains = trains_in(o)
+        if not trains or o["number"] in sent or o["email"].lower() in emailed_today:
+            continue   # one email per order, and at most one per buyer per run
+        names = join_names([t["child_name"] for t in trains])
+        if not live:
+            print(f"would send: order {o['number']} ({o['date']}) {names}")
+            continue
+        send_event(event_body(o, trains))
+        sent.add(o["number"])
+        emailed_today.add(o["email"].lower())
+        n += 1
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(sorted(sent)))
     print(f"{datetime.now():%Y-%m-%d %H:%M} {'sent' if live else 'preview only'}: {n} event(s)")
 
 

@@ -56,15 +56,26 @@ def due(order_date: date, today: date, window_days: int = 14) -> bool:
     return a <= today < a + timedelta(days=window_days)
 
 
-def event_body(order: dict, train: dict, email_override: str = None) -> dict:
-    """Klaviyo Create Event body (JSON:API). unique_id makes repeats harmless. Pure."""
-    props = dict(train, order_number=order["number"], order_date=order["date"],
-                 buyer_first_name=order.get("first_name") or "")
+def join_names(names: list) -> str:
+    """['Ruby'] -> 'Ruby'; ['Ruby', 'Ryan'] -> 'Ruby and Ryan'; 3+ -> 'A, B and C'. Pure."""
+    names = list(dict.fromkeys(n for n in names if n))
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1] if names else ""
+
+
+def event_body(order: dict, trains: list, email_override: str = None) -> dict:
+    """ONE Klaviyo event per order (a buyer of 4 trains gets one email naming all 4
+    children). unique_id makes repeats harmless. Pure."""
+    trains = trains if isinstance(trains, list) else [trains]
+    names = [t["child_name"] for t in trains]
+    props = {"child_names": join_names(names), "first_child": names[0], "children_count": len(set(names)),
+             "trains": trains, "letters": trains[0]["letters"], "engine": trains[0]["engine"],
+             "caboose": trains[0]["caboose"], "order_number": order["number"], "order_date": order["date"],
+             "buyer_first_name": order.get("first_name") or ""}
     profile = {"email": email_override or order["email"],
-               "properties": {"name_train_buyer": True, "last_name_train_child": train["child_name"]}}
+               "properties": {"name_train_buyer": True, "name_train_children": join_names(names)}}
     if order.get("first_name") and not email_override:
         profile["first_name"] = order["first_name"]
-    uid = f"anniv-{order['number']}-{train['sku']}-{train['child_name']}" + ("-test" if email_override else "")
+    uid = f"anniv-{order['number']}" + ("-test" if email_override else "")
     return {"data": {"type": "event", "attributes": {
         "properties": props,
         "metric": {"data": {"type": "metric", "attributes": {"name": METRIC}}},
