@@ -537,26 +537,27 @@ def live_title_h1(url):
 
 
 # ---------------------------------------------------------------- step-by-step "how"
-_GENERIC_T = {"toy", "toys", "kids", "kid", "for", "and", "the", "of", "a", "children", "childrens"}
+_GENERIC_T = {"toy", "toys", "kids", "kid", "for", "and", "the", "of", "a", "children", "childrens",
+              "set", "sets", "kit", "kits", "collection", "gift", "gifts", "s"}
+_SAME_T = {"chest": "box", "boxes": "box", "carpet": "rug", "carpets": "rug", "rugs": "rug"}
 
 
 def suggest_title(search, page_name=""):
     """A plain, ready-to-paste meta title leading with the search (no separators).
-    Never drops what the page IS: when the page's own topic words (e.g. "Sorting" in
-    Sorting Toys) are not in the search, the page name stays first, so retitling
-    "Sorting Toys" for "montessori educational toy" can't erase "sorting"."""
+    Returns "" when the search doesn't match what the page IS (its own topic words,
+    e.g. "Sorting" in Sorting Toys, aren't in the search): no title can fix that
+    mismatch, so the retitle task is dropped instead (Frank, Dec 2)."""
     t = " ".join(w.capitalize() if w not in STOP_T else w for w in search.split())
-    stem = lambda w: w.lower().rstrip("s")
+    def stem(w):
+        w = w.lower()
+        return _SAME_T.get(w, w).rstrip("s")
     have = {stem(w) for w in re.findall(r"[A-Za-z']+", search)}
-    own = [w for w in re.findall(r"[A-Za-z']+", page_name or "")
+    own = [w for w in re.findall(r"[A-Za-z]+", page_name or "")
            if w.lower() not in _GENERIC_T and stem(w) not in have
-           and w.lower() not in ("personalized", "wooden", "montessori", "classroom")]
+           and w.lower() not in ("personalized", "wooden", "montessori", "classroom")
+           and not w.isdigit()]
     if own:
-        name = re.sub(r"\s+", " ", page_name).strip()
-        for cand in (f"{name}, {t} for Kids", f"{name}, {t}", f"{name} for Kids"):
-            if len(cand) <= 60 and not (cand.endswith("for Kids") and re.search(r"kids|toddler|baby", t, re.I)):
-                return cand
-        return name[:60]
+        return ""
     extras = [w for w in re.findall(r"[A-Za-z']+", page_name or "")
               if w.lower() in ("personalized", "wooden", "montessori", "classroom", "kids")
               and w.lower() not in search.lower()]
@@ -771,11 +772,14 @@ def how_steps(g, posts):
             'Done: run bin/magento indexer:reindex && bin/magento cache:flush, then click "I did it".',
         ]
     if g["action"] == "retitle":
+        title = suggest_title(top, name)
+        if not title:
+            return []          # search doesn't fit this page: no task
         return [
             open_line(g["kind"], name, g.get("sku", "")),
             "Go to: Search Engine Optimization",
             f'Meta Title: if "Use Default Value" is ticked, untick it. Replace the text with: '
-            f"{suggest_title(top, name)}",
+            f"{title}",
             "Save.",
             DONE_LINE,
         ]

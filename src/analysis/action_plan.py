@@ -389,11 +389,14 @@ def _from_product_demand(out, path=None, max_age_days=45):
             try:
                 from scripts.product_demand import suggest_title
                 new_t = suggest_title(top["search"], name)
+            except Exception:
+                new_t = None
+            if new_t == "":
+                continue       # the search doesn't fit this page: no retitle task
+            if new_t:
                 steps = [(x.split("Replace the text with:")[0] + "Replace the text with: " + new_t)
                          if str(x).startswith("Meta Title:") and "Replace the text with:" in str(x) else x
                          for x in steps]
-            except Exception:
-                pass
         title = {"new_page": f"New page: {name}",
                  "retitle": f"Retitle {name} for \"{top['search']}\"",
                  "links": f"Link to {name} for \"{top['search']}\""}.get(

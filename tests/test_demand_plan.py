@@ -79,7 +79,7 @@ def test_aio_step():
 def test_retitle_keeps_what_the_page_is():
     from scripts.product_demand import suggest_title
     # Sorting Toys retitled for a broad search must keep "Sorting Toys" (Frank, Dec 2)
-    assert suggest_title("montessori educational toy", "Sorting Toys").startswith("Sorting Toys")
+    assert suggest_title("montessori educational toy", "Sorting Toys") == ""   # wrong page: no task
     assert suggest_title("name train", "Name Trains") == "Name Train for Kids"
     assert suggest_title("montessori toys for 2 year olds", "Montessori Toys for 2 Year Olds") == "Montessori Toys for 2 Year Olds"
 
@@ -97,4 +97,9 @@ def test_saved_retitle_cards_get_todays_title(tmp_path):
     p.write_text(json.dumps(plan))
     out = []
     _from_product_demand(out, p)
-    assert out[0]["steps"][1].endswith("Replace the text with: Sorting Toys, Montessori Educational Toy for Kids")
+    assert out == []          # mismatched search: the saved card is dropped
+    plan["pages"][0].update(page_name="Montessori Toys", page="/montessori-toys.html")
+    p.write_text(json.dumps(plan))
+    out = []
+    _from_product_demand(out, p)
+    assert out[0]["steps"][1].endswith("Replace the text with: Montessori Educational Toy for Kids")
