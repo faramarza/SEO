@@ -13,6 +13,8 @@ def test_makers():
     assert maker_of("G6704", "Guidecraft Peekaboo Lock Boxes") == "Guidecraft"
     assert maker_of("61316", "Carpets for kids Flower Power Seating Rug 6ft x 9ft") == "Carpets for Kids"
     assert maker_of("XYZ", "Mystery item").startswith("Other")
+    # a name train gift certificate must never go to Maple Landmark as a train to make
+    assert maker_of("name-train-gift-certificate", "Name Train Gift Certificate").startswith("Gift certificate")
 
 
 def test_one_email_per_maker():

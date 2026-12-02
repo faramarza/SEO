@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Gift Certificate{% endblock %}
+{% block header %}🎁 Gift Certificate{% endblock %}
+
+{% block content %}
+<style>
+.gc-form{max-width:980px;background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:16px 18px;margin:12px 0;}
+.gc-form ol{font-size:14px;line-height:1.7;margin:0 0 12px;padding-left:20px;}
+.gc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px;}
+.gc-grid label{font-size:13px;font-weight:700;display:block;}
+.gc-grid input,.gc-grid textarea{width:100%;font-size:14px;padding:7px 9px;border:1px solid #d1d5db;border-radius:8px;margin-top:3px;box-sizing:border-box;}
+.gc-btn{font-size:14px;font-weight:700;padding:9px 18px;border-radius:8px;border:1px solid #16a34a;background:#16a34a;color:#fff;cursor:pointer;margin-top:12px;}
+</style>
+<style id="gc-style">
+.gc-cert{width:10in;max-width:100%;aspect-ratio:11/8.5;box-sizing:border-box;margin:16px 0;padding:.45in .6in;background:#fffdf8;
+  border:14px solid #6b4fa3;outline:3px solid #f08a24;outline-offset:-26px;font-family:Georgia,'Times New Roman',serif;color:#222;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-between;}
+.gc-store{font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:800;color:#6b4fa3;letter-spacing:.02em;}
+.gc-store span{color:#2a9d8f;}
+.gc-title{font-size:46px;font-weight:700;margin:4px 0 0;color:#6b4fa3;}
+.gc-amount{font-size:58px;font-weight:700;color:#f08a24;margin:0;}
+.gc-line{font-size:20px;margin:2px 0;}
+.gc-msg{font-size:18px;font-style:italic;min-height:1.4em;margin:6px 0;}
+.gc-code{display:inline-block;font-family:'Courier New',monospace;font-size:26px;font-weight:700;letter-spacing:.08em;border:2px dashed #6b4fa3;padding:6px 18px;margin:6px 0;}
+.gc-small{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#444;}
+@media print{
+  @page{size:letter landscape;margin:.25in;}
+  html,body{margin:0;}
+  .gc-cert{width:10.5in;height:7.9in;max-width:none;aspect-ratio:auto;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+
+<div class="gc-form">
+  <ol>
+    <li>In Magento, open <b>Marketing &gt; Cart Price Rules</b>, open the gift certificate rule for the amount bought, and copy one <b>unused</b> code from <b>Manage Coupon Codes</b>.</li>
+    <li>Fill in the boxes below. The certificate updates as you type.</li>
+    <li>Click <b>Save as PDF</b> (choose "Save as PDF" as the printer), then email the PDF to the buyer.</li>
+  </ol>
+  <div class="gc-grid">
+    <div><label>To (recipient)</label><input id="gc-to" placeholder="Walker" oninput="gc()"></div>
+    <div><label>From</label><input id="gc-from" placeholder="Grandma and Grandpa" oninput="gc()"></div>
+    <div><label>Amount ($)</label><input id="gc-amt" placeholder="50" inputmode="decimal" oninput="gc()"></div>
+    <div><label>Coupon code (from Magento)</label><input id="gc-code" placeholder="GIFT50-XXXXXX" oninput="gc()"></div>
+    <div style="grid-column:1/-1"><label>Message (optional)</label><textarea id="gc-msg" rows="2" placeholder="Merry Christmas! Pick your very own name train." oninput="gc()"></textarea></div>
+  </div>
+  <button class="gc-btn" onclick="gcPrint()">Save as PDF</button>
+</div>
+
+<div class="gc-cert" id="gc-cert">
+  <div class="gc-store">Alphabet <span>Trains &amp; Toys</span></div>
+  <div>
+    <div class="gc-title">Gift Certificate</div>
+    <div class="gc-line" id="c-to">For: ________</div>
+    <div class="gc-amount" id="c-amt">$__</div>
+    <div class="gc-line">toward a personalized wooden name train</div>
+    <div class="gc-msg" id="c-msg"></div>
+    <div class="gc-line" id="c-from"></div>
+  </div>
+  <div>
+    <div class="gc-small">Redeem at <b>alphabet-trains.com</b>: choose the name, colors, engine and caboose, then enter this code at checkout:</div>
+    <div class="gc-code" id="c-code">CODE</div>
+    <div class="gc-small">No expiration date. Questions? sales@alphabet-trains.com</div>
+  </div>
+</div>
+
+<script>
+function gcE(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function gc(){
+  const v=id=>document.getElementById(id).value.trim();
+  const amt=v('gc-amt').replace(/[^0-9.]/g,'');
+  document.getElementById('c-to').innerHTML = v('gc-to') ? 'For: <b>'+gcE(v('gc-to'))+'</b>' : 'For: ________';
+  document.getElementById('c-amt').textContent = amt ? '$'+amt : '$__';
+  document.getElementById('c-msg').textContent = v('gc-msg');
+  document.getElementById('c-from').innerHTML = v('gc-from') ? 'With love from <b>'+gcE(v('gc-from'))+'</b>' : '';
+  document.getElementById('c-code').textContent = v('gc-code') || 'CODE';
+}
+function gcPrint(){
+  // print the certificate alone in its own window: exactly one page, nothing else
+  const w=window.open('','_blank');
+  if(!w){ alert('Your browser blocked the print window. Allow pop-ups for Governor and click again.'); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Gift Certificate</title><style>'+
+    document.getElementById('gc-style').textContent+'</style></head><body>'+document.getElementById('gc-cert').outerHTML+'</body></html>');
+  w.document.close(); w.focus();
+  setTimeout(()=>w.print(),300);
+}
+gc();
+</script>
+{% endblock %}

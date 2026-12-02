@@ -1430,6 +1430,13 @@ def api_money_awin():
     return jsonify({"success": True})
 
 
+@app.route("/gift-certificate")
+def gift_certificate_page():
+    """Fill in a gift certificate (recipient, amount, code, message) and print or save
+    it as a PDF to email the buyer. Nothing is stored; the code comes from Magento."""
+    return render_template("gift_certificate.html")
+
+
 @app.route("/stock-update")
 def stock_update_page():
     """Upload a vendor stock file, preview what changes, apply with one click, undo."""

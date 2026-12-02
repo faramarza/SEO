@@ -9,7 +9,10 @@ import html
 import re
 
 # (maker, test) - first match wins. Tested on the SKU and the product name.
+GIFT_CERTIFICATE = "Gift certificate (no maker: send the certificate yourself)"
+
 MAKERS = [
+    (GIFT_CERTIFICATE, lambda sku, name: "gift certificate" in name or "gift card" in name),
     ("Whitney Brothers", lambda sku, name: bool(re.match(r"(WB|WS|CH\d)", sku, re.I)) or "whitney" in name),
     ("Guidecraft", lambda sku, name: "guidecraft" in name or "guide craft" in name or bool(re.match(r"G\d{3,}", sku))),
     ("Carpets for Kids", lambda sku, name: "carpets for kids" in name or "carpet" in name or bool(re.search(r"\brugs?\b", name))),
