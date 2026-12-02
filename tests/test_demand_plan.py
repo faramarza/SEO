@@ -82,3 +82,19 @@ def test_retitle_keeps_what_the_page_is():
     assert suggest_title("montessori educational toy", "Sorting Toys").startswith("Sorting Toys")
     assert suggest_title("name train", "Name Trains") == "Name Train for Kids"
     assert suggest_title("montessori toys for 2 year olds", "Montessori Toys for 2 Year Olds") == "Montessori Toys for 2 Year Olds"
+
+
+def test_saved_retitle_cards_get_todays_title(tmp_path):
+    import json
+    from datetime import datetime, timezone
+    from src.analysis.action_plan import _from_product_demand
+    plan = {"generated": datetime.now(timezone.utc).isoformat(), "pages": [{
+        "action": "retitle", "kind": "category", "page_name": "Sorting Toys", "page": "/sorting-toys.html", "value": 834,
+        "searches": [{"search": "montessori educational toy", "volume": 1000, "you": 12}],
+        "how": ["Open: x", "Meta Title: if \"Use Default Value\" is ticked, untick it. Replace the text with: "
+                "Montessori Educational Toy for Kids", "Save."]}]}
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(plan))
+    out = []
+    _from_product_demand(out, p)
+    assert out[0]["steps"][1].endswith("Replace the text with: Sorting Toys, Montessori Educational Toy for Kids")

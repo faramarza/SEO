@@ -383,6 +383,17 @@ def _from_product_demand(out, path=None, max_age_days=45):
         # The card shows only what to do. The searches go in the "why" line.
         steps = list(g.get("how") or []) or [g.get("step", "")]
         name = g.get("page_name") or top["search"]
+        if g.get("action") == "retitle":
+            # Saved plans keep their old title text; re-suggest it with today's rules
+            # so a fix (e.g. never dropping the page's own name) reaches existing cards.
+            try:
+                from scripts.product_demand import suggest_title
+                new_t = suggest_title(top["search"], name)
+                steps = [(x.split("Replace the text with:")[0] + "Replace the text with: " + new_t)
+                         if str(x).startswith("Meta Title:") and "Replace the text with:" in str(x) else x
+                         for x in steps]
+            except Exception:
+                pass
         title = {"new_page": f"New page: {name}",
                  "retitle": f"Retitle {name} for \"{top['search']}\"",
                  "links": f"Link to {name} for \"{top['search']}\""}.get(
