@@ -11,7 +11,7 @@ src, cur_path, out = sys.argv[1:4]
 COLOR = {'BLUE': 'Blue', 'LIGHT BLUE': 'Blue', 'DARK BLUE': 'Blue', 'TEAL': 'Blue', 'TEAL BLUE': 'Blue',
          'GREEN': 'Green', 'LIGHT GREEN': 'Green', 'TAN': 'Tan & Beige', 'BROWN': 'Brown', 'GRAY': 'Gray',
          'RED': 'Red', 'BLACK': 'Black', 'MULTI': 'Multicolor'}
-SHAPE = {'Rectangle': 'Rectangle', 'Oval': 'Oval', 'Round': 'Circle', 'Semi-Circle': 'Semi-circle', 'Runner': 'Runner'}  # Frank's Shape options
+SHAPE = {'Rectangle': 'Rectangle', 'Oval': 'Oval', 'Round': 'Circle', 'Semi-Circle': 'Semicircle', 'Runner': 'Runner'}  # Frank's Shape options
 
 
 def parse(s):
