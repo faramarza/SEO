@@ -48,6 +48,45 @@ def load_awin(path):
 _OPT_CACHE = {}
 
 
+def _base_sku(mc, item):
+    """The product's real SKU. Magento appends the SKU of a chosen add-on option to the
+    order item's SKU ("6-letter-name-train-11120" = train + Oval Track Set 11120), so
+    the item SKU itself may not exist as a product. Looked up by product id."""
+    pid = item.get("product_id")
+    if not pid:
+        return None
+    key = f"#id{pid}"
+    if key not in _OPT_CACHE:
+        try:
+            q = ("/products?searchCriteria[filterGroups][0][filters][0][field]=entity_id"
+                 f"&searchCriteria[filterGroups][0][filters][0][value]={int(pid)}"
+                 "&searchCriteria[filterGroups][0][filters][0][conditionType]=eq&searchCriteria[pageSize]=1")
+            items = (mc._req("GET", q) or {}).get("items") or []
+            _OPT_CACHE[key] = items[0].get("sku") if items else None
+        except Exception:
+            _OPT_CACHE[key] = None
+    return _OPT_CACHE[key]
+
+
+def _product_options(mc, sku, item):
+    """Option definitions for the ordered product (cached), trying the item SKU first
+    and the real product SKU (by product id) when that finds nothing."""
+    def fetch(s_):
+        if s_ not in _OPT_CACHE:
+            try:
+                _OPT_CACHE[s_] = mc._req("GET", "/products/" + str(s_).replace("/", "%2F").replace(" ", "%20")
+                                         + "/options") or []
+            except Exception:
+                _OPT_CACHE[s_] = []
+        return _OPT_CACHE[s_]
+    found = fetch(sku)
+    if not found:
+        base = _base_sku(mc, item)
+        if base and base != sku:
+            found = fetch(base)
+    return found
+
+
 def chosen_options(mc, sku, item, include_text=False):
     """The customer's chosen custom options as "Title: Value" text. Magento's order
     API gives only ids, so titles come from GET /products/{sku}/options (cached).
@@ -56,17 +95,12 @@ def chosen_options(mc, sku, item, include_text=False):
     sel = (((item.get("product_option") or {}).get("extension_attributes") or {}).get("custom_options") or [])
     if not sel:
         return []
-    if sku not in _OPT_CACHE:
-        try:
-            _OPT_CACHE[sku] = mc._req("GET", "/products/" + str(sku).replace("/", "%2F") + "/options") or []
-        except Exception:
-            _OPT_CACHE[sku] = []
-    defs = {str(o.get("option_id")): o for o in _OPT_CACHE[sku]}
+    defs = {str(o.get("option_id")): o for o in _product_options(mc, sku, item)}
     out = []
     for s_ in sel:
         d = defs.get(str(s_.get("option_id")))
         if not d:
-            out.append(f"option {s_.get('option_id')}: (no longer on the product)")
+            out.append(f"Option #{s_.get('option_id')}: (not found on the product; check the order in Magento)")
             continue
         vals = {str(v.get("option_type_id")): v.get("title", "") for v in d.get("values") or []}
         raw = str(s_.get("option_value") or "")
