@@ -121,8 +121,10 @@ for r in csv.DictReader(open(src, encoding='utf-8')):
 w = csv.DictWriter(open(out_imp, 'w', newline=''), fieldnames=['sku', 'rug_size', 'shape', 'rug_theme', 'rug_color'],
                    extrasaction='ignore'); w.writeheader(); w.writerows(imp)
 if out_dim:
-    w = csv.writer(open(out_dim, 'w', newline='')); w.writerow(['sku', 'rug_dimensions'])
-    w.writerows([[x['sku'], x['_dim']] for x in imp if x['_dim']])
+    # additional_attributes format: on this store a plain text-attribute column reported
+    # success but saved nothing (Dec 4, 2026); this format saves.
+    w = csv.writer(open(out_dim, 'w', newline=''), lineterminator='\n'); w.writerow(['sku', 'additional_attributes'])
+    w.writerows([[x['sku'], 'rug_dimensions=' + x['_dim']] for x in imp if x['_dim']])
 w = csv.DictWriter(open(out_rev, 'w', newline=''), fieldnames=list(rev[0])); w.writeheader(); w.writerows(rev)
 print(len(imp), dict(stats))
 print(collections.Counter(x['rug_size'] for x in imp).most_common())

@@ -23,3 +23,10 @@
 - Plain train profit after the 3% card fee is about $5 to $9 (3 to 6 letters). Prices are fine.
 - Before any pricing alarm or recommendation: check what the price includes, then check real orders
   (scripts/order_profit.py) and invoices. No fire drills from assumptions.
+
+## Magento imports (learned)
+- Text-field attributes: a plain column (e.g. `sku,rug_dimensions`) imports "successfully" but saves
+  nothing on this store. Use `sku,additional_attributes` with `code=value` instead (works, Dec 4 2026).
+  Dropdown/multiselect attributes as plain columns do work.
+- Never ask Frank to open import CSVs in Excel/Numbers before uploading (decimal SKUs like 5146.8010
+  display as 5146.801).
