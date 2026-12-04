@@ -11,7 +11,7 @@ src, cur_path, out = sys.argv[1:4]
 COLOR = {'BLUE': 'Blue', 'LIGHT BLUE': 'Blue', 'DARK BLUE': 'Blue', 'TEAL': 'Blue', 'TEAL BLUE': 'Blue',
          'GREEN': 'Green', 'LIGHT GREEN': 'Green', 'TAN': 'Tan & Beige', 'BROWN': 'Brown', 'GRAY': 'Gray',
          'RED': 'Red', 'BLACK': 'Black', 'MULTI': 'Multicolor'}
-SHAPE = {'Rectangle': 'Rectangle', 'Oval': 'Oval', 'Round': 'Circle'}
+SHAPE = {'Rectangle': 'Rectangle', 'Oval': 'Oval', 'Round': 'Circle', 'Semi-Circle': 'Semi-circle', 'Runner': 'Runner'}  # Frank's Shape options
 
 
 def parse(s):
@@ -73,6 +73,8 @@ for sku, r in cur.items():
         new['rug_size'] = ''
     if kind in SHAPE:
         new['shape'] = SHAPE[kind]
+    elif re.search(r'\bSquares\b', size_raw):
+        new['shape'] = 'Square Mat'      # seating square kits
     if color_raw in COLOR:
         new['rug_color'] = COLOR[color_raw]
     if size_raw:
