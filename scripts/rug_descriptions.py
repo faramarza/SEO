@@ -97,7 +97,9 @@ def build(sheet, attrs, capacity):
                 bens.append(b)
     if SEATING.search(sheet['keywords'] + ' ' + title) and 'Seating Rows & Squares' not in themes:
         bens += BENEFITS['Seating Rows & Squares'][:1]
-    bens = (bens or FALLBACK)[:4]
+    if len(bens) < 2:
+        bens.append("Defines a clear, welcoming space for circle time, reading and group activities.")
+    bens = bens[:4]
     size = re.sub(r'(\d)(ft|in)\b', r'\1 \2', sheet['size'])
     lines = []
     lead = copy or f"The {title} rug from Carpets for Kids brings color and a sense of place to any classroom or playroom."
