@@ -85,7 +85,7 @@ Alphabet Circletime - Nature,Alphabet Circletime Rug - Nature,no,,,,,Multicolor,
 1308,Blocks of Fun 8ft 3in x 11ft 8in Oval Classroom Rug,yes,8.25 x 11.67,name,8x10 to 8x12,Oval,Multicolor,default: themed rug,Shapes & Patterns,name
 1312,Blocks of Fun 8ft 4in x 11ft 8in Classroom Rug,yes,8.33 x 11.67,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Shapes & Patterns,name
 37.51,Carpets for kids Blue & Red Sanitize 3x4 Classroom Rug,yes,3.00 x 4.00,name,3x5 and smaller,Rectangle,Multicolor,name,Health & Safety,name
-38.53,Carpets for kids Blue & Red Sanitize 3ft x 12ft Runner,yes,3.00 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,name,Health & Safety,name
+38.53,Carpets for kids Blue & Red Sanitize 3ft x 12ft Runner,yes,3.00 x 12.00,name,,Rectangle,Multicolor,name,Health & Safety,name
 37.52,Carpet for kids Blue & Red Wipe & Dry 3ft x 4ft 6in Rectangle,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,name,Solid Colors,solid (plain color rug)
 37.72,Carpets for kids Blue Shoes Sanitize 3ft x 4ft 6in,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Blue,name,Health & Safety,name
 37.81,Carpet for kids Blue Stand & Sanitize 3ft x 4ft 6in Rectangle,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Blue,name,Health & Safety,name
@@ -509,7 +509,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 65214,Water Stripes Blue Kids Carpet 4x6 Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Ocean & Water | Shapes & Patterns,name
 49.04,Carpet for kids Wash Your Hands Mat 4ft x 6ft Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Health & Safety,name
 37.04,Carpet for kids Wash Your Hands Mat 3ft x 4ft 6in Rectangle,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Health & Safety,name
-38.93,Carpets for kids Wash Away the Germs 3ft x 12ft Runner,yes,3.00 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Health & Safety,name
+38.93,Carpets for kids Wash Away the Germs 3ft x 12ft Runner,yes,3.00 x 12.00,name,,Rectangle,Multicolor,default: themed rug,Health & Safety,name
 37.92,Carpet for kids Wash Away the Germs 3ft x 4ft 6in Rectangle,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Health & Safety,name
 96.95,Carpet for kids USA Map 8ft x 12ft Rectangle,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Maps & Geography,name
 72.95,United States Map Area Rug 6X9,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Maps & Geography,name
@@ -577,7 +577,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 72.06,Carpets for kids Tranquil Pond 6ft x 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Nature & Trees | Calming & Sensory,name
 94706,Carpet for kids Sunny Day Learn & Play Nature 6ft x 9ft Oval,yes,6.00 x 9.00,name,6x9,Oval,Multicolor,default: themed rug,Nature & Trees | Learning & STEM,name
 60318,Peaceful Spaces Leaf Classroom Rug Blue 8ft x 12ft,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Blue,name,Nature & Trees | Calming & Sensory,name
-38.83,Carpets for Kids Kids Safety Zone Sanitizing Runner,yes,3.00 x 12.00,description,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Health & Safety,name
+38.83,Carpets for Kids Kids Safety Zone Sanitizing Runner,yes,3.00 x 12.00,description,,Rectangle,Multicolor,default: themed rug,Health & Safety,name
 94708,Carpets for kids Sunny Day Learn & Play Nature 8ft x 12ft,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Nature & Trees | Learning & STEM,name
 63614,Peaceful Spaces Leaf Tan Kids Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Tan & Beige,name,Nature & Trees | Calming & Sensory,name
 63616,Peaceful Spaces Leaf Classroom Rug Tan 6ft x 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Tan & Beige,name,Nature & Trees | Calming & Sensory,name
@@ -651,7 +651,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 8412,Carpets for kids Rainbow Seating Rug 7ft 6in x 12ft,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Shapes & Patterns,name
 8434,Rainbow Seating Classroom Rug 8ft 4in x 13ft 4in,yes,8.33 x 13.33,name,Larger than 8x12,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Shapes & Patterns,name
 37.42,Carpet for kids Rainbow Striped Sanitize 3ft x 4ft 6in Rectangle,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Shapes & Patterns | Health & Safety,name
-38.43,Carpet for kids Rainbow Striped Sanitize 3ft x 12ft Runner,yes,3.00 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Shapes & Patterns | Health & Safety,name
+38.43,Carpet for kids Rainbow Striped Sanitize 3ft x 12ft Runner,yes,3.00 x 12.00,name,,Rectangle,Multicolor,default: themed rug,Shapes & Patterns | Health & Safety,name
 37.44,Carpet for kids Rainbow Striped Wash Your Hands 3ft x 4ft 6in Rectangle,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Shapes & Patterns | Health & Safety,name
 37.41,Carpet for kids Rainbow Striped Wipe & Dry 3ft x 4ft 6in Rectangle,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Shapes & Patterns,name
 3714,Carpet for kids Read to Dream Border Rug 4ft x 6ft Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Reading & Literacy,name

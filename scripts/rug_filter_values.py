@@ -54,6 +54,7 @@ def dims(text):
 
 def bucket(d):
     lo, hi = d
+    if lo <= 4.5 and hi >= 9: return ''   # runners (3ft x 12ft): no room-size group fits
     if hi <= 5.5: return '3x5 and smaller'
     if hi <= 6.6: return '4x6'
     if hi <= 8.6: return '5x8'
