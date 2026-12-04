@@ -6,6 +6,7 @@ Themes and colors come from the product NAME only (descriptions were too noisy).
 import csv, sys, re, collections, html
 csv.field_size_limit(10**9)
 src, out_imp, out_rev = sys.argv[1:4]
+out_dim = sys.argv[4] if len(sys.argv) > 4 else None   # exact sizes for Google's size field
 THEMES = [
  ('Alphabet & Letters', r'\balphabet|\balpha\b|\babc\b|\bletters?\b|phonic|\ba-z\b|rhyme'),
  ('Numbers & Counting', r'\bnumbers?\b|counting|\b123\b|\bmath'),
@@ -52,6 +53,17 @@ def dims(text):
         if 2 <= a <= 13 and 3 <= b <= 16: return [a, b]
     return None
 
+def exact(d, round_=False):
+    """'8 ft x 12 ft', '8 ft 4 in x 13 ft 4 in', '6 ft round': the real size for Google."""
+    def f(x):
+        ft, inch = int(x), round((x - int(x)) * 12)
+        if inch == 12: ft, inch = ft + 1, 0
+        return f"{ft} ft" + (f" {inch} in" if inch else "")
+    lo, hi = d
+    if round_ and abs(lo - hi) < 0.01: return f"{f(lo)} round"
+    return f"{f(lo)} x {f(hi)}"
+
+
 def bucket(d):
     lo, hi = d
     if lo <= 4.5 and hi >= 9: return ''   # runners (3ft x 12ft): no room-size group fits
@@ -96,11 +108,16 @@ for r in csv.DictReader(open(src, encoding='utf-8')):
         color = 'Multicolor'; csrc = 'default: themed rug' if themes and themes != ['Solid Colors'] else 'default'
     stats['size' if size else 'no size'] += 1; stats['theme' if themes else 'no theme'] += 1; stats['shape' if shape else 'no shape'] += 1
     stats['color:' + csrc.split(':')[0]] += 1
-    imp.append({'sku': r['sku'], 'rug_size': size, 'shape': shape, 'rug_theme': ','.join(themes), 'rug_color': color})
+    imp.append({'sku': r['sku'], 'rug_size': size, 'shape': shape, 'rug_theme': ','.join(themes), 'rug_color': color,
+                '_dim': exact(d, shape == 'Circle') if d else ''})
     rev.append({'sku': r['sku'], 'name': nm.strip(), 'online': 'yes' if r['product_online'] == '1' else 'no',
                 'dimensions_ft': f"{d[0]:.2f} x {d[1]:.2f}" if d else '', 'size_from': dsrc, 'size_filter': size,
                 'shape': shape, 'color': color, 'color_from': csrc, 'theme': ' | '.join(themes), 'theme_from': tsrc})
-w = csv.DictWriter(open(out_imp, 'w', newline=''), fieldnames=list(imp[0])); w.writeheader(); w.writerows(imp)
+w = csv.DictWriter(open(out_imp, 'w', newline=''), fieldnames=['sku', 'rug_size', 'shape', 'rug_theme', 'rug_color'],
+                   extrasaction='ignore'); w.writeheader(); w.writerows(imp)
+if out_dim:
+    w = csv.writer(open(out_dim, 'w', newline='')); w.writerow(['sku', 'rug_dimensions'])
+    w.writerows([[x['sku'], x['_dim']] for x in imp if x['_dim']])
 w = csv.DictWriter(open(out_rev, 'w', newline=''), fieldnames=list(rev[0])); w.writeheader(); w.writerows(rev)
 print(len(imp), dict(stats))
 print(collections.Counter(x['rug_size'] for x in imp).most_common())
