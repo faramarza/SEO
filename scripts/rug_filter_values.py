@@ -59,7 +59,7 @@ def bucket(d):
     if hi <= 8.6: return '5x8'
     if hi <= 9.9: return '6x9'
     if hi <= 12.4 and lo <= 7.9: return '7x10 to 7x12'
-    if hi <= 12.4 and lo <= 8.6: return '8x12'
+    if hi <= 12.4 and lo <= 8.6: return '8x10 to 8x12'
     return 'Larger than 8x12'
 
 def strip(h): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(h or '')))
