@@ -3,6 +3,7 @@ sku,product_type,attribute_set_code,name,url_key
 4916,simple,Default,Carpets for kids Alpha Rug 7ft 6in x 12ft Oval,carpets-for-kids-alpha-oval-classroom-rug
 8912,simple,Default,Alphabet Aquarium Classroom Rug 8ft 4in x 11ft 8in,carpets-for-kids-alphabet-aquarium-rectangle-rug
 5201,simple,Default,Alphabet Farm 4ft 5in x 5ft 10in Classroom Rug,alphabet-farm-4-by-5-classroom-rug
+90.93,simple,Default,Carpets for kids Alphabet Seating Rug 7ft 6in x 12ft,carpets-for-kids-alphabet-classroom-seating-rug-7x12
 60618,simple,Default,Carpets for kids Alphabet Tree Round Seating Rug 7ft 6in x 12ft Rectangle,carpets-for-kids-alphabet-tree-rounds-seating-rectangle-rug
 96.99,simple,Default,Carpets for kids A-Sharp Music Rug 7ft 6in x 12ft Oval,carpet-for-kids-a-sharp-music-rug-8ft-x-12ft-oval
 8518,simple,Default,Carpets for kids Basic Concepts Literacy Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-basic-concepts-literacy-rug-8ft-x-12ft-rectangle
@@ -14,8 +15,8 @@ sku,product_type,attribute_set_code,name,url_key
 64818,simple,Default,Calming Colors Open Seating Circle time Rug 7ft 6in x 12ft,pixel-perfect-calming-colors-seating-rug-8x12
 64808,simple,Default,Calming Colors Oval Rug - 7ft 6in x 12ft,carpet-for-kids-calming-colors-seating-oval-8ft-x-12ft-oval
 96.81,simple,Default,Carpets for Kids STEM Rug 7ft 6in x 12ft Rectangle,carpets-for-kids-stem-rug-8ft-x-12ft-rectangle
-61818,simple,Migration_Default,Carpet for kids Choose Kind Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-choose-kind-rug-8ft-x-12ft-rectangle
-62618,simple,Migration_Default,Carpet for kids Choose Kind Rug - Blue 7ft 6in x 12ft Rectangle,carpet-for-kids-choose-kind-rug-blue-8ft-x-12ft-rectangle
+61818,simple,Default,Carpet for kids Choose Kind Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-choose-kind-rug-8ft-x-12ft-rectangle
+62618,simple,Default,Carpet for kids Choose Kind Rug - Blue 7ft 6in x 12ft Rectangle,carpet-for-kids-choose-kind-rug-blue-8ft-x-12ft-rectangle
 4106,simple,Default,Circletime Around the World 6ft 9in x 9ft 5in Oval Classroom Rug,circletime-around-the-world-oval-classroom-rug
 64018,simple,Default,Carpets for kids Delightful Dahlia 7ft 6in x 12ft Rectangle,carpets-for-kids-delightful-dahlia-8ft-x-12ft-rug
 6817,simple,Default,Carpets for kids Fishing for Literacy 7ft 6in x 12ft Rectangle Rug,fishing-for-literacy-8ftx12ft-rectangle-rug
@@ -36,23 +37,22 @@ sku,product_type,attribute_set_code,name,url_key
 2008,simple,Default,Ladybug Circletime 7ft 6in x 12ft Oval Rug,carpets-for-kids-ladybug-circletime-8ft-3in-x-11ft-8in-oval-rug
 37708,simple,Default,Carpets for kids Learning Blocks Nature 7ft 6in x 12ft Oval,carpets-for-kids-learning-blocks-nature-oval-rug
 5412,simple,Default,Carpets for kids Milky Play Literacy Rug 7ft 6in x 12ft Rectangle,carpets-for-kids-milky-play-literacy-rug
+2017,simple,Default,USA Map Learn & Play 7ft 6in x 12ft Classroom Rug,usa-map-learn-play-classroom-carpet
 20728,simple,Default,Owl-Phabet Tree 7ft 6in x 12ft Classroom Rug,carpet-for-kids-owl-phabet-tree-8ft-x-12ft-rectangle
-60318,simple,Default,Peaceful Spaces Leaf Classroom Rug Blue 7ft 6in x 12ft,peaceful-spaces-leaf-blue-classroom-carpet
-6507,simple,Default,Peaceful Tropical Night 7ft 6in x 12ft Oval Classroom Carpet,peaceful-tropical-night-8x12-oval-rug
-6517,simple,Default,Carpets for kids Peaceful Tropical Night 7ft 6in x 12ft,carpet-for-kids-peaceful-tropical-night-8ft-x-12ft-rectangle
-19734,simple,Default,Carpets for kids Radiating Alphabet Circles Rug 8ft 4in x 13ft 4in,carpets-for-kids-radiating-alphabet-circles-rug
-5034,simple,Default,Radiating Alphabet Circles Classroom Rug. 8ft 4in x 13ft 4in,radiating-alphabet-circles-classroom-rug
-3718,simple,Migration_Default,Carpet for kids Read to Dream Border Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-read-to-dream-border-rug-8ft-x-12ft-rectangle
-61118,simple,Default,Rustic Wood Literacy Seating Rug - Gray 7ft 6in x 12ft Rectangle,rustic-wood-literacy-seating-rug-gray
-4220,simple,Default,Carpets for kids Seating Circles Rug 10ft x 13ft 6in - 36 Seats,kids-classroom-seating-circles-rug-36-seater
-4208,simple,Default,Carpets for kids Seating Circles Oval Rug 7ft 6in x 12ft,seating-circles-circletime-oval-rug
-6918,simple,Default,Seating Circles Circletime Rug - Gray 7ft 6in x 12ft,circle-time-rug-gray-8ft-x-12ft-rectangle
-6712,simple,Default,Sequential Seating Literacy Rug 7ft 6in x 12ft,sequential-seating-literacy-rug-carpets-for-kids
 90117,simple,Default,Carpet for kids Spiritual Fruit Painted Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-spiritual-fruit-painted-rug-8ft-x-12ft-rectangle
-9400,simple,Default,Educational Play Rug 5ft 10in x 8ft 4in - Multi-Subject Learning Carpet,carpet-for-kids-sunny-day-learn-play-5ft-10in-x-8ft-4in-rectangle
-9416,simple,Default,Sunny Day Learn & Play Oval Kindergarten Rug 7ft 6in x 12ft,sunny-day-learn-playroom-rug-8x12-oval
+60818,simple,Default,Carpets for kids Tree Rounds Seating Rug 7ft 6in x 12ft,carpet-for-kids-tree-rounds-seating-rug-8ft-x-12ft-rectangle
+60318,simple,Default,Peaceful Spaces Leaf Classroom Rug Blue 7ft 6in x 12ft,peaceful-spaces-leaf-blue-classroom-carpet
 94708,simple,Default,Carpets for kids Sunny Day Learn & Play Nature 7ft 6in x 12ft,carpet-for-kids-sunny-day-learn-play-nature-8ft-x-12ft-oval
 36.25,simple,Default,Toddler Fun Squares Learning Rug – 3ft x 4ft 6in,toddler-fun-squares-playroom-rug-3x4-5
-60818,simple,Default,Carpets for kids Tree Rounds Seating Rug 7ft 6in x 12ft,carpet-for-kids-tree-rounds-seating-rug-8ft-x-12ft-rectangle
-2017,simple,Default,USA Map Learn & Play 7ft 6in x 12ft Classroom Rug,usa-map-learn-play-classroom-carpet
-90.93,simple,Default,Carpets for kids Alphabet Seating Rug 7ft 6in x 12ft,carpets-for-kids-alphabet-classroom-seating-rug-7x12
+6507,simple,Default,Peaceful Tropical Night 7ft 6in x 12ft Oval Classroom Carpet,peaceful-tropical-night-8x12-oval-rug
+6517,simple,Default,Carpets for kids Peaceful Tropical Night 7ft 6in x 12ft,carpet-for-kids-peaceful-tropical-night-8ft-x-12ft-rectangle
+6712,simple,Default,Sequential Seating Literacy Rug 7ft 6in x 12ft,sequential-seating-literacy-rug-carpets-for-kids
+4220,simple,Default,Carpets for kids Seating Circles Rug 10ft x 13ft 6in - 36 Seats,kids-classroom-seating-circles-rug-36-seater
+6918,simple,Default,Seating Circles Circletime Rug - Gray 7ft 6in x 12ft,circle-time-rug-gray-8ft-x-12ft-rectangle
+9400,simple,Default,Educational Play Rug 5ft 10in x 8ft 4in - Multi-Subject Learning Carpet,carpet-for-kids-sunny-day-learn-play-5ft-10in-x-8ft-4in-rectangle
+19734,simple,Default,Carpets for kids Radiating Alphabet Circles Rug 8ft 4in x 13ft 4in,carpets-for-kids-radiating-alphabet-circles-rug
+9416,simple,Default,Sunny Day Learn & Play Oval Kindergarten Rug 7ft 6in x 12ft,sunny-day-learn-playroom-rug-8x12-oval
+5034,simple,Default,Radiating Alphabet Circles Classroom Rug. 8ft 4in x 13ft 4in,radiating-alphabet-circles-classroom-rug
+3718,simple,Default,Carpet for kids Read to Dream Border Rug 7ft 6in x 12ft Rectangle,carpet-for-kids-read-to-dream-border-rug-8ft-x-12ft-rectangle
+61118,simple,Default,Rustic Wood Literacy Seating Rug - Gray 7ft 6in x 12ft Rectangle,rustic-wood-literacy-seating-rug-gray
+4208,simple,Default,Carpets for kids Seating Circles Oval Rug 7ft 6in x 12ft,seating-circles-circletime-oval-rug
