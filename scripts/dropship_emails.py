@@ -78,6 +78,7 @@ def _order(mc, o):
     ships = ((o.get("extension_attributes") or {}).get("shipping_assignments") or [{}])
     return {"number": o.get("increment_id"), "status": o.get("status") or "",
             "created": o.get("created_at") or "",
+            "shipping": o.get("shipping_description") or "",
             "address": ((ships[0].get("shipping") or {}).get("address") or {}),
             "items": [{"sku": it.get("sku", ""), "name": it.get("name", ""),
                        "qty": float(it.get("qty_ordered") or 0),
@@ -129,9 +130,10 @@ def send(subj, text, body):
 
 
 def email_order(o, test=False):
+    rush = "express" in (o.get("shipping") or "").lower()
     for maker, items in split_by_maker(o).items():
-        text, body = render(o["number"], maker, items, o.get("address"))
-        subj = subject(o["number"], maker, items)
+        text, body = render(o["number"], maker, items, o.get("address"), rush=rush)
+        subj = ("RUSH, ship by 12/22: " if rush else "") + subject(o["number"], maker, items)
         send(("TEST: " if test else "") + subj, text, body)
         print("sent:", subj)
 

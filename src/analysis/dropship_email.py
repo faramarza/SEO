@@ -73,11 +73,14 @@ def _split_opt(o: str) -> tuple[str, str]:
     return (t, v) if sep else ("", t)
 
 
-def render(number: str, maker: str, items: list, address: dict = None) -> tuple[str, str]:
+RUSH_NOTE = "RUSH: Christmas Express order. Please ship by 12/22 (Priority Mail Express label attached)."
+
+
+def render(number: str, maker: str, items: list, address: dict = None, rush: bool = False) -> tuple[str, str]:
     """(plain text, html) for one maker's part of one order: order number, shipping
     address, then each item with SKU, every option and quantity. No prices. Pure."""
     addr = address_lines(address or {})
-    lines = [f"Order #: {number}", ""]
+    lines = ([RUSH_NOTE, ""] if rush else []) + [f"Order #: {number}", ""]
     if addr:
         lines += ["SHIPPING ADDRESS"] + addr + [""]
     for it in items:
@@ -101,7 +104,9 @@ def render(number: str, maker: str, items: list, address: dict = None) -> tuple[
                  f"<div style='margin-top:4px'>SKU: {e(str(it.get('sku', '')))}</div>{opts}</td>"
                  f"<td style='{_CELL};text-align:center;width:50px'>{e(_qty(it.get('qty')))}</td></tr>")
     addr_html = "<br>".join(e(x) for x in addr)
-    body = (f"<div style='font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#111'>"
+    rush_html = (f"<div style='background:#b91c1c;color:#fff;font-weight:700;font-size:17px;padding:10px 14px;"
+                 f"margin:0 0 12px;max-width:640px'>{e(RUSH_NOTE)}</div>") if rush else ""
+    body = (f"<div style='font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#111'>{rush_html}"
             f"<table style='border-collapse:collapse;width:100%;max-width:640px;margin-bottom:6px'><tr>"
             f"<td style='vertical-align:top;padding:0 20px 8px 0'><b>SUMMARY</b><br>Order #: {e(str(number))}</td>"
             f"<td style='vertical-align:top;padding:0 0 8px 0'>"

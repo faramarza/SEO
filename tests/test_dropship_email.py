@@ -47,3 +47,10 @@ def test_render_escapes_customer_text():
     item = dict(TRAIN, options=["Name to Spell?: <b>X</b>"])
     _, body = render("1", "Maple Landmark", [item])
     assert "<b>X</b>" not in body and "&lt;b&gt;X&lt;/b&gt;" in body
+
+
+def test_rush_banner_only_for_express_orders():
+    text, body = render("2000010300", "Maple Landmark", [TRAIN], rush=True)
+    assert text.startswith("RUSH: Christmas Express order. Please ship by 12/22") and "RUSH: Christmas Express" in body
+    text, body = render("2000010300", "Maple Landmark", [TRAIN])
+    assert "RUSH" not in text and "RUSH" not in body
