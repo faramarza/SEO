@@ -46,8 +46,12 @@ def _qty(q) -> str:
 
 
 def subject(number: str, maker: str, items: list) -> str:
-    n = sum(float(i.get("qty") or 0) for i in items)
-    return f"Order {number}: {maker} ({_qty(n)} item{'' if n == 1 else 's'})"
+    """'New Order # 2000010253', like Frank's own forwards. No maker name: the email
+    is forwarded to the maker as is. A gift certificate still says so, since it goes
+    to no maker."""
+    if maker.startswith("Gift certificate"):
+        return f"Order # {number}: gift certificate (send it yourself)"
+    return f"New Order # {number}"
 
 
 COUNTRIES = {"US": "United States", "CA": "Canada", "GB": "United Kingdom", "AU": "Australia"}

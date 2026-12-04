@@ -21,7 +21,8 @@ def test_one_email_per_maker():
     order = {"number": "2000010253", "items": [TRAIN, {"sku": "G6704", "name": "Guidecraft Lock Boxes", "qty": 2}]}
     parts = split_by_maker(order)
     assert list(parts) == ["Maple Landmark", "Guidecraft"]
-    assert subject("2000010253", "Guidecraft", parts["Guidecraft"]) == "Order 2000010253: Guidecraft (2 items)"
+    assert subject("2000010253", "Guidecraft", parts["Guidecraft"]) == "New Order # 2000010253"   # no maker name
+    assert "Maple" not in subject("1", "Maple Landmark", []) and "gift certificate" in subject("1", "Gift certificate (x)", [])
 
 
 def test_render_has_name_and_no_prices():
