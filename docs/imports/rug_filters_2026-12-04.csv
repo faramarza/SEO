@@ -101,8 +101,8 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 13726,6x9,Rectangle,"Calming & Sensory,Shapes & Patterns",Multicolor
 13728,8x10 to 8x12,Rectangle,"Calming & Sensory,Shapes & Patterns",Multicolor
 64616,6x9,Rectangle,"Seating Rows & Squares,Calming & Sensory",Multicolor
-64618,8x10 to 8x12,Rectangle,"Seating Rows & Squares,Calming & Sensory",Multicolor
-65616,6x9,Rectangle,"Alphabet & Letters,Calming & Sensory",Multicolor
+64618,8x10 to 8x12,Rectangle,"Seating Rows & Squares,Calming & Sensory",Blue
+65616,6x9,Rectangle,"Alphabet & Letters,Calming & Sensory",Blue
 65618,8x10 to 8x12,Rectangle,"Alphabet & Letters,Calming & Sensory",Multicolor
 64816,6x9,Rectangle,"Seating Rows & Squares,Calming & Sensory",Multicolor
 64818,8x10 to 8x12,Rectangle,"Seating Rows & Squares,Calming & Sensory",Multicolor
@@ -221,8 +221,8 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 3906,6x9,Oval,Kindness & Community,Multicolor
 3908,8x10 to 8x12,Rectangle,Kindness & Community,Multicolor
 36.42,3x5 and smaller,Rectangle,Kindness & Community,Multicolor
-48.42,4x6,Rectangle,Kindness & Community,Multicolor
-9712,7x10 to 7x12,Rectangle,Alphabet & Letters,Multicolor
+48.42,4x6,Rectangle,Kindness & Community,Blue
+9712,7x10 to 7x12,Rectangle,Alphabet & Letters,Blue
 9734,Larger than 8x12,Rectangle,Alphabet & Letters,Multicolor
 2402,,,"Numbers & Counting,Seating Rows & Squares",Multicolor
 2406,4x6,Circle,,Multicolor
@@ -279,7 +279,7 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 5100.8010,6x9,Rectangle,Solid Colors,Red
 5176.8010,7x10 to 7x12,Rectangle,Solid Colors,Red
 5112.8010,8x10 to 8x12,Rectangle,Solid Colors,Red
-3503,3x5 and smaller,Oval,"Alphabet & Letters,Numbers & Counting,Animals",Multicolor
+3503,3x5 and smaller,Oval,"Alphabet & Letters,Numbers & Counting,Animals",Blue
 3513,3x5 and smaller,Rectangle,"Alphabet & Letters,Numbers & Counting,Animals",Multicolor
 3554,4x6,Rectangle,"Alphabet & Letters,Numbers & Counting,Animals",Multicolor
 3515,6x9,Rectangle,"Alphabet & Letters,Numbers & Counting,Animals",Multicolor
@@ -314,7 +314,7 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 5856,6x9,Rectangle,Animals,Multicolor
 5858,8x10 to 8x12,Rectangle,Animals,Multicolor
 3354,4x6,Rectangle,,Multicolor
-3356,6x9,Rectangle,,Multicolor
+3356,6x9,Rectangle,,Blue
 54726,6x9,Rectangle,"Seating Rows & Squares,Shapes & Patterns",Blue
 54727,,,"Seating Rows & Squares,Shapes & Patterns",Blue
 7316,6x9,Rectangle,Seating Rows & Squares,Multicolor
@@ -454,7 +454,7 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 61848,5x8,Rectangle,Maps & Geography,Multicolor
 61862,7x10 to 7x12,Rectangle,Maps & Geography,Multicolor
 7000,5x8,Rectangle,Shapes & Patterns,Multicolor
-7006,6x9,Oval,Shapes & Patterns,Multicolor
+7006,6x9,Oval,Shapes & Patterns,Blue
 7008,8x10 to 8x12,Oval,Shapes & Patterns,Multicolor
 7012,8x10 to 8x12,Rectangle,Shapes & Patterns,Multicolor
 37726,,,"Seating Rows & Squares,Shapes & Patterns",Multicolor
@@ -535,7 +535,7 @@ k135,,,"Seating Rows & Squares,Calendar & Seasons",Multicolor
 61516,6x9,Rectangle,Nature & Trees,Multicolor
 36.27,3x5 and smaller,Rectangle,Animals,Multicolor
 48.27,4x6,Rectangle,Animals,Multicolor
-36.54,3x5 and smaller,Rectangle,Space & Stars,Multicolor
+36.54,3x5 and smaller,Rectangle,Space & Stars,Blue
 48.54,4x6,Rectangle,Space & Stars,Multicolor
 41700,5x8,Rectangle,"Nature & Trees,Seating Rows & Squares,Shapes & Patterns",Multicolor
 41712,8x10 to 8x12,Rectangle,"Nature & Trees,Seating Rows & Squares,Shapes & Patterns",Multicolor

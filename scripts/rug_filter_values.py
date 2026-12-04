@@ -106,6 +106,11 @@ for r in csv.DictReader(open(src, encoding='utf-8')):
         themes = ['Solid Colors']; tsrc = 'solid (plain color rug)'
     if not color:
         color = 'Multicolor'; csrc = 'default: themed rug' if themes and themes != ['Solid Colors'] else 'default'
+    gm = re.search(r'(?:^|,)color=([^,]*)', r.get('additional_attributes') or '')
+    general = (gm.group(1).strip() if gm else '')
+    if general.title() in ('Blue', 'Green', 'Red', 'Black', 'Gray', 'Brown', 'Pink', 'Purple', 'Yellow', 'Orange') \
+            and not (general.title() == 'Green' and 'red' in low):
+        color, csrc = general.title(), 'store color attribute'   # agree with the existing color, one answer for Google
     stats['size' if size else 'no size'] += 1; stats['theme' if themes else 'no theme'] += 1; stats['shape' if shape else 'no shape'] += 1
     stats['color:' + csrc.split(':')[0]] += 1
     imp.append({'sku': r['sku'], 'rug_size': size, 'shape': shape, 'rug_theme': ','.join(themes), 'rug_color': color,

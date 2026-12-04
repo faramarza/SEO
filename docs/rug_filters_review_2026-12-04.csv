@@ -101,8 +101,8 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 13726,Calming Circles Sensory Rug 6ft x 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Calming & Sensory | Shapes & Patterns,name
 13728,Calming Circles 8ft x 12ft Rectangle Classroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Calming & Sensory | Shapes & Patterns,name
 64616,Calming Colors Arch Seating 6X9 Feet Classroom Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Calming & Sensory,name
-64618,Calming Colors Arch Seating 8ft x 12ft Rectangle Playroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Calming & Sensory,name
-65616,Calming Colors Arch Alphabet Classroom Rug,yes,6.00 x 9.00,description,6x9,Rectangle,Multicolor,default: themed rug,Alphabet & Letters | Calming & Sensory,name
+64618,Calming Colors Arch Seating 8ft x 12ft Rectangle Playroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Blue,store color attribute,Seating Rows & Squares | Calming & Sensory,name
+65616,Calming Colors Arch Alphabet Classroom Rug,yes,6.00 x 9.00,description,6x9,Rectangle,Blue,store color attribute,Alphabet & Letters | Calming & Sensory,name
 65618,Alphabet Letters Calming Colors Arch 8ft x 12ft Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Alphabet & Letters | Calming & Sensory,name
 64816,Calming Colors Open Seating Rug 6ft x 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Calming & Sensory,name
 64818,Calming Colors Open Seating Circle time Rug 8x12,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares | Calming & Sensory,name
@@ -117,7 +117,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 48.81,Carpets for Kids STEM Value Rug 4ft x 6ft Rectangle,no,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Learning & STEM,name
 36.35,Carpet for kids Caterpillar Friends Blue 3ft x 4ft 6in Rectangle,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Blue,name,Animals,name
 48.35,Carpet for kids Caterpillar Friends Blue 4ft x 6ft Rectangle,no,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Animals,name
-36.29,Caterpillar Friends Green 3ft x 4ft 6in Rectangle Playroom Rug,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Green,name,Animals,name
+36.29,Caterpillar Friends Green 3ft x 4ft 6in Rectangle Playroom Rug,no,3.00 x 4.50,name,3x5 and smaller,Rectangle,Green,store color attribute,Animals,name
 48.29,Carpet for kids Caterpillar Friends Green 4ft x 6ft Rectangle,no,4.00 x 6.00,name,4x6,Rectangle,Green,name,Animals,name
 6316,Carpets for kids Chalk & Play Literacy 6ft x 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Reading & Literacy,name
 6306,Chalk & Play Literacy 6ft 9in x 9ft 5in Oval Classroom Rug,yes,6.75 x 9.42,name,6x9,Oval,Multicolor,default: themed rug,Reading & Literacy,name
@@ -221,8 +221,8 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 3906,Carpet for kids Hands Together Community Rug 6ft X 9ft Oval,yes,6.00 x 9.00,name,6x9,Oval,Multicolor,default: themed rug,Kindness & Community,name
 3908,Hands Together Community Rug 8ft x 12ft,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Kindness & Community,name
 36.42,Carpets for kids Hands Together Value Rug 3ft x 4ft 6in Rectangle,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Kindness & Community,name
-48.42,Carpets for kids Hands Together Value Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Kindness & Community,name
-9712,Carpets for kids Hide n' Seek ABC Rug 7ft 6in x 12ft Rectangle,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Alphabet & Letters,name
+48.42,Carpets for kids Hands Together Value Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,store color attribute,Kindness & Community,name
+9712,Carpets for kids Hide n' Seek ABC Rug 7ft 6in x 12ft Rectangle,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Blue,store color attribute,Alphabet & Letters,name
 9734,Hide n' Seek ABC Rug 8ft 4in x 13ft 4in,yes,8.33 x 13.33,name,Larger than 8x12,Rectangle,Multicolor,default: themed rug,Alphabet & Letters,name
 2402,Hip Hop Number Rounds Carpet Seating Kit Set of 12,yes,,,,,Multicolor,default: themed rug,Numbers & Counting | Seating Rows & Squares,name
 2406,Carpet for kids Hip Hop to the Top 6ft Round,yes,6.00 x 6.00,name,4x6,Circle,Multicolor,default,,
@@ -240,13 +240,13 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 62214,Carpet for kids Jungle Jam Counting Rug 4ft x 6ft Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Numbers & Counting | Animals,name
 62216,Carpets for kids Jungle Jam Playroom Rug 6ft x 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Animals,name
 8146.483,Deep Sea Blue 4ft x 6ft Classroom Carpet,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Ocean & Water,name
-8100.483,Deep Sea Blue 6ft X 9ft Classroom Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Ocean & Water,name
+8100.483,Deep Sea Blue 6ft X 9ft Classroom Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,store color attribute,Ocean & Water,name
 8176.483,Deep Sea Blue 7ft 6in x 12ft Kids Carpet,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Blue,name,Ocean & Water,name
-8112.483,Carpet for kids KIDplush Solids - Deep Sea Blue 8ft 4in x 12ft Rectangle,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
+8112.483,Carpet for kids KIDplush Solids - Deep Sea Blue 8ft 4in x 12ft Rectangle,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Blue,store color attribute,Solid Colors,solid (plain color rug)
 8146.333,Carpets for kids KIDplush Solids - Limeade 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Green,name,Solid Colors,solid (plain color rug)
 8100.333,Carpet for kids KIDplush Solids - Limeade 6ft X 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Green,name,Solid Colors,solid (plain color rug)
 8176.333,Carpet for kids KIDplush Solids - Limeade 7ft 6in x 12ft Rectangle,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Green,name,Solid Colors,solid (plain color rug)
-8112.333,Carpet for kids KIDplush Solids - Limeade 8ft 4in x 12ft Rectangle,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Green,name,Solid Colors,solid (plain color rug)
+8112.333,Carpet for kids KIDplush Solids - Limeade 8ft 4in x 12ft Rectangle,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Green,store color attribute,Solid Colors,solid (plain color rug)
 8146.433,Carpet for kids KIDplush Solids - Pacific Blue 4ft x 6ft Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
 8100.433,Carpet for kids KIDplush Solids - Pacific Blue 6ft X 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
 8176.433,Carpet for kids KIDplush Solids - Pacific Blue 7ft 6in x 12ft Rectangle,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
@@ -279,7 +279,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 5100.8010,Red Velvet 6ft x 9ft Classroom Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Red,name,Solid Colors,solid (plain color rug)
 5176.8010,Carpet for kids KIDply Soft Solids - Red Velvet 7ft 6in x 12ft Rectangle,no,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Red,name,Solid Colors,solid (plain color rug)
 5112.8010,Soft Solids - Red Velvet 8x12 Classroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Red,name,Solid Colors,solid (plain color rug)
-3503,123 ABC Butterfly 3ft 10in x 5ft 5in Oval Playroom Rug,yes,3.83 x 5.42,name,3x5 and smaller,Oval,Multicolor,default: themed rug,Alphabet & Letters | Numbers & Counting | Animals,name
+3503,123 ABC Butterfly 3ft 10in x 5ft 5in Oval Playroom Rug,yes,3.83 x 5.42,name,3x5 and smaller,Oval,Blue,store color attribute,Alphabet & Letters | Numbers & Counting | Animals,name
 3513,123 ABC Butterfly Fun 3ft 10in x 5ft 5in Rectangular Playroom Rug,yes,3.83 x 5.42,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Alphabet & Letters | Numbers & Counting | Animals,name
 3554,123 ABC Butterfly Fun Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Alphabet & Letters | Numbers & Counting | Animals,name
 3515,123 ABC Butterfly Fun Classroom Rug 6ft X 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Alphabet & Letters | Numbers & Counting | Animals,name
@@ -314,7 +314,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 5856,Carpets for kids KIDSoft Baby Animals Border Rug - Soft 6ft X 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Animals,name
 5858,Baby Animals Playroom Rug - Soft 8ft x 12ft,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Animals,name
 3354,Baby's Basics Nursery Rug 4ft x 6ft,no,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default,,
-3356,Baby's Basics Nursery Rug 6ft X 9ft,no,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default,,
+3356,Baby's Basics Nursery Rug 6ft X 9ft,no,6.00 x 9.00,name,6x9,Rectangle,Blue,store color attribute,,
 54726,Carpet for kids KIDSoft Blocks Seating Carpet - Blue 6ft X 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Seating Rows & Squares | Shapes & Patterns,name
 54727,Carpet for kids KIDSoft Blocks Seating Carpet - Blue,yes,,,,,Blue,name,Seating Rows & Squares | Shapes & Patterns,name
 7316,Colorful Kids Seating Rug 6ft X 9ft,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Seating Rows & Squares,name
@@ -420,7 +420,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 50750,Tranquil Mountain - Tan 6ft Round Kids Rug,yes,6.00 x 6.00,name,4x6,Circle,Tan & Beige,name,Nature & Trees | Calming & Sensory,name
 50756,Carpet for kids KIDSoft Tranquil Mountain Rug - Tan 6ft X 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Tan & Beige,name,Nature & Trees | Calming & Sensory,name
 50757,Tranquil Mountain Area Rug - Tan 7ft 6in x 12ft,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Tan & Beige,name,Nature & Trees | Calming & Sensory,name
-1754,4ft x 6ft Blue Rectangular Classroom Rug,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
+1754,4ft x 6ft Blue Rectangular Classroom Rug,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,store color attribute,Solid Colors,solid (plain color rug)
 1764,Carpet for kids KIDSoft Tranquil Trees - Blue,yes,4.00 x 6.00,description,4x6,Rectangle,Blue,name,Nature & Trees | Calming & Sensory,name
 1750,KIDSoft Tranquil Trees - Blue 6ft Round Classroom Rug,yes,6.00 x 6.00,name,4x6,Circle,Blue,name,Nature & Trees | Calming & Sensory,name
 1756,KIDSoft Tranquil Trees - Blue 6ft x 9ft Rectangle Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Nature & Trees | Calming & Sensory,name
@@ -429,14 +429,14 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 1767,Tranquil Trees - Blue 7ft 6in x 12ft Classroom Rug,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Blue,name,Nature & Trees | Calming & Sensory,name
 1758,KIDSoft Tranquil Trees - Blue 8ft x 12ft Rectangle Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Blue,name,Nature & Trees | Calming & Sensory,name
 1768,Carpet for kids KIDSoft Tranquil Trees - Blue 8ft x 12ft Oval,yes,8.00 x 12.00,name,8x10 to 8x12,Oval,Blue,name,Nature & Trees | Calming & Sensory,name
-33754,KIDSoft Tranquil Trees - Green 4ft x 6ft Rectangle Rug,yes,4.00 x 6.00,name,4x6,Rectangle,Green,name,Nature & Trees | Calming & Sensory,name
+33754,KIDSoft Tranquil Trees - Green 4ft x 6ft Rectangle Rug,yes,4.00 x 6.00,name,4x6,Rectangle,Green,store color attribute,Nature & Trees | Calming & Sensory,name
 33764,KIDSoft Tranquil Trees - Green 4ft x 6ft Oval Rug,yes,4.00 x 6.00,name,4x6,Oval,Green,name,Nature & Trees | Calming & Sensory,name
-33750,6ft Round Green Playroom Carpet,yes,6.00 x 6.00,name,4x6,Circle,Green,name,Solid Colors,solid (plain color rug)
+33750,6ft Round Green Playroom Carpet,yes,6.00 x 6.00,name,4x6,Circle,Green,store color attribute,Solid Colors,solid (plain color rug)
 33756,KIDSoft Tranquil Trees Green Rug 6ft x 9ft - Classroom Carpet,yes,6.00 x 9.00,name,6x9,Rectangle,Green,name,Nature & Trees | Calming & Sensory,name
 33766,Carpets for kids KIDSoft Tranquil Trees - Green 6ft X 9ft Oval,yes,6.00 x 9.00,name,6x9,Oval,Green,name,Nature & Trees | Calming & Sensory,name
-33757,7ft 6in x 12 Soft Green Rectangular Classroom Rug,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Green,name,Solid Colors,solid (plain color rug)
-33758,Green 8ft X 12ft Rectangular Classroom Carpet,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Green,name,Solid Colors,solid (plain color rug)
-33768,Green 8ft x 12ft Oval Classroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Oval,Green,name,Solid Colors,solid (plain color rug)
+33757,7ft 6in x 12 Soft Green Rectangular Classroom Rug,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Green,store color attribute,Solid Colors,solid (plain color rug)
+33758,Green 8ft X 12ft Rectangular Classroom Carpet,yes,8.00 x 12.00,name,8x10 to 8x12,Rectangle,Green,store color attribute,Solid Colors,solid (plain color rug)
+33768,Green 8ft x 12ft Oval Classroom Rug,yes,8.00 x 12.00,name,8x10 to 8x12,Oval,Green,store color attribute,Solid Colors,solid (plain color rug)
 29754,4ft x 6ft Tan Playroom Carpet,yes,4.00 x 6.00,name,4x6,Rectangle,Tan & Beige,name,Solid Colors,solid (plain color rug)
 29764,4ft x 6ft Tan Oval Playroom Rug,yes,4.00 x 6.00,name,4x6,Oval,Tan & Beige,name,Solid Colors,solid (plain color rug)
 29750,6 Feet Tan Round Playroom Rug,yes,6.00 x 6.00,description,4x6,Circle,Tan & Beige,name,Solid Colors,solid (plain color rug)
@@ -454,7 +454,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 61848,Learn Our Earth Map 4ft x 8ft Classroom Rug,yes,4.00 x 8.00,name,5x8,Rectangle,Multicolor,default: themed rug,Maps & Geography,name
 61862,Learn Our Earth Map 6ft x 12ft Classroom Carpet,yes,6.00 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default: themed rug,Maps & Geography,name
 7000,Learning Blocks Classroom Carpet 5ft 10in x 8ft 4in,yes,5.83 x 8.33,name,5x8,Rectangle,Multicolor,default: themed rug,Shapes & Patterns,name
-7006,Learning Blocks 6ft 9in x 9ft 5in Oval Classroom Rug,yes,6.75 x 9.42,name,6x9,Oval,Multicolor,default: themed rug,Shapes & Patterns,name
+7006,Learning Blocks 6ft 9in x 9ft 5in Oval Classroom Rug,yes,6.75 x 9.42,name,6x9,Oval,Blue,store color attribute,Shapes & Patterns,name
 7008,Carpets for kids Learning Blocks Oval Rug,yes,8.25 x 11.67,description,8x10 to 8x12,Oval,Multicolor,default: themed rug,Shapes & Patterns,name
 7012,Carpets for kids Learning Blocks Rug,yes,8.33 x 11.67,description,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Shapes & Patterns,name
 37726,Carpets for kids Learning Blocks Carpet Seating Squares - Set of 26,yes,,,,,Multicolor,default: themed rug,Seating Rows & Squares | Shapes & Patterns,name
@@ -485,7 +485,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 3176.724,Carpet for kids Mt Shasta Solids - Cocoa 7ft 6in x 12ft Rectangle,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Multicolor,default,Solid Colors,solid (plain color rug)
 3112.724,Carpet for kids Mt Shasta Solids - Cocoa 8ft 4in x 12ft Rectangle,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Multicolor,default,Solid Colors,solid (plain color rug)
 3046.461,Carpet for kids Mt Shasta Solids - Ocean Blue 4ft x 6ft Rectangle,yes,4.00 x 6.00,name,4x6,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
-3100.461,Mt Shasta Solids - Ocean Blue 6ft x 9ft Rectangle Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
+3100.461,Mt Shasta Solids - Ocean Blue 6ft x 9ft Rectangle Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,store color attribute,Solid Colors,solid (plain color rug)
 3176.461,Mt Shasta Classroom Rug - Ocean Blue 7ft 6in x 12ft,yes,7.50 x 12.00,name,7x10 to 7x12,Rectangle,Blue,name,Ocean & Water,name
 3112.461,Mt Shasta Solids - Ocean Blue 8ft 4in x 12ft Rectangle Rug,yes,8.33 x 12.00,name,8x10 to 8x12,Rectangle,Blue,name,Solid Colors,solid (plain color rug)
 3046.583,Carpets for kids Mt Shasta Solids - Wolf Gray 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Gray,name,Solid Colors,solid (plain color rug)
@@ -535,7 +535,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 61516,Carpet for kids Tropical Paradise 6ft x 9ft Rectangle,yes,6.00 x 9.00,name,6x9,Rectangle,Multicolor,default: themed rug,Nature & Trees,name
 36.27,Carpets for kids Something Fishy Rug 3ft x 4ft 6in,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Animals,name
 48.27,Something Fishy Classroom Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Animals,name
-36.54,Carpets for kids Spaced Out Classroom Rug 3ft x 4ft 6in,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Multicolor,default: themed rug,Space & Stars,name
+36.54,Carpets for kids Spaced Out Classroom Rug 3ft x 4ft 6in,yes,3.00 x 4.50,name,3x5 and smaller,Rectangle,Blue,store color attribute,Space & Stars,name
 48.54,Carpets for kids Spaced Out Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Space & Stars,name
 41700,Carpet for kids Nature Blocks Seating Rug 5ft 10in x 8ft 4in Rectangle,yes,5.83 x 8.33,name,5x8,Rectangle,Multicolor,default: themed rug,Nature & Trees | Seating Rows & Squares | Shapes & Patterns,name
 41712,Nature Blocks Seating Rug 8ft 4in x 11ft 8in for Kindergartens,yes,8.33 x 11.67,name,8x10 to 8x12,Rectangle,Multicolor,default: themed rug,Nature & Trees | Seating Rows & Squares | Shapes & Patterns,name
@@ -694,7 +694,7 @@ k135,Calendar Seating Rugs Squares Kit Set of 35,yes,,,,,Multicolor,default: the
 49.32,Carpets for kids Sanitize Here Rug 4ft x 6ft,yes,4.00 x 6.00,name,4x6,Rectangle,Multicolor,default: themed rug,Health & Safety,name
 4206,Seating Circles Oval Rug 6ft 9in x 9ft 5in,yes,6.75 x 9.42,name,6x9,Oval,Multicolor,default: themed rug,Seating Rows & Squares | Shapes & Patterns,name
 4208,Carpets for kids Seating Circles Oval Rug 8ft x 12ft,yes,8.00 x 12.00,name,8x10 to 8x12,Oval,Multicolor,default: themed rug,Seating Rows & Squares | Shapes & Patterns,name
-73.37,Carpets For Kids 6x9 All Autos Blue Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,name,Town & Transportation,name
+73.37,Carpets For Kids 6x9 All Autos Blue Rug,yes,6.00 x 9.00,name,6x9,Rectangle,Blue,store color attribute,Town & Transportation,name
 73.45,Carpets for Kids  All Autos PLUS Rug Brown,no,,,,,Brown,name,Town & Transportation,name
 73.38,Carpets for Kids All Autos Border PLUS Rug Blue,yes,,,,,Blue,name,Town & Transportation,name
 73.39,Carpets for Kids  All Autos Border PLUS Rug Tan,no,,,,,Tan & Beige,name,Town & Transportation,name
