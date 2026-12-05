@@ -106,7 +106,8 @@ def build(sheet, attrs, capacity):
     lines.append(f"<p>{esc(lead)}</p>")
     lines.append("<h2>How it helps children learn</h2>")
     lines.append("<ul>" + "".join(f"<li>{esc(b)}</li>" for b in bens) + "</ul>")
-    glance = [f"Size: {esc(size)}"]
+    glance = [f"Size: {esc(size)}",
+              'Not sure which size fits your class? See our <a href="/classroom-rug-size-guide">classroom rug size guide</a>']
     if attrs.get('rug_color') and attrs['rug_color'] != 'Multicolor':
         glance.append(f"Main color: {esc(attrs['rug_color'])}")
     if capacity:
@@ -127,7 +128,6 @@ def build(sheet, attrs, capacity):
     if w:
         feats.append(w)
     feats.append("Made in the USA. For indoor classroom and home use.")
-    lines.append('<p>Not sure which size fits your class? See our <a href="/classroom-rug-size-guide">classroom rug size guide</a>.</p>')
     lines.append("<h2>Built for classrooms</h2>")
     lines.append("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in feats) + "</ul>")
     return "\n".join(lines)
