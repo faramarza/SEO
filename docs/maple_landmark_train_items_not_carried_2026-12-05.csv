@@ -1,0 +1,159 @@
+group,sku,item,wholesale,retail_at_2x,profit_if_ordered_alone,profit_as_add_on_to_name_train,note
+Train Set,11235,Safari Set,58.50,117.00,41.99,54.99,
+Train Set,11228,Mountain Adventure Set,52.50,105.00,36.35,49.35,
+Train Set,11225,Airport Set,45.75,91.50,30.00,43.00,
+Train Set,11212,Christmas Tree Set,43.00,86.00,27.42,40.42,
+Train Set,11232,North Pole Train Set,38.00,76.00,22.72,35.72,
+Train Set,11205,Basic Train Set,25.00,50.00,10.50,23.50,
+Car Set,11052,5-Car Old West Train,31.50,63.00,16.61,29.61,
+Car Set,11051,3-Car Old West Train,20.75,41.50,6.50,19.50,
+Car Set,11038,Camper Car Set (3 Pc.),9.60,19.20,-3.98,9.02,
+Car Set,11036,Santa & Reindeer Set,9.35,18.70,-4.21,8.79,
+Car Set,11040,Classic Car Set,3.75,7.50,-9.48,3.52,$3.50 for a whole set looks like a per-car price (your Farm Car Set 11020 has the same price): confirm with your rep
+Car Set,11015,Community Car Set,3.50,7.00,-9.71,3.29,$3.50 for a whole set looks like a per-car price (your Farm Car Set 11020 has the same price): confirm with your rep
+Car Set,11030,Passenger Car Set,3.50,7.00,-9.71,3.29,$3.50 for a whole set looks like a per-car price (your Farm Car Set 11020 has the same price): confirm with your rep
+Car Set,11045,Santa Car Set,3.50,7.00,-9.71,3.29,$3.50 for a whole set looks like a per-car price (your Farm Car Set 11020 has the same price): confirm with your rep
+Real Bridges,10728,Brooklyn Bridge,43.50,87.00,27.89,40.89,
+Real Bridges,10725,Golden Gate Bridge,31.25,62.50,16.38,29.38,
+Real Bridges,10726,Tower Bridge,31.25,62.50,16.38,29.38,
+Real Bridges,10729,Arlington Covered Bridge,31.25,62.50,16.38,29.38,
+Real Bridges,10735,St Johns Bridge,25.00,50.00,10.50,23.50,
+Real Bridges,10738,Hellgate Bridge,25.00,50.00,10.50,23.50,
+Real Bridges,10727,Roberto Clemente Bridge,21.75,43.50,7.45,20.45,
+Real Bridges,10722,Bow Bridge,18.75,37.50,4.62,17.62,
+Track Accessories,11604,Mesa Hideaway,28.50,57.00,13.79,26.79,
+Track Accessories,11605,Roundhouse,23.75,47.50,9.32,22.32,
+Track Accessories,11603,"Rock Tunnel - 9"" (O-Gauge)",22.00,44.00,7.68,20.68,
+Track Accessories,10587,Turntable,19.85,39.70,5.66,18.66,
+Track Accessories,10584,Rock Tunnel,15.70,31.40,1.76,14.76,
+Track Accessories,10588,Street Signs,4.60,9.20,-8.68,4.32,
+Buildings,10601,Denver Union Station,20.50,41.00,6.27,19.27,
+Take Apart,10612,Flume Gorge Bridge,15.10,30.20,1.19,14.19,
+Take Apart,10611,Engine House,7.85,15.70,-5.62,7.38,
+Buildings,10710,Tree,2.35,4.70,-10.79,2.21,
+Natural Train,73110,My First Train - 4 Car,39.50,79.00,24.13,37.13,
+Accessory Cars,10108,Glenfinnan Engine & Passenger,7.40,14.80,-6.04,6.96,
+Accessory Cars,10269,2018 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10270,2019 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10271,2020 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10272,2021 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10273,2022 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10274,2023 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10275,2024 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10280,1998 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10281,1999 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10282,2000 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10283,2001 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10284,2002 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10285,2003 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10286,2004 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10287,2005 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10288,2006 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10290,2008 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10291,2009 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10292,2010 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10293,2011 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10294,2012 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10295,2013 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10296,2014 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10297,2015 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10298,2016 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10299,2017 Engine,4.85,9.70,-8.44,4.56,birth-year engine: good name train option
+Accessory Cars,10130,Box Car,3.70,7.40,-9.52,3.48,
+Accessory Cars,10140,Passenger Car,3.70,7.40,-9.52,3.48,
+Accessory Cars,10162,Ampersand Round Car,3.70,7.40,-9.52,3.48,
+Accessory Cars,10165,Rainbow Round Car,3.70,7.40,-9.52,3.48,
+Accessory Cars,10170,Helicopter,3.70,7.40,-9.52,3.48,
+Accessory Cars,10181,Camper Van,3.70,7.40,-9.52,3.48,
+Accessory Cars,10182,Camper Trailer,3.70,7.40,-9.52,3.48,
+Accessory Cars,10191,Photo Car,3.70,7.40,-9.52,3.48,
+Accessory Cars,10202,Airplane,3.70,7.40,-9.52,3.48,
+Accessory Cars,10204,Ambulance,3.70,7.40,-9.52,3.48,
+Accessory Cars,10212,School Bus,3.70,7.40,-9.52,3.48,
+Accessory Cars,10224,Fire Truck,3.70,7.40,-9.52,3.48,
+Accessory Cars,10227,Heart - Pink,3.70,7.40,-9.52,3.48,
+Accessory Cars,10230,Ice Cream Truck,3.70,7.40,-9.52,3.48,
+Accessory Cars,10234,Pet Waggin,3.70,7.40,-9.52,3.48,
+Accessory Cars,10236,Police,3.70,7.40,-9.52,3.48,
+Accessory Cars,10239,Recycling Truck,3.70,7.40,-9.52,3.48,
+Accessory Cars,10242,Santa Sleigh,3.70,7.40,-9.52,3.48,
+Accessory Cars,10252,Tow Truck,3.70,7.40,-9.52,3.48,
+Accessory Cars,10256,Tractor,3.70,7.40,-9.52,3.48,
+Accessory Cars,10260,Trolley,3.70,7.40,-9.52,3.48,
+Accessory Cars,10268,Tug Boat,3.70,7.40,-9.52,3.48,
+Accessory Cars,10276,2025 Engine,3.70,7.40,-9.52,3.48,birth-year engine: good name train option
+Accessory Cars,10277,2026 Engine,3.70,7.40,-9.52,3.48,birth-year engine: good name train option
+Accessory Cars,10306,Honey Bear,3.70,7.40,-9.52,3.48,
+Accessory Cars,10308,Callie Cat,3.70,7.40,-9.52,3.48,
+Accessory Cars,10310,Clover The Cow,3.70,7.40,-9.52,3.48,
+Accessory Cars,10315,Spike The Triceratops,3.70,7.40,-9.52,3.48,
+Accessory Cars,10318,Snickers The Dog,3.70,7.40,-9.52,3.48,
+Accessory Cars,10321,Darrell Duck,3.70,7.40,-9.52,3.48,
+Accessory Cars,10324,Elmer Elephant,3.70,7.40,-9.52,3.48,
+Accessory Cars,10330,Jordan Giraffe,3.70,7.40,-9.52,3.48,
+Accessory Cars,10335,Morgan The Horse,3.70,7.40,-9.52,3.48,
+Accessory Cars,10338,Lizzie Ladybug,3.70,7.40,-9.52,3.48,
+Accessory Cars,10340,Leonardo Lion,3.70,7.40,-9.52,3.48,
+Accessory Cars,10343,Maple Moose,3.70,7.40,-9.52,3.48,
+Accessory Cars,10347,Precious The Panda,3.70,7.40,-9.52,3.48,
+Accessory Cars,10355,Rudy Reindeer,3.70,7.40,-9.52,3.48,
+Accessory Cars,10380,Wally Whale,3.70,7.40,-9.52,3.48,
+Accessory Cars,10390,Zoe Zebra,3.70,7.40,-9.52,3.48,
+Track,10599,Track Station II,271.60,543.20,242.30,255.30,"store display, skip"
+Track,10598,Track Station I,270.80,541.60,241.55,254.55,"store display, skip"
+Track,10597,Small Sidekick Display,49.30,98.60,33.34,46.34,
+Track,10560,Bridge Sets,14.60,29.20,0.72,13.72,
+Track,10575,Suspension Bridge,13.00,26.00,-0.78,12.22,
+Track,10580,Reversing Arch Bridge,13.00,26.00,-0.78,12.22,
+Track,10570,Covered Bridge,12.50,25.00,-1.25,11.75,
+Track,10565,Bridge Track Pr (No Supports),10.35,20.70,-3.27,9.73,
+Track,10559,Connector Pack,9.65,19.30,-3.93,9.07,
+Track,10557,T Wye,9.00,18.00,-4.54,8.46,
+Track,10514,24,8.75,17.50,-4.78,8.22,
+Track,10545,Switch Pair,8.60,17.20,-4.92,8.08,
+Track,10547,Siding Switch Pair,8.60,17.20,-4.92,8.08,
+Track,10522,Short Switch Pair,8.10,16.20,-5.39,7.61,
+Track,10527,Buffer Stop Pair,6.15,12.30,-7.22,5.78,
+Track,10552,"Double Wavy, 12""",5.80,11.60,-7.55,5.45,
+Track,10555,"Puddlejumper, 8""",5.80,11.60,-7.55,5.45,
+Track,10548,3-Way Switch (For Roundhouse),5.30,10.60,-8.02,4.98,
+Track,10550,"Wavy, 8""",4.35,8.70,-8.91,4.09,
+Track,10525,Ramp Pair,4.30,8.60,-8.96,4.04,
+Track,10518,Parallel Crossover,4.25,8.50,-9.01,3.99,
+Track,10540,Crossover,3.90,7.80,-9.33,3.67,
+Track,10533,Xl Curve,3.80,7.60,-9.43,3.57,
+Track,10535,Curve Crossover,3.80,7.60,-9.43,3.57,
+Track,10542,Street Crossing,3.80,7.60,-9.43,3.57,
+Track,10512,12,3.50,7.00,-9.71,3.29,
+Track,10520,Adapter Pair,3.40,6.80,-9.80,3.20,
+Track,10530,Curve,2.80,5.60,-10.37,2.63,
+Track,10532,Small Curve,2.55,5.10,-10.60,2.40,
+Track,10521,6Pk Dog Bone Connectors,2.35,4.70,-10.79,2.21,
+Track,10508,8,2.20,4.40,-10.93,2.07,
+Track,10566,Bridge Supports - Printed,2.20,4.40,-10.93,2.07,
+Track,10506,6,1.95,3.90,-11.17,1.83,
+Track,10504,4,1.80,3.60,-11.31,1.69,
+Track,10502,2,1.75,3.50,-11.36,1.65,
+Wall Mount,10932,12 Cars With Track And Brackets,58.95,117.90,42.41,55.41,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10931,11 Cars With Track And Brackets,54.45,108.90,38.18,51.18,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10930,10 Cars With Track And Brackets,49.95,99.90,33.95,46.95,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10929,9 Cars With Track And Brackets,45.45,90.90,29.72,42.72,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10928,8 Cars With Track And Brackets,40.95,81.90,25.49,38.49,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10927,7 Cars With Track And Brackets,36.45,72.90,21.26,34.26,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10926,6 Cars With Track And Brackets,31.95,63.90,17.03,30.03,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10925,5 Cars With Track And Brackets,27.45,54.90,12.80,25.80,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10924,4 Cars With Track And Brackets,22.95,45.90,8.57,21.57,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10912,"32.5"" Track For 12 Cars",11.30,22.60,-2.38,10.62,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10911,"30""Track For 11 Cars",10.40,20.80,-3.22,9.78,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10910,"27.5"" Track For 10 Cars",9.50,19.00,-4.07,8.93,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10909,"25"" Track For 9 Cars",8.60,17.20,-4.92,8.08,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10908,"22.5"" Track For 8 Cars",7.70,15.40,-5.76,7.24,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10907,"20"" Track For 7 Cars",6.80,13.60,-6.61,6.39,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10906,"17.5"" Track For 6 Cars",5.90,11.80,-7.45,5.55,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10905,"15"" Track For 5 Cars",5.00,10.00,-8.30,4.70,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10900,"Brackets, Pr.",4.45,8.90,-8.82,4.18,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Wall Mount,10904,"12.5"" Track For 4 Cars",4.10,8.20,-9.15,3.85,"you already sell the 4-12 car wall mounts (10944-10952); these are the older/loose-part versions, likely skip"
+Train Whistle,41200,Standard - Blast Chart,4.85,9.70,-8.44,4.56,
+Train Whistle,41290,Flag Print,4.85,9.70,-8.44,4.56,
+Train Whistle,41291,Flag Print w/ 250th,4.85,9.70,-8.44,4.56,
+Train Whistle,41297,Plain,4.35,8.70,-8.91,4.09,
