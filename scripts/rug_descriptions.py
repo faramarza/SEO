@@ -127,6 +127,7 @@ def build(sheet, attrs, capacity):
     if w:
         feats.append(w)
     feats.append("Made in the USA. For indoor classroom and home use.")
+    lines.append('<p>Not sure which size fits your class? See our <a href="/classroom-rug-size-guide">classroom rug size guide</a>.</p>')
     lines.append("<h2>Built for classrooms</h2>")
     lines.append("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in feats) + "</ul>")
     return "\n".join(lines)
