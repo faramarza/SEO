@@ -54,7 +54,13 @@ def rows(rules, coupons, today=None):
 
 def main():
     mc = MagentoClient()
-    rules = (mc._req("GET", "/salesRules/search?searchCriteria[pageSize]=500") or {}).get("items") or []
+    try:
+        rules = (mc._req("GET", "/salesRules/search?searchCriteria[pageSize]=500") or {}).get("items") or []
+    except Exception as e:
+        if "401" in str(e) or "403" in str(e):
+            sys.exit("Governor's Magento key isn't allowed to read cart rules. Check them in "
+                     "Marketing > Cart Price Rules instead (open each running rule, Actions tab).")
+        raise
     try:
         coupons = (mc._req("GET", "/coupons/search?searchCriteria[pageSize]=5000") or {}).get("items") or []
     except Exception:
