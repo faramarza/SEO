@@ -64,24 +64,24 @@ def postcard(code: str, discount: str) -> tuple[str, str]:
              "<div style='position:absolute;top:0.35in;left:0.4in;right:0.4in'>"
              "<div style='font-size:13pt;color:#c2410c;font-weight:bold'>For preschools and daycare centers</div>"
              "<div style='font-size:26pt;font-weight:bold;line-height:1.1;margin-top:6px'>A new circle time rug for 2027?</div>"
-             "<div style='font-size:13pt;margin-top:12px;line-height:1.5'>"
+             "<div style='font-size:13.5pt;margin-top:14px;line-height:1.55'>"
              "&#10004; 700+ classroom and seating rugs, made in the USA<br>"
              "&#10004; Free shipping, ships in 5 to 7 days<br>"
              "&#10004; Cubbies, tables and sensory tables by Whitney Brothers<br>"
              "&#10004; Purchase orders welcome</div>"
              f"<div style='margin-top:14px;display:inline-block;background:#c2410c;color:#fff;font-size:15pt;"
              f"font-weight:bold;padding:8px 14px;border-radius:8px'>{e(discount)} with code {e(code)}</div>"
-             "<div style='font-size:13pt;font-weight:bold;margin-top:10px'>alphabet-trains.com/classroom-rugs.html</div>"
+             "<div style='font-size:14pt;font-weight:bold;margin-top:12px'>alphabet-trains.com/classroom-rugs.html</div><div style='font-size:11pt;margin-top:4px;color:#475569'>Questions? (877) 546-7467</div>"
              "</div></body></html>")
     back = (f"<html><head>{style}</head><body>"
-            "<div style='position:absolute;top:0.35in;left:0.35in;width:2.7in;font-size:10pt;line-height:1.45'>"
-            "<div style='font-size:12pt;font-weight:bold;margin-bottom:6px'>Hello from Alphabet Trains &amp; Toys</div>"
-            "We are a small, family-run California store serving schools and daycares. "
-            "Not sure which rug size fits your room? Our size guide shows how many children fit on each one:"
-            "<div style='font-weight:bold;margin:6px 0'>alphabet-trains.com/classroom-rug-size-guide</div>"
+            "<div style='position:absolute;top:0.3in;left:0.3in;width:2.3in;font-size:9.5pt;line-height:1.4'>"
+            "<div style='font-size:11.5pt;font-weight:bold;margin-bottom:5px'>Hello from Alphabet Trains &amp; Toys</div>"
+            "We are a small, family-run California store serving schools and daycares.<br><br>"
+            "Not sure which rug size fits your room? See how many children fit on each size:"
+            "<div style='font-weight:bold;margin:3px 0 8px'>alphabet-trains.com<br>/classroom-rug-size-guide</div>"
             f"Order online with code <b>{e(code)}</b>, or send us a purchase order:"
-            "<div style='font-weight:bold;margin:6px 0'>alphabet-trains.com/purchase-orders</div>"
-            "Questions? sales@alphabet-trains.com<br>(877) 546-7467</div></body></html>")
+            "<div style='font-weight:bold;margin:3px 0 8px'>alphabet-trains.com<br>/purchase-orders</div>"
+            "Questions? Call (877) 546-7467<br>or email sales@<br>alphabet-trains.com</div></body></html>")
     return front, back
 
 

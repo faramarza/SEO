@@ -57,7 +57,7 @@
   governor_trending, feed custom_label_0). (2) Schools page /schools (scripts/schools_mail.py, src/analysis/schools.py):
   CA licensing list via ArcGIS (licensed day care/infant/combined centers, capacity, lat/long), Lob postcards
   (LOB_API_KEY, test_ key safe), SCHOOLS_COUPON (default SCHOOL25, Frank creates it), results by coupon orders.
-  Setup: Lob TEST key in .env, Schools preview works (Dec 11). SCHOOL25 coupon created and tested (Dec 11). Next: test send (3 cards), live key last.
+  Setup: Lob TEST key in .env, Schools preview works (Dec 11). SCHOOL25 coupon created and tested (Dec 11). Test send worked (Lob proof Dec 11); back text overlapped the address area, fixed (text column 2.3in wide, URLs split). Next: re-test proof, then live key (billing in Lob).
 - 2026-12-11 Idea 2 (Frank): reach schools. Proposed: target licensed CA child care centers/preschools (owners buy
   fast; free state list, CA Community Care Licensing "Child Care Centers" open data) rather than public districts;
   automated postcards via a print-and-mail API (Governor sends a batch with one button, unique coupon code per
