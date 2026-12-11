@@ -42,6 +42,25 @@
 - Frank is a small US store: no EU consent banner needed; he asked Kishan (developer) to remove it (Dec 10).
 - Do not headline anything worth under $100-150/month.
 
+## How to work (Frank's rule, Dec 10 2026)
+- This file is the learning log. Before advising on ads, SEO, tracking or sales, re-read it. After every
+  decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
+
+## Decisions and lessons (newest first)
+- 2026-12-10 Ads for Dec 11-20: Name Trains PMAX-Real $40/day, Montessori Toys PMAX $10, Carpets _PMAX $10.
+  Check Dec 16: Magento orders Dec 11-15 vs Dec 4-8. January: fix tracking, then one PMax with name trains +
+  best products at ~$1,000-1,500/mo, judged monthly by Magento orders vs spend.
+- 2026-12-10 MISTAKE: Claude advised pausing Montessori PMAX (Dec 7) and cutting ads on GA4 "ads net" while
+  tracking was broken. Lesson: never cut ads on GA4 data; check ads_history.py + Magento orders first.
+- 2026-12-10 MISTAKE: Claude claimed page-1 sites for "montessori toys" were giants (Amazon, Lovevery, Target)
+  and later "Montessori specialists" without checking. Both false (serp_gap.py: mostly general toy stores).
+  Links and word count do not explain our rankings. Lesson: check before explaining.
+- 2026-12-10 Grow Sales no longer headlines page leaks under $150/month (sales_engine MIN_LEAK_DOLLARS).
+- 2026-12-09 Google product reviews feed uploaded: 446 reviews accepted (scripts/magento/reviews_feed.php);
+  re-run and re-upload every couple of months.
+- 2026-12-06 Coupons: all 70 coupon rules set to Discard subsequent rules = Yes; Toys4UNLV and Toys10-FLDOE
+  exclude Name Trains (category 176). University codes kept for .edu links.
+
 ## Magento imports (learned)
 - Text-field attributes: a plain column (e.g. `sku,rug_dimensions`) imports "successfully" but saves
   nothing on this store. Use `sku,additional_attributes` with `code=value` instead (works, Dec 4 2026).
