@@ -58,8 +58,12 @@
 - 2026-12-11 Migration_Default: 390 products (all simple). Fields only in that set are old-store leftovers (Yoast,
   Creare SEO, social discount, recurring profile, EM theme flags, old Google Shopping flags); none used now.
   Moved all 390 to Default via docs/imports/migration_default_to_default_2026-12-11.csv (Dec 11, error report empty).
+  BUT 290 still show in Migration_Default (all disabled, Frank: leave them). A Push on one of those can't set
+  governor_trending (not in that set): Push just notes it.
   Amasty feed: added g:custom_label_0 from governor_trending ("trending" or empty). Attribute governor_trending
   created (scope Global) and added to Default.
+- 2026-12-11 Hot setup: steps 1-3 done (category 305, attribute, feed line). Step 4 (Google Ads listing group on
+  custom label "trending") waits until the first Push, since Google Ads only offers label values products carry.
 - 2026-12-11 Hot setup step 1 DONE: category "Trending Now" created, ID 305, url key trending-now, not in menu.
 - 2026-12-11 BUILT both (Frank said build both): (1) Hot at the maker card on Stock Update (scripts/hot_products.py,
   src/analysis/vendor_trends.py; Push/Undo; data/hot_pushes.json; needs category trending-now and Yes/No attribute
