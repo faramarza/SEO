@@ -39,6 +39,11 @@
   Google Ads' own history (scripts/ads_history.py) instead. Never cut ads from a GA4-based "ads net".
 - Pull data yourself with Governor scripts (data_dump.py, ads_history.py, serp_gap.py) before advising.
   Never ask Frank for screenshots of data Governor can read. Never state who ranks or why without checking.
+- Organic search facts (GSC Oct 1-Dec 8 2026 vs 2025): blog posts get most organic clicks (dance games post 450,
+  circle time 118) but organic visitors rarely buy (GA4 Sep-Oct: ~5-7 organic purchases/month). Money pages sit at
+  positions 7-12 with big impressions: name-trains.html 223 clicks/16,418 impr pos 7.3 (flat YoY); wooden-name-puzzles
+  102/24,916 pos 10.2; personalized-step-stools fell 145->45 clicks, 32k->10k impr (stool lead time). "name train"
+  query slipped pos 7.5 -> 10.5. Lever = move money pages from 7-12 to top 3, not more blog traffic.
 - Frank is a small US store: no EU consent banner needed; he asked Kishan (developer) to remove it (Dec 10).
 - Do not headline anything worth under $100-150/month.
 
