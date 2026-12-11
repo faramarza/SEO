@@ -52,6 +52,9 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 DONE by Frank: rug_theme_fix_2026-12-11.csv and rug_category_link_2026-12-11.csv imported, reindexed,
+  flushed (Step 1). Do not ask again. category_boost preview reviewed: 17 links, 3 dropped (sensory carpets post ->
+  sensory toys; 2 storybook posts -> alphabet rugs); 14 to apply. Frank's rule: go step by step, don't jump ahead.
 - 2026-12-11 PLAN to get categories (now #10-15) to page 1: (1) rug link files (classroom rugs: product page was
   winning); (2) scripts/category_boost.py: link the 4 most-seen related blog posts to each category (blog posts get
   most organic clicks); preview/--apply/--undo, backup data/category_boost_backup.json; (3) Dec 22 grading of the

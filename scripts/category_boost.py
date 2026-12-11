@@ -43,6 +43,8 @@ TARGETS = [  # (url key, topic words in the post title/url, sentence with {a} = 
     ("montessori-mirrors", ["mirror", "tummy time", "newborn", "month old", "infant"],
      "A safe floor mirror is a simple start: see our {a}."),
 ]
+# Reviewed with Frank Dec 11: these pairs don't fit, skip them (and don't refill the slot).
+EXCLUDE = [("sensory-toys", "sensory carpets and rugs"), ("alphabet-themed-carpets", "storybook")]
 ANCHOR = {"classroom-rugs": "classroom rugs", "montessori-toys": "Montessori toys", "sensory-toys": "sensory toys",
           "alphabet-themed-carpets": "alphabet rugs", "playroom-carpets": "playroom rugs",
           "montessori-mirrors": "Montessori mirrors"}
@@ -78,6 +80,8 @@ def plan(posts, impr):
         for n, p in sorted(cands, key=lambda x: -x[0])[:PER_TARGET]:
             pid = p.get("entity_id") or p.get("post_id") or p.get("id")
             if not n or per_post[pid] >= PER_POST:
+                continue
+            if any(t == key and w in (p.get("name") or "").lower() for t, w in EXCLUDE):
                 continue
             per_post[pid] += 1
             a = f'<a href="{url}">{ANCHOR[key]}</a>'
