@@ -52,6 +52,7 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Search Console Security issues and Manual actions: both "No issues detected" (after the Sep 8 hack).
 - 2026-12-11 Frank's rule: when changing a page or block, give the COMPLETE content to paste (whole description),
   never "find X and replace it". Category descriptions: edit at store view alphabettrains (it has its own copy).
   Stool category now has the Hollow Woodworks "Need it sooner" banner (3-4 weeks, Rush under 7 business days).
