@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Frank's rule: new features must be FULLY AUTOMATED (one button in Governor does the Magento work, with
+  Undo), not instructions to click around. Idea 1 agreed: "Hot at the maker" from weekly vendor stock files
+  (data/stock_updates keeps every upload: Whitney since Nov 23, CfK Nov 26, Guidecraft Nov 27) -> Push button:
+  enable if off and profitable, move to top of its categories, add to a Trending category, set an ads label
+  read by the feed; Undo restores. Needs ~6 weekly uploads per maker for trends (mid/late Jan).
 - 2026-12-11 Cubby Hole (Angie) commits to an 8-week window, most ship sooner; holidays are slowest; no 3-day late
   notice, but email them when an order nears its ship date. New leg/plate vendors this year. Site changes: the
   shared "Please Acknowledge" custom option (id 1000024, one template for all CH stools) -> 8 weeks text, and
