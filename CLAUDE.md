@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Idea 2 (Frank): reach schools. Proposed: target licensed CA child care centers/preschools (owners buy
+  fast; free state list, CA Community Care Licensing "Child Care Centers" open data) rather than public districts;
+  automated postcards via a print-and-mail API (Governor sends a batch with one button, unique coupon code per
+  batch, Governor reports orders with that code). Test 500 cards (Bay Area, larger centers) early January, judge
+  after 60 days. Email blast: Frank doubts it; dataset has no emails anyway. Awaiting Frank's go-ahead.
 - 2026-12-11 Frank's rule: new features must be FULLY AUTOMATED (one button in Governor does the Magento work, with
   Undo), not instructions to click around. Idea 1 agreed: "Hot at the maker" from weekly vendor stock files
   (data/stock_updates keeps every upload: Whitney since Nov 23, CfK Nov 26, Guidecraft Nov 27) -> Push button:
