@@ -52,6 +52,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 MISTAKE: 15 rugs tagged "Solid Colors" were patterned (12 Tranquil Trees, Comforting Circles, 3
+  Wipe & Dry/Stand & Wait mats): theme came from product names, which lacked the pattern. Fixed in
+  docs/imports/rug_theme_fix_2026-12-11.csv (theme + description). Lesson: check rug themes against the CfK
+  price-sheet title, not our product name. Merchant feed: Size was missing, color line duplicated.
 - 2026-12-11 Search Console Security issues and Manual actions: both "No issues detected" (after the Sep 8 hack).
 - 2026-12-11 Frank's rule: when changing a page or block, give the COMPLETE content to paste (whole description),
   never "find X and replace it". Category descriptions: edit at store view alphabettrains (it has its own copy).
