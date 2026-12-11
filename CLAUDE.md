@@ -52,6 +52,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Cubby Hole (Angie) commits to an 8-week window, most ship sooner; holidays are slowest; no 3-day late
+  notice, but email them when an order nears its ship date. New leg/plate vendors this year. Site changes: the
+  shared "Please Acknowledge" custom option (id 1000024, one template for all CH stools) -> 8 weeks text, and
+  shipping_info on 11 CH stools via docs/imports/stool_lead_time_8wk_2026-12-11.csv.
 - 2026-12-11 Blog MX REST does NOT accept content-only post updates ("Post name is required" / "content does not
   contain valid value"); a full save from outside could reset url/status, so Governor must not write blog posts.
   category_boost --apply wrote nothing. The 14 blog->category links were given to Frank to paste at the end of 12
