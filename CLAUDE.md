@@ -52,6 +52,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 CHECKED (query_pages.py): for "classroom rugs"/"classroom rug"/"classroom carpet" Google ranks ONE
+  product page, /rainbow-seating-rug-8x13.html (pos ~14-22, 2,000+ impr), and /classroom-rugs.html sits at #37-41.
+  The Nov 10 retitle of that product did not move the signal to the category. Category already has lots of
+  content (not the gap). Fix: docs/imports/rug_category_link_2026-12-11.csv adds "Browse our full collection of
+  classroom rugs" (link to /classroom-rugs.html) to all 723 rug descriptions (incl. the 15 theme fixes; 74005
+  untouched). Measure with query_pages.py in 4-6 weeks: category should replace the product for these searches.
 - 2026-12-11 Whole-catalog keyword run (product_demand.py + catalog_keywords.py). Biggest real opportunity:
   CLASSROOM RUGS cluster ("classroom rugs", "rug for classroom", "carpet for classroom"... one Google group,
   14,800/mo): we rank #2-#33 with RANDOM rug product pages, not /classroom-rugs.html; page-1 rivals are weak
