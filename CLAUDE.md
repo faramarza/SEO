@@ -56,6 +56,7 @@
   Wipe & Dry/Stand & Wait mats): theme came from product names, which lacked the pattern. Fixed in
   docs/imports/rug_theme_fix_2026-12-11.csv (theme + description). Lesson: check rug themes against the CfK
   price-sheet title, not our product name. Merchant feed: Size was missing, color line duplicated.
+  Fixed Dec 11: Amasty Google feed now sends g:size = rug_dimensions; removed the rug_color color line (same as color).
 - 2026-12-11 Search Console Security issues and Manual actions: both "No issues detected" (after the Sep 8 hack).
 - 2026-12-11 Frank's rule: when changing a page or block, give the COMPLETE content to paste (whole description),
   never "find X and replace it". Category descriptions: edit at store view alphabettrains (it has its own copy).
