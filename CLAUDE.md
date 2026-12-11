@@ -57,6 +57,8 @@
   shared "Please Acknowledge" custom option (id 1000024, one template for all CH stools) -> 8 weeks text, and
   shipping_info on 11 CH stools via docs/imports/stool_lead_time_8wk_2026-12-11.csv. Wording (Frank worried about
   9-10 week complaints): "usually ships within 8 weeks; please allow up to 10 weeks".
+  PARKED by Frank Dec 11: he does not trust Cubby Hole's 8 weeks ("always longer"); site still says 12+ weeks.
+  Neither the option text nor stool_lead_time_8wk file applied. Bring it back up later (e.g. January review).
 - 2026-12-11 Blog MX REST does NOT accept content-only post updates ("Post name is required" / "content does not
   contain valid value"); a full save from outside could reset url/status, so Governor must not write blog posts.
   category_boost --apply wrote nothing. The 14 blog->category links were given to Frank to paste at the end of 12
