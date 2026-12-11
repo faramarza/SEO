@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 PLAN to get categories (now #10-15) to page 1: (1) rug link files (classroom rugs: product page was
+  winning); (2) scripts/category_boost.py: link the 4 most-seen related blog posts to each category (blog posts get
+  most organic clicks); preview/--apply/--undo, backup data/category_boost_backup.json; (3) Dec 22 grading of the
+  Nov 10 title changes decides whether titles get redone; (4) Jan: outside links (school/teacher pages) to the
+  size guide and classroom rugs. Measure each category with category_signal.py / query_pages.py after 4-6 weeks.
 - 2026-12-11 CHECKED (category_signal.py, 16 weeks GSC): only CLASSROOM RUGS has a product page beating the category.
   Sensory toys (#13.7), Montessori toys (#14.6, 8,595 impr), alphabet rugs (#14.6), playroom carpets (#10.3) and
   Montessori mirrors (#10.3) are ranked by their CATEGORY. MISTAKE: Claude read catalog_keywords' "page" column as
