@@ -52,9 +52,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
-- 2026-12-11 Stools: Cubby Hole (CH-* SKUs, incl. best seller Heirloom CH-001-1NSS) is unreliable on lead times
-  (Frank); that is why the site says 12+ weeks. Hollow Woodworks (HW-* SKUs) also makes name stools. Asked
-  Cubby Hole for a committed lead time; compare with Hollow Woodworks before pushing stools again.
+- 2026-12-11 Stools: Cubby Hole (CH-*, best seller Heirloom CH-001-1NSS $76.99, themed ~$88) is unreliable on
+  lead times (Frank), hence "12+ weeks". Hollow Woodworks (HW-*) has no lead-time problem but is expensive:
+  ours $144-214 vs their own retail $135-250 (puzzlestools.com), so little room to cut. Buyers want the ~$80
+  Cubby Hole stool. Use HW as the "ships fast" premium choice, not a replacement.
 - 2026-12-11 CHECKED, hypothesis false: name train product pages do NOT compete with /name-trains.html (it gets
   ~95% of impressions for name train searches; query_pages.py). The category is climbing since the Nov 10 title
   change: "name train" pos 10.2 (Aug) -> 5.8 (Nov 30); "name trains" 9.4 -> 6.0; "wooden name train" 10.8 -> 7.1.
