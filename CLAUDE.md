@@ -55,7 +55,7 @@
 - 2026-12-11 Blog MX REST does NOT accept content-only post updates ("Post name is required" / "content does not
   contain valid value"); a full save from outside could reset url/status, so Governor must not write blog posts.
   category_boost --apply wrote nothing. The 14 blog->category links were given to Frank to paste at the end of 12
-  posts in the admin (Step 2). Verify live after he saves.
+  posts in the admin (Step 2). VERIFIED live Dec 11: all 14 links present. Step 2 done; do not ask again.
 - 2026-12-11 DONE by Frank: rug_theme_fix_2026-12-11.csv and rug_category_link_2026-12-11.csv imported, reindexed,
   flushed (Step 1). Do not ask again. category_boost preview reviewed: 17 links, 3 dropped (sensory carpets post ->
   sensory toys; 2 storybook posts -> alphabet rugs); 14 to apply. Frank's rule: go step by step, don't jump ahead.
