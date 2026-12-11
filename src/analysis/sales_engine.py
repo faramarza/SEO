@@ -1463,6 +1463,9 @@ def _streak(state: dict, today: date) -> int:
     return n
 
 
+MIN_LEAK_DOLLARS = 150   # below this a page leak is noise; never headline it
+
+
 def build_daily_plan(leaks_bundle: dict, state: dict = None,
                      today: date = None) -> dict:
     """The ordered, max-3-item 'do today' list. Idiot-proof: item 1 is always the
@@ -1488,6 +1491,25 @@ def build_daily_plan(leaks_bundle: dict, state: dict = None,
     sized = [l for l in unfixed if l.get("dollars")]
     top = (max(sized, key=lambda x: x["dollars"]) if sized
            else (unfixed[0] if unfixed else None))
+    if top and top.get("dollars") and top["dollars"] < MIN_LEAK_DOLLARS:
+        # A $26/month "leak" is noise next to a store's weekly sales: don't headline
+        # it. Say plainly that the limit is how many buyers arrive, not the page.
+        items.append({
+            "id": "leak:none-worth-it",
+            "slot": 1,
+            "category": "growth",
+            "title": "No leak worth your time: your limit is buyers, not the page",
+            "minutes": 0,
+            "why": (f"The biggest page leak found is only about ${top['dollars']:,}/month, too small to chase. "
+                    "Your pages already convert; sales grow by bringing more buyers and bigger orders "
+                    "(ads that pay, repeat buyers, school orders), not by fixing pages."),
+            "how": ["Skip page fixes this week.",
+                    "Work the growth plan instead: ads only where they pay (Money This Week), "
+                    "past buyers in January, and school and daycare rug orders."],
+            "dollars": None,
+            "done": "leak:none-worth-it" in done_today,
+        })
+        top = None
     if top:
         d = top.get("dollars")
         items.append({

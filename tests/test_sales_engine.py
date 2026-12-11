@@ -736,3 +736,15 @@ def test_done_count_and_streak():
     assert plan["streak"] == 4
     assert plan["done_count"] == 1
     assert plan["all_done"] is False
+
+
+def test_tiny_leak_is_not_headlined():
+    from datetime import date as _d
+    from src.analysis.sales_engine import build_daily_plan
+    bundle = {"leaks": [{"id": "cart:x", "category": "conversion", "title": "Cart abandoned: x",
+                         "why": "w", "steps": ["s"], "dollars": 26}]}
+    plan = build_daily_plan(bundle, {}, _d(2026, 12, 11))
+    first = plan["items"][0]
+    assert first["id"] == "leak:none-worth-it" and "$26" in first["why"]
+    big = {"leaks": [dict(bundle["leaks"][0], dollars=600)]}
+    assert build_daily_plan(big, {}, _d(2026, 12, 11))["items"][0]["id"] == "leak:cart:x"
