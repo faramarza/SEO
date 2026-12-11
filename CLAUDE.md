@@ -44,7 +44,7 @@
   positions 7-12 with big impressions: name-trains.html 223 clicks/16,418 impr pos 7.3 (flat YoY); wooden-name-puzzles
   102/24,916 pos 10.2; personalized-step-stools fell 145->45 clicks, 32k->10k impr (stool lead time). "name train"
   query slipped pos 7.5 -> 10.5. Lever = move money pages from 7-12 to top 3, not more blog traffic.
-- Frank is a small US store: no EU consent banner needed; he asked Kishan (developer) to remove it (Dec 10).
+- Frank is a small US store: no EU consent banner needed; removed Dec 11 (opt-out link only).
 - Do not headline anything worth under $100-150/month.
 
 ## How to work (Frank's rule, Dec 10 2026)
@@ -52,6 +52,8 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Cookie banner removed (verified live): consent defaults granted, banner hidden, Klaviyo loads for all,
+  opt-out via "Your Privacy Choices". GA4/Ads/Klaviyo data usable again from Dec 11; Oct 26-Dec 10 stays unreliable.
 - 2026-12-11 MISTAKE: 15 rugs tagged "Solid Colors" were patterned (12 Tranquil Trees, Comforting Circles, 3
   Wipe & Dry/Stand & Wait mats): theme came from product names, which lacked the pattern. Fixed in
   docs/imports/rug_theme_fix_2026-12-11.csv (theme + description). Lesson: check rug themes against the CfK
