@@ -57,8 +57,8 @@
   Check Wooden Train Sets 183 before the January wooden-trains work.
 - 2026-12-11 Migration_Default: 390 products (all simple). Fields only in that set are old-store leftovers (Yoast,
   Creare SEO, social discount, recurring profile, EM theme flags, old Google Shopping flags); none used now.
-  Plan: back up their values (~/migration_fields_backup.csv on the store server), then import
-  docs/imports/migration_default_to_default_2026-12-11.csv to move all 390 to Default. Attribute governor_trending
+  Moved all 390 to Default via docs/imports/migration_default_to_default_2026-12-11.csv (Dec 11, error report empty).
+  Amasty feed: added g:custom_label_0 from governor_trending ("trending" or empty). Attribute governor_trending
   created (scope Global) and added to Default.
 - 2026-12-11 Hot setup step 1 DONE: category "Trending Now" created, ID 305, url key trending-now, not in menu.
 - 2026-12-11 BUILT both (Frank said build both): (1) Hot at the maker card on Stock Update (scripts/hot_products.py,
