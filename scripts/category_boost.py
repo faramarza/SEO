@@ -120,14 +120,26 @@ def main():
         return
     content = {(p.get("entity_id") or p.get("post_id") or p.get("id")): p.get("content") or "" for p in posts}
     saved = json.loads(BACKUP.read_text()) if BACKUP.exists() else {}
-    done = 0
+    done, skipped, failed = 0, [], []
     for pid, xs in by_post.items():
         old = content[pid]
+        name = xs[0]["post"]
+        if old.lstrip()[:1] in ("{", "["):     # Blog MX block format, not plain HTML: don't touch
+            skipped.append((pid, name, old[:300]))
+            continue
         saved.setdefault(str(pid), old)
         BACKUP.write_text(json.dumps(saved))
-        mc.update_blog_post_content(pid, old + "\n" + "\n".join(x["html"] for x in xs))
-        done += 1
-    print(f"Added links to {done} posts. Flush the Magento cache to see them.")
+        try:
+            mc.update_blog_post_content(pid, old + "\n" + "\n".join(x["html"] for x in xs))
+            done += 1
+            print(f"  added: {name[:70]}")
+        except Exception as e:
+            failed.append((pid, name, str(e)[:200], old[:300]))
+    print(f"\nAdded links to {done} posts. Flush the Magento cache to see them.")
+    for pid, name, sample in skipped:
+        print(f"\nSKIPPED (block format) post {pid}: {name[:70]}\n  starts with: {sample}")
+    for pid, name, err, sample in failed:
+        print(f"\nFAILED post {pid}: {name[:70]}\n  error: {err}\n  starts with: {sample}")
 
 
 if __name__ == "__main__":
