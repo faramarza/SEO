@@ -52,6 +52,13 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Whole-catalog keyword run (product_demand.py + catalog_keywords.py). Biggest real opportunity:
+  CLASSROOM RUGS cluster ("classroom rugs", "rug for classroom", "carpet for classroom"... one Google group,
+  14,800/mo): we rank #2-#33 with RANDOM rug product pages, not /classroom-rugs.html; page-1 rivals are weak
+  (sensoryedge.com ~722 linking sites). Next: playroom/kids rugs (playroom carpets 6,600 #5; kids rug, nursery
+  rug 14,800 not ranking), sensory toys 40,500 #12 (rivals: autism/sensory specialty shops), sensory tables 9,900
+  and kids chairs 27,100 not ranking. Low value: personalized books, dollhouses, storage, stool searches.
+  Tool noise: medical "infant stool" searches and a " car" grouping bug (carpet -> trains); fixed in script.
 - 2026-12-11 Cookie banner removed (verified live): consent defaults granted, banner hidden, Klaviyo loads for all,
   opt-out via "Your Privacy Choices". GA4/Ads/Klaviyo data usable again from Dec 11; Oct 26-Dec 10 stays unreliable.
 - 2026-12-11 MISTAKE: 15 rugs tagged "Solid Colors" were patterned (12 Tranquil Trees, Comforting Circles, 3

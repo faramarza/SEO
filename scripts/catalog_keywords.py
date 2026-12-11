@@ -12,6 +12,7 @@ show up most. Those are the competitors per line: found from Google, not chosen 
 Writes data/catalog_keywords.csv.
 """
 import csv
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -32,10 +33,13 @@ EXTRA = [("Mirrors", ("mirror",)),
          ("Kids furniture", ("chair", "table", "shelf", "bookcase", "easel", "bench", "cabinet", "cubby",
                              "storage", "locker", "cot", "crib", "changing", "desk", "furniture", "sofa")),
          ("Dollhouses and pretend play", ("dollhouse", "doll house", "kitchen", "pretend", "puppet", "dress up")),
-         ("Trains, tracks and vehicles", ("train", "track", "truck", "vehicle", "roadway", " car")),
+         ("Trains, tracks and vehicles", ("train ", "trains", "track", "truck", "vehicle", "roadway", " car ", " cars")),
          ("Montessori, baby and toddler toys", ("montessori", "toddler", "baby", "infant", "sensory", "busy",
                                                 "stacking", "sorter", "lock box", "puzzle", "rattle", "teether")),
          ("Sand, water and outdoor", ("sand", "water", "outdoor", "garden"))]
+
+
+JUNK = re.compile(r"\b(stool is|poop|protein|proteins|diarrh|constipat|blood|stool color|stool softener)\b", re.I)
 
 
 def group_of(example, search):
@@ -66,7 +70,8 @@ def main():
     src = ROOT / "data" / "product_demand.csv"
     if not src.exists():
         sys.exit("Run scripts/product_demand.py first (it builds data/product_demand.csv).")
-    rows = [r for r in csv.DictReader(open(src)) if not r.get("flag") or r.get("flag") == "PRICEY"]
+    rows = [r for r in csv.DictReader(open(src)) if (not r.get("flag") or r.get("flag") == "PRICEY")
+            and not JUNK.search(r.get("search", ""))]
     lines = defaultdict(list)
     for r in rows:
         r["volume"] = int(num(r.get("volume")))
