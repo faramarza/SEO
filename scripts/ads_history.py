@@ -98,10 +98,12 @@ def main():
 
     try:
         since = (today - timedelta(days=29)).isoformat()
+        until = (today + timedelta(days=1)).isoformat()
         for r in rows(c, f"""
             SELECT change_event.change_date_time, change_event.user_email, change_event.change_resource_type,
                    change_event.resource_change_operation, change_event.changed_fields, campaign.name
             FROM change_event WHERE change_event.change_date_time >= '{since}'
+              AND change_event.change_date_time <= '{until}'
             ORDER BY change_event.change_date_time DESC LIMIT 500"""):
             e = r.change_event
             out["changes"].append({"when": e.change_date_time, "who": "user" if e.user_email else "system",
