@@ -81,8 +81,9 @@ def main():
     mc = MagentoClient()
     cats = {mc._attr(c, "url_key"): c for c in
             (mc._req("GET", "/categories/list?searchCriteria[pageSize]=3000") or {}).get("items") or []}
-    sets = {int(x["attribute_set_id"]): x["attribute_set_name"] for x in
-            (mc._req("GET", "/products/attribute-sets/sets/list?searchCriteria[pageSize]=200") or {}).get("items") or []}
+    # Attribute set per SKU from the product export (the API key can't read set names). Rugs were all
+    # moved to Default on Dec 4. A product missing from this list is skipped, never guessed.
+    setmap = {r["sku"]: r for r in csv.DictReader(open(ROOT / "config" / "sku_attribute_sets.csv"))}
     rug = {r["sku"]: r for r in csv.DictReader(open(RUG_FILE))} if RUG_FILE.exists() else {}
     desc = {}      # sku -> {"default": html, "store": html or None, "type": ..., "set": ...}
     changed = set()
@@ -119,10 +120,11 @@ def main():
                     except Exception:
                         continue
                     d0, d1 = mc._attr(p0, "description"), mc._attr(p1, "description")
+                    known = setmap.get(sku) or {}
                     desc[sku] = {"default": d0, "store": d1 if d1 and d1 != d0 else None,
-                                 "type": p0.get("type_id", "simple"),
+                                 "type": known.get("product_type") or p0.get("type_id", "simple"),
                                  # keep the product's own attribute set: never move it by accident
-                                 "set": sets.get(int(p0.get("attribute_set_id") or 0))}
+                                 "set": known.get("attribute_set_code")}
                     if not desc[sku]["set"]:
                         del desc[sku]
                         continue
