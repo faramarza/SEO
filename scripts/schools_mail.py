@@ -5,7 +5,7 @@ The Schools page calls preview(), send() and report(). Settings in /var/www/seo/
     LOB_API_KEY=test_...          (a test_ key prints nothing: safe for trying; live_ mails for real)
     SCHOOLS_COUPON=SCHOOL25        (the code on the card; create it once in Magento)
     SCHOOLS_DISCOUNT=$25 off orders of $200 or more
-    SCHOOLS_CARD_COST=0.85         (your Lob price per card incl. postage, for the results math)
+    SCHOOLS_CARD_COST=0.91         (your Lob price per card incl. postage, for the results math)
 
 The list: California Community Care Licensing facilities (state open data, ArcGIS service),
 licensed day care, infant and combined centers. Every address mailed is remembered in
@@ -38,7 +38,7 @@ def _settings():
     return {"key": os.environ.get("LOB_API_KEY", "").strip(),
             "code": os.environ.get("SCHOOLS_COUPON", "SCHOOL25").strip(),
             "discount": os.environ.get("SCHOOLS_DISCOUNT", "$25 off orders of $200+").strip(),
-            "card_cost": float(os.environ.get("SCHOOLS_CARD_COST", "0.85") or 0.85)}
+            "card_cost": float(os.environ.get("SCHOOLS_CARD_COST", "0.91") or 0.91)}
 
 
 def centers(refresh=False):
