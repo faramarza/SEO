@@ -69,7 +69,7 @@ def mailed():
 
 def preview(radius=50, min_capacity=30, limit=500):
     m = mailed()
-    done = {x["id"] for b in m["batches"] for x in b["sent"]}
+    done = {x["id"] for b in m["batches"] if b.get("mode") == "live" for x in b["sent"]}   # test sends don't count
     t = select_targets(centers(), radius=float(radius), min_capacity=int(min_capacity), limit=int(limit),
                        mailed=frozenset(done))
     s = _settings()
