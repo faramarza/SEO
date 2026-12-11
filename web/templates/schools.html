@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Schools{% endblock %}
+{% block header %}🏫 Schools: postcards to preschools and daycares{% endblock %}
+
+{% block content %}
+<style>
+.sc-card{max-width:1000px;background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:16px 18px;margin:12px 0;}
+.sc-grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+.sc-grid label{font-size:13px;font-weight:700;display:block;}
+.sc-grid input{width:120px;font-size:14px;padding:7px 9px;border:1px solid #d1d5db;border-radius:8px;margin-top:3px;}
+.sc-btn{font-size:14px;font-weight:700;padding:9px 18px;border-radius:8px;border:1px solid #16a34a;background:#16a34a;color:#fff;cursor:pointer;}
+.sc-btn.red{background:#c2410c;border-color:#c2410c;}
+.sc-note{font-size:13px;padding:10px 12px;border-radius:8px;margin:10px 0;background:#f8fafc;border:1px solid #e2e8f0;}
+.sc-note.err{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+.sc-note.warn{background:#fff7ed;border-color:#fdba74;}
+table.sc-t{width:100%;border-collapse:collapse;font-size:13px;}
+table.sc-t th{text-align:left;font-size:11px;text-transform:uppercase;color:#6b7280;padding:6px 8px;border-bottom:1px solid #e5e7eb;}
+table.sc-t td{padding:5px 8px;border-bottom:1px solid #f1f1f3;}
+.sc-cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+.sc-cards iframe{width:450px;height:306px;border:1px solid #d1d5db;border-radius:6px;background:#fff;}
+</style>
+
+<div class="sc-card">
+  <div style="font-size:14px;line-height:1.6">Licensed California day care, infant and preschool centers (state licensing list).
+    Pick the area and size, <b>Preview</b>, then <b>Send</b>. The print service prints, stamps and mails the cards.
+    Every center is mailed only once. Results show the orders that used the card's code.</div>
+  <div class="sc-grid" style="margin-top:10px">
+    <div><label>Miles from Danville</label><input id="sc-r" type="number" value="50"></div>
+    <div><label>At least this many children</label><input id="sc-c" type="number" value="30"></div>
+    <div><label>Cards in this batch</label><input id="sc-n" type="number" value="500"></div>
+    <div><button class="sc-btn" onclick="scPreview(this)">Preview</button></div>
+  </div>
+  <div id="sc-prev"></div>
+</div>
+
+<div class="sc-card">
+  <div style="font-weight:700;margin-bottom:6px">Batches sent</div>
+  <div id="sc-status">Loading…</div>
+</div>
+
+<div class="sc-card">
+  <div style="font-weight:700;margin-bottom:6px">Results</div>
+  <div id="sc-report">Loading…</div>
+</div>
+
+<script>
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const $=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function opts(){return {radius:+document.getElementById('sc-r').value,min_capacity:+document.getElementById('sc-c').value,limit:+document.getElementById('sc-n').value};}
+async function scPreview(b){
+  b.disabled=true; b.textContent='Loading the state list…';
+  let r; try{ r=await (await fetch('/api/schools/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts())})).json(); }catch(x){ r={error:''+x}; }
+  b.disabled=false; b.textContent='Preview';
+  const el=document.getElementById('sc-prev');
+  if(r.error){el.innerHTML=`<div class="sc-note err">${e(r.error)}</div>`;return;}
+  const mode=r.mode==='live'?'<div class="sc-note warn"><b>LIVE key:</b> these cards will really be printed and mailed, and charged to your print account.</div>'
+    :r.mode==='test'?'<div class="sc-note"><b>Test key:</b> nothing is printed or charged. Use it to try everything first.</div>'
+    :'<div class="sc-note err">No print-service key yet (LOB_API_KEY in .env). You can preview, but not send.</div>';
+  el.innerHTML=mode+`<div class="sc-note"><b>${r.count}</b> centers match, about <b>${$(r.est_cost)}</b> for this batch (your price per card in SCHOOLS_CARD_COST). Code on the card: <b>${e(r.code)}</b>. Make sure this code exists in Magento (Marketing > Cart Price Rules) before sending.</div>
+    <div class="sc-cards"><iframe srcdoc="${e(r.front)}"></iframe><iframe srcdoc="${e(r.back)}"></iframe></div>
+    <div style="max-height:320px;overflow:auto;margin-top:10px"><table class="sc-t"><tr><th>Children</th><th>Miles</th><th>Center</th><th>Address</th></tr>
+    ${r.targets.map(t=>`<tr><td>${t.capacity}</td><td>${t.miles}</td><td>${e(t.name)}</td><td>${e(t.street)}, ${e(t.city)} ${e(t.zip)}</td></tr>`).join('')}</table></div>
+    <div style="font-size:12px;color:#6b7280">Showing the first ${r.targets.length}.</div>
+    ${r.mode!=='no key'&&r.count?`<div style="margin-top:12px">Type <b>SEND</b> to confirm: <input id="sc-ok" style="width:90px;padding:6px;border:1px solid #d1d5db;border-radius:6px">
+      <button class="sc-btn red" onclick="scSend(this)">Send ${r.count} postcards</button></div>`:''}`;
+}
+async function scSend(b){
+  const confirm=document.getElementById('sc-ok').value;
+  b.disabled=true;
+  let r; try{ r=await (await fetch('/api/schools/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...opts(),confirm})})).json(); }catch(x){ r={error:''+x}; }
+  if(r.error){alert(r.error); b.disabled=false; return;}
+  scStatus();
+}
+let scT=null;
+async function scStatus(){
+  const r=await (await fetch('/api/schools/status')).json(), el=document.getElementById('sc-status');
+  let h='';
+  const j=r.job||{};
+  if(j.status==='running'){h+='<div class="sc-note">Sending… (this page updates by itself)</div>'; clearTimeout(scT); scT=setTimeout(scStatus,5000);}
+  else if(j.status==='failed'){h+=`<div class="sc-note err">Stopped: ${e(j.error)}</div>`;}
+  else if(j.status==='done'&&j.result){const x=j.result; h+=`<div class="sc-note">Batch ${e(x.batch)} (${e(x.mode)}): ${x.sent} sent${x.failed.length?', problems: '+e(x.failed.map(f=>f.name+': '+f.error).join('; ')):''}.</div>`;}
+  h+=(r.batches||[]).length?`<table class="sc-t"><tr><th>Date</th><th>Batch</th><th>Mode</th><th>Code</th><th>Sent</th><th>Failed</th></tr>${r.batches.map(b=>`<tr><td>${e(b.date)}</td><td>${e(b.id)}</td><td>${e(b.mode)}</td><td>${e(b.code)}</td><td>${b.sent}</td><td>${b.failed}</td></tr>`).join('')}</table>`:'<div>No batches yet.</div>';
+  el.innerHTML=h;
+}
+async function scReport(){
+  let r; try{ r=await (await fetch('/api/schools/report')).json(); }catch(x){ r={error:''+x}; }
+  const el=document.getElementById('sc-report');
+  if(r.error){el.innerHTML=`<div class="sc-note err">${e(r.error)}</div>`;return;}
+  if(!r.cards){el.innerHTML=`<div>${e(r.note||'No live postcards yet.')}</div>`;return;}
+  el.innerHTML=`<div style="font-size:14px;line-height:1.7">Since ${e(r.since)}: <b>${r.cards}</b> cards (about ${$(r.cost)}), <b>${r.orders}</b> orders with the code,
+    ${$(r.revenue)} in sales, ${$(r.profit)} profit. <b class="${r.net<0?'':'ok'}">Net: ${r.net<0?'-':''}${$(Math.abs(r.net))}</b>.</div>
+    ${r.order_list.length?`<table class="sc-t"><tr><th>Order</th><th>Date</th><th>Paid</th><th>Profit</th></tr>${r.order_list.map(o=>`<tr><td>${e(o.number)}</td><td>${e(o.date)}</td><td>${$(o.revenue)}</td><td>${$(o.profit)}</td></tr>`).join('')}</table>`:''}`;
+}
+scStatus(); scReport();
+</script>
+{% endblock %}

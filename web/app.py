@@ -1430,6 +1430,67 @@ def api_money_awin():
     return jsonify({"success": True})
 
 
+@app.route("/schools")
+def schools_page():
+    """Postcards to preschools and daycare centers (Lob print-and-mail)."""
+    return render_template("schools.html")
+
+
+_SCHOOL_JOB = DATA_PATH / "schools_job.json"
+
+
+@app.route("/api/schools/preview", methods=["POST"])
+def api_schools_preview():
+    from scripts import schools_mail as sm
+    b = request.get_json(silent=True) or {}
+    try:
+        p = sm.preview(b.get("radius", 50), b.get("min_capacity", 30), b.get("limit", 500))
+    except Exception as e:
+        return jsonify({"error": f"Could not load the list: {e}"}), 502
+    p["targets"] = p["targets"][:60] if not b.get("all") else p["targets"]
+    return jsonify(p)
+
+
+@app.route("/api/schools/send", methods=["POST"])
+def api_schools_send():
+    import threading
+    from scripts import schools_mail as sm
+    b = request.get_json(silent=True) or {}
+    if (b.get("confirm") or "").strip().upper() != "SEND":
+        return jsonify({"error": "Type SEND to confirm."}), 400
+    job = json.loads(_SCHOOL_JOB.read_text()) if _SCHOOL_JOB.exists() else {}
+    if job.get("status") == "running":
+        return jsonify({"error": "A batch is already being sent."}), 409
+
+    def run():
+        try:
+            res = sm.send(b.get("radius", 50), b.get("min_capacity", 30), b.get("limit", 500))
+            _enable_save(_SCHOOL_JOB, {"status": "done", "result": res, "at": datetime.now().isoformat(timespec="seconds")})
+        except Exception as e:
+            _enable_save(_SCHOOL_JOB, {"status": "failed", "error": str(e)[:300], "at": datetime.now().isoformat(timespec="seconds")})
+    _enable_save(_SCHOOL_JOB, {"status": "running", "at": datetime.now().isoformat(timespec="seconds")})
+    threading.Thread(target=run, daemon=True).start()
+    return jsonify({"status": "running"})
+
+
+@app.route("/api/schools/status")
+def api_schools_status():
+    from scripts import schools_mail as sm
+    job = json.loads(_SCHOOL_JOB.read_text()) if _SCHOOL_JOB.exists() else None
+    batches = [{k: b.get(k) for k in ("id", "date", "mode", "code")} | {"sent": len(b["sent"]), "failed": len(b["failed"])}
+               for b in sm.mailed()["batches"]]
+    return jsonify({"job": job, "batches": batches[-10:]})
+
+
+@app.route("/api/schools/report")
+def api_schools_report():
+    from scripts import schools_mail as sm
+    try:
+        return jsonify(sm.report())
+    except Exception as e:
+        return jsonify({"error": str(e)[:300]}), 502
+
+
 @app.route("/gift-certificate")
 def gift_certificate_page():
     """Fill in a gift certificate (recipient, amount, code, message) and print or save
