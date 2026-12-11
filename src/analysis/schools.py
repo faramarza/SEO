@@ -10,6 +10,7 @@ CENTER_TYPES = ("DAY CARE CENTER", "INFANT CENTER", "SINGLE CHILD CARE CE")
 FROM_ADDRESS = {"name": "Alphabet Trains & Toys", "address_line1": "P.O. Box 1702",
                 "address_city": "Danville", "address_state": "CA", "address_zip": "94526"}
 HOME = (37.8216, -121.9999)      # Danville, CA
+RUG_PHOTO = "https://alphabet-trains.com/media/catalog/product/r/a/rainbow-seating-classroom-rug.jpg"
 
 
 def miles(a, b) -> float:
@@ -60,18 +61,15 @@ def postcard(code: str, discount: str) -> tuple[str, str]:
     e = html.escape
     style = ("<style>*{margin:0;padding:0;box-sizing:border-box}body{width:6.25in;height:4.25in;"
              "font-family:Arial,Helvetica,sans-serif;color:#1f2937}</style>")
-    front = (f"<html><head>{style}</head><body style='background:#fff7ed'>"
-             "<div style='position:absolute;top:0.35in;left:0.4in;right:0.4in'>"
-             "<div style='font-size:13pt;color:#c2410c;font-weight:bold'>For preschools and daycare centers</div>"
-             "<div style='font-size:26pt;font-weight:bold;line-height:1.1;margin-top:6px'>A new circle time rug for 2027?</div>"
-             "<div style='font-size:13.5pt;margin-top:14px;line-height:1.55'>"
-             "&#10004; 700+ classroom and seating rugs, made in the USA<br>"
-             "&#10004; Free shipping, ships in 5 to 7 days<br>"
-             "&#10004; Cubbies, tables and sensory tables by Whitney Brothers<br>"
-             "&#10004; Purchase orders welcome</div>"
-             f"<div style='margin-top:14px;display:inline-block;background:#c2410c;color:#fff;font-size:15pt;"
-             f"font-weight:bold;padding:8px 14px;border-radius:8px'>{e(discount)} with code {e(code)}</div>"
-             "<div style='font-size:14pt;font-weight:bold;margin-top:12px'>alphabet-trains.com/classroom-rugs.html</div><div style='font-size:11pt;margin-top:4px;color:#475569'>Questions? (877) 546-7467</div>"
+    front = (f"<html><head>{style}</head><body style='background:#ffffff'>"
+             f"<img src='{RUG_PHOTO}' style='position:absolute;top:0;left:0;width:6.25in;height:1.95in;object-fit:cover'>"
+             "<div style='position:absolute;top:2.1in;left:0.35in;right:0.35in'>"
+             "<div style='font-size:21pt;font-weight:bold;line-height:1.1'>A new circle time rug for 2027?</div>"
+             "<div style='font-size:11.5pt;margin-top:6px;color:#334155'>700+ classroom rugs, made in the USA. "
+             "Free shipping. Purchase orders welcome.</div>"
+             f"<div style='margin-top:10px;display:inline-block;background:#c2410c;color:#fff;font-size:13pt;"
+             f"font-weight:bold;padding:7px 12px;border-radius:8px'>{e(discount)}: code {e(code)}</div>"
+             "<div style='font-size:12pt;font-weight:bold;margin-top:8px'>alphabet-trains.com/classroom-rugs.html</div>"
              "</div></body></html>")
     back = (f"<html><head>{style}</head><body>"
             "<div style='position:absolute;top:0.3in;left:0.3in;width:2.3in;font-size:9.5pt;line-height:1.4'>"

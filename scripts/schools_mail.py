@@ -37,7 +37,7 @@ MAILED = ROOT / "data" / "schools_mailed.json"
 def _settings():
     return {"key": os.environ.get("LOB_API_KEY", "").strip(),
             "code": os.environ.get("SCHOOLS_COUPON", "SCHOOL25").strip(),
-            "discount": os.environ.get("SCHOOLS_DISCOUNT", "$25 off orders of $200 or more").strip(),
+            "discount": os.environ.get("SCHOOLS_DISCOUNT", "$25 off orders of $200+").strip(),
             "card_cost": float(os.environ.get("SCHOOLS_CARD_COST", "0.85") or 0.85)}
 
 
