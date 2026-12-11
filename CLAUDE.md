@@ -55,6 +55,7 @@
 - 2026-12-11 Frank's rule: when changing a page or block, give the COMPLETE content to paste (whole description),
   never "find X and replace it". Category descriptions: edit at store view alphabettrains (it has its own copy).
   Stool category now has the Hollow Woodworks "Need it sooner" banner (3-4 weeks, Rush under 7 business days).
+  Rush Delivery costs about $75 extra (Frank); say so wherever rush is promoted.
 - 2026-12-11 Stools: Cubby Hole (CH-*, best seller Heirloom CH-001-1NSS $76.99, themed ~$88) is unreliable on
   lead times (Frank), hence "12+ weeks". Hollow Woodworks (HW-*) has no lead-time problem but is expensive:
   ours $144-214 vs their own retail $135-250 (puzzlestools.com), so little room to cut. Buyers want the ~$80
