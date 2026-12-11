@@ -55,6 +55,11 @@
 - 2026-12-11 Store root category is "alphabetstore" (ID 175), not Default Category (ID 2). Existing categories incl.
   Name Trains 176, Wooden Train Sets 183 (23 products), Sensory Toys 198, Montessori Toys 191, Wooden Blocks 179.
   Check Wooden Train Sets 183 before the January wooden-trains work.
+- 2026-12-11 Migration_Default: 390 products (all simple). Fields only in that set are old-store leftovers (Yoast,
+  Creare SEO, social discount, recurring profile, EM theme flags, old Google Shopping flags); none used now.
+  Plan: back up their values (~/migration_fields_backup.csv on the store server), then import
+  docs/imports/migration_default_to_default_2026-12-11.csv to move all 390 to Default. Attribute governor_trending
+  created (scope Global) and added to Default.
 - 2026-12-11 Hot setup step 1 DONE: category "Trending Now" created, ID 305, url key trending-now, not in menu.
 - 2026-12-11 BUILT both (Frank said build both): (1) Hot at the maker card on Stock Update (scripts/hot_products.py,
   src/analysis/vendor_trends.py; Push/Undo; data/hot_pushes.json; needs category trending-now and Yes/No attribute
