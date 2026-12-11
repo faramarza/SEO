@@ -52,6 +52,13 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 CHECKED (category_signal.py, 16 weeks GSC): only CLASSROOM RUGS has a product page beating the category.
+  Sensory toys (#13.7), Montessori toys (#14.6, 8,595 impr), alphabet rugs (#14.6), playroom carpets (#10.3) and
+  Montessori mirrors (#10.3) are ranked by their CATEGORY. MISTAKE: Claude read catalog_keywords' "page" column as
+  the ranking page; it is only the product the search was matched to. Lesson: the ranking page comes from Search
+  Console (query_pages / category_signal), never from product_demand output. Wooden blocks: ~22 impressions in
+  16 weeks for "wooden blocks" (not really ranking); 57-product link file built (data/category_links_2026-12-10.csv),
+  weak evidence, harmless. Kids chairs: no impressions at all.
 - 2026-12-11 Built scripts/category_signal.py: per category, Search Console shows whether the category or a product
   page wins its broad searches; builds data/category_links_<date>.csv only where a product wins (keeps each
   product's own attribute set; rugs start from rug_category_link file). Categories that exist: sensory-toys,
