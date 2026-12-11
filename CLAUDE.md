@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Built scripts/category_signal.py: per category, Search Console shows whether the category or a product
+  page wins its broad searches; builds data/category_links_<date>.csv only where a product wins (keeps each
+  product's own attribute set; rugs start from rug_category_link file). Categories that exist: sensory-toys,
+  montessori-toys, alphabet-themed-carpets, playroom-carpets, kids-chairs, wooden-blocks, montessori-mirrors,
+  classroom-rugs. No category yet for sensory tables or nursery rugs.
 - 2026-12-11 CHECKED (query_pages.py): for "classroom rugs"/"classroom rug"/"classroom carpet" Google ranks ONE
   product page, /rainbow-seating-rug-8x13.html (pos ~14-22, 2,000+ impr), and /classroom-rugs.html sits at #37-41.
   The Nov 10 retitle of that product did not move the signal to the category. Category already has lots of
