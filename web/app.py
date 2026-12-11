@@ -1616,6 +1616,65 @@ def api_stock_history():
     return jsonify(out)
 
 
+_HOT_JOB = DATA_PATH / "hot_job.json"
+
+
+def _hot_run(kind, arg=None):
+    """Run build / push / undo for Hot at the maker in the background; the page polls."""
+    import threading
+
+    def run():
+        from scripts import hot_products as hp
+        try:
+            res = hp.build() if kind == "build" else hp.push(arg) if kind == "push" else hp.undo(arg)
+            _enable_save(_HOT_JOB, {"kind": kind, "status": "done", "result": res,
+                                    "at": datetime.now().isoformat(timespec="seconds")})
+        except Exception as e:
+            _enable_save(_HOT_JOB, {"kind": kind, "status": "failed", "error": str(e)[:300],
+                                    "at": datetime.now().isoformat(timespec="seconds")})
+    _enable_save(_HOT_JOB, {"kind": kind, "status": "running", "at": datetime.now().isoformat(timespec="seconds")})
+    threading.Thread(target=run, daemon=True).start()
+
+
+@app.route("/api/hot/list")
+def api_hot_list():
+    p = DATA_PATH / "hot_list.json"
+    out = json.loads(p.read_text()) if p.exists() else {"rows": [], "missing": True}
+    pushes = DATA_PATH / "hot_pushes.json"
+    out["pushes"] = [x for x in (json.loads(pushes.read_text()) if pushes.exists() else []) if not x.get("undone")][-5:]
+    out["job"] = json.loads(_HOT_JOB.read_text()) if _HOT_JOB.exists() else None
+    # A new vendor file since the last build: rebuild by itself (no button needed).
+    newest = max((x.stat().st_mtime for x in _STOCK_DIR.glob("*.json")), default=0) if _STOCK_DIR.exists() else 0
+    if newest > (p.stat().st_mtime if p.exists() else 0) and (out["job"] or {}).get("status") != "running":
+        _hot_run("build")
+        out["job"] = {"kind": "build", "status": "running"}
+    return jsonify(out)
+
+
+@app.route("/api/hot/build", methods=["POST"])
+def api_hot_build():
+    _hot_run("build")
+    return jsonify({"status": "running"})
+
+
+@app.route("/api/hot/push", methods=["POST"])
+def api_hot_push():
+    skus = [str(s) for s in ((request.get_json(silent=True) or {}).get("skus") or []) if s][:30]
+    if not skus:
+        return jsonify({"error": "Tick at least one item."}), 400
+    _hot_run("push", skus)
+    return jsonify({"status": "running"})
+
+
+@app.route("/api/hot/undo", methods=["POST"])
+def api_hot_undo():
+    pid = str((request.get_json(silent=True) or {}).get("id") or "")
+    if not re.fullmatch(r"[0-9a-f]{10}", pid):
+        return jsonify({"error": "bad id"}), 400
+    _hot_run("undo", pid)
+    return jsonify({"status": "running"})
+
+
 _ENABLE_DIR = DATA_PATH / "enable_checks"
 
 

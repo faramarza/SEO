@@ -42,6 +42,15 @@ table.su-t td{padding:6px 8px;border-bottom:1px solid #f1f1f3;}
 </div>
 
 <div class="su-card">
+  <div style="font-weight:700;margin-bottom:6px;">&#128293; Hot at the maker</div>
+  <div style="font-size:13.5px;line-height:1.6;margin-bottom:8px;">From your weekly vendor files: what sold at the maker
+    (through all their dealers) against what you sold. Tick items and click <b>Push</b>: Governor turns them on if they pay,
+    puts them first in their categories, adds them to <b>Trending Now</b> and tags them for your ads. <b>Undo</b> puts it all back.</div>
+  <button class="su-btn" onclick="hotBuild(this)">Refresh list</button>
+  <div id="hot-out" style="margin-top:8px;font-size:13.5px;">Loading…</div>
+</div>
+
+<div class="su-card">
   <div style="font-weight:700;margin-bottom:6px;">Recent updates</div>
   <div id="su-hist" style="font-size:13px;">Loading…</div>
 </div>
@@ -199,5 +208,46 @@ async function enHistory(){
     ${x.status==='applied'?` <button class="su-btn sec" style="padding:2px 8px;font-size:12px" onclick="enUndo('${suEsc(x.id)}',this)">Undo</button>`:''}</div>`).join('');
 }
 enHistory();
+
+const HOTV={PUSH:'#15803d','TURN ON':'#1d4ed8','SELLING OUT':'#b45309','ALREADY SELLING':'#6b7280'};
+let hotTimer=null;
+async function hotLoad(){
+  let r; try{ r=await (await fetch('/api/hot/list')).json(); }catch(e){ r={error:''+e}; }
+  const el=document.getElementById('hot-out');
+  if(r.error){el.innerHTML=`<div class="su-note err">${suEsc(r.error)}</div>`;return;}
+  const job=r.job||{};
+  let h='';
+  if(job.status==='running'){h+=`<div class="su-note">Working (${suEsc(job.kind)})…</div>`; clearTimeout(hotTimer); hotTimer=setTimeout(hotLoad,4000);}
+  else if(job.status==='failed'){h+=`<div class="su-note err">⚠️ ${suEsc(job.kind)} failed: ${suEsc(job.error)}</div>`;}
+  else if(job.status==='done'&&job.kind!=='build'&&job.result){
+    const res=job.result;
+    if(job.kind==='push'){h+=`<div class="su-note">Pushed:<br>`+(res.items||[]).map(i=>`<b>${suEsc(i.sku)}</b>: ${suEsc(i.done.join(', ')||'nothing changed')}${i.notes.length?' <span style="color:#b45309">('+suEsc(i.notes.join('; '))+')</span>':''}`).join('<br>')+`</div>`;}
+    else{h+=`<div class="su-note">Undone: ${res.undone||0} items.${(res.problems||[]).length?' Problems: '+suEsc(res.problems.join('; ')):''}</div>`;}
+  }
+  if(r.missing){el.innerHTML=h+'<div>No list yet. Click <b>Refresh list</b>.</div>';return;}
+  const files=Object.entries(r.files||{}).map(([v,d])=>`${VENDOR[v]||v}: ${d.length} files`).join(' · ');
+  h+=`<div style="color:#6b7280;margin-bottom:6px">Built ${suEsc(r.built)} · ${suEsc(files)}. Trends are trustworthy from about 6 files per maker.</div>`;
+  if(!(r.rows||[]).length){h+='<div>Nothing sold at the makers between your files yet. Keep uploading weekly.</div>';}
+  else{
+    h+=`<table class="su-t"><tr><th></th><th>Item</th><th>Maker sold</th><th>Per week</th><th>You sold</th><th>Verdict</th></tr>`+
+      r.rows.map(x=>`<tr><td>${x.verdict==='PUSH'||x.verdict==='TURN ON'?`<input type="checkbox" class="hot-cb" value="${suEsc(x.sku)}" checked>`:''}</td>
+      <td><b>${suEsc(x.sku)}</b> ${suEsc(x.name)}${x.rising?' &#128200;':''}</td><td style="text-align:right">${x.sold}</td>
+      <td style="text-align:right">${x.per_week}</td><td style="text-align:right">${x.ours}</td>
+      <td style="color:${HOTV[x.verdict]||'#111'};font-weight:700">${suEsc(x.verdict)}${x.early?' <span style="color:#9ca3af;font-weight:400">(early)</span>':''}</td></tr>`).join('')+`</table>
+      <button class="su-btn" style="margin-top:8px" onclick="hotPush(this)">Push ticked items</button>`;
+  }
+  if((r.pushes||[]).length){h+=`<div style="margin-top:10px">Recent pushes: `+r.pushes.map(p=>`${suEsc(p.at)} (${p.items.length} items) <button class="su-btn" onclick="hotUndo('${p.id}',this)">Undo</button>`).join(' ')+`</div>`;}
+  el.innerHTML=h;
+}
+async function hotBuild(b){ await fetch('/api/hot/build',{method:'POST'}); hotLoad(); }
+async function hotPush(b){
+  const skus=[...document.querySelectorAll('.hot-cb:checked')].map(c=>c.value);
+  if(!skus.length){alert('Tick at least one item.');return;}
+  if(!confirm(`Push ${skus.length} items? Undo puts everything back.`))return;
+  b.disabled=true; await fetch('/api/hot/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skus})}); hotLoad();
+}
+async function hotUndo(id,b){ if(!confirm('Undo this push?'))return; b.disabled=true;
+  await fetch('/api/hot/undo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); hotLoad(); }
+hotLoad();
 </script>
 {% endblock %}

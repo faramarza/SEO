@@ -646,6 +646,48 @@ class MagentoClient:
         safe_sku = str(sku).replace("/", "%2F").replace(" ", "%20")
         return self._write(f"/products/{safe_sku}", payload)
 
+    # ---------------------------------------------------- Hot at the maker (Push / Undo)
+    TRENDING_ATTR = "governor_trending"
+
+    def category_by_url_key(self, url_key):
+        """{id, name} of the category with this url_key, or None. READ-ONLY."""
+        for c in (self._req("GET", "/categories/list?searchCriteria[pageSize]=3000") or {}).get("items") or []:
+            if self._attr(c, "url_key") == url_key:
+                return {"id": int(c["id"]), "name": c.get("name", "")}
+        return None
+
+    def product_category_links(self, sku):
+        """[{category_id, position}] for one product, plus its attribute_set_id/type_id. READ-ONLY."""
+        p = self._req("GET", "/products/" + str(sku).replace("/", "%2F").replace(" ", "%20")) or {}
+        links = ((p.get("extension_attributes") or {}).get("category_links")) or []
+        return ([{"category_id": int(l["category_id"]), "position": int(l.get("position") or 0)} for l in links],
+                p.get("attribute_set_id"), p.get("type_id"))
+
+    def set_category_position(self, category_id, sku, position):
+        """Put ONE product in ONE category at a position (adds it if missing). Writes only the
+        category-product link: sku, category_id, position."""
+        body = {"productLink": {"sku": str(sku), "category_id": int(category_id), "position": int(position)}}
+        if set(body["productLink"]) != {"sku", "category_id", "position"}:
+            raise MagentoError("Category link write may carry only sku/category_id/position: refused.")
+        return self._req("POST", f"/categories/{int(category_id)}/products", body)
+
+    def remove_from_category(self, category_id, sku):
+        """Take ONE product out of ONE category (the product itself is untouched)."""
+        return self._req("DELETE", f"/categories/{int(category_id)}/products/"
+                         + str(sku).replace("/", "%2F").replace(" ", "%20"))
+
+    def set_trending_flag(self, sku, on, attribute_set_id, type_id):
+        """Set the Yes/No ads tag (attribute governor_trending) on ONE product. The payload
+        carries only the identity echoes and that one attribute; anything else is refused."""
+        payload = {"product": {"sku": sku, "attribute_set_id": attribute_set_id, "type_id": type_id,
+                               "custom_attributes": [{"attribute_code": self.TRENDING_ATTR,
+                                                      "value": "1" if on else "0"}]}}
+        attrs = payload["product"]["custom_attributes"]
+        if set(payload["product"]) != {"sku", "attribute_set_id", "type_id", "custom_attributes"} \
+                or [a["attribute_code"] for a in attrs] != [self.TRENDING_ATTR]:
+            raise MagentoError("Trending write may carry only the governor_trending flag: refused.")
+        return self._write("/products/" + str(sku).replace("/", "%2F").replace(" ", "%20"), payload)
+
     def stock_items_by_product(self, product_ids, page_size=500):
         """{product_id: stock item} via the legacy stock list (every item with qty below a
         huge number = every item). Empty if the store doesn't offer it."""
