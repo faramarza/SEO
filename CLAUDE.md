@@ -24,6 +24,24 @@
 - Before any pricing alarm or recommendation: check what the price includes, then check real orders
   (scripts/order_profit.py) and invoices. No fire drills from assumptions.
 
+## Sales, ads and tracking (facts from data, Dec 10 2026; check these before any ads or SEO advice)
+- Orders follow Google Ads spend month by month. 2025: $750-1,770/mo spend -> 52-133 orders/mo.
+  Apr-Oct 2026: spend cut to $410-930/mo -> orders fell to 41-58/mo. The 2026 sales drop is the ad cut, not SEO.
+- Google organic clicks (Search Console) were flat for 16 months (~900-1,100/mo). Not the cause of the drop.
+- Name trains are what make Performance Max profitable. Montessori Toys PMAX ran ROAS 4-9 while it contained
+  name trains (to Feb 2026); after name trains moved to "Name Trains PMAX-Real" (Feb 2026) it runs ROAS ~2-3.
+- Conversion tracking broke repeatedly: Mar 2026 (51% Unassigned, old tag left in), Jul 2026 (Cloudflare bot
+  setting blocked the self-hosted tagging server until Jul 30), Aug 2026 (ROAS 0.2 = tracking, not sales),
+  Oct 26 2026 (opt-in cookie banner: tracking, Klaviyo, Awin, Clarity off until Accept; most visitors never click).
+  Self-hosted server-side GTM since Jul 30 2026 ("stape.alphabet-trains.com" is only a name, it is our server).
+- GA4 numbers since Oct 26 2026 (and any period with broken tracking) are NOT usable for decisions: not for
+  ads net, visitors, funnel leaks. Use Magento orders (scripts/order_profit.py, scripts/data_dump.py) and
+  Google Ads' own history (scripts/ads_history.py) instead. Never cut ads from a GA4-based "ads net".
+- Pull data yourself with Governor scripts (data_dump.py, ads_history.py, serp_gap.py) before advising.
+  Never ask Frank for screenshots of data Governor can read. Never state who ranks or why without checking.
+- Frank is a small US store: no EU consent banner needed; he asked Kishan (developer) to remove it (Dec 10).
+- Do not headline anything worth under $100-150/month.
+
 ## Magento imports (learned)
 - Text-field attributes: a plain column (e.g. `sku,rug_dimensions`) imports "successfully" but saves
   nothing on this store. Use `sku,additional_attributes` with `code=value` instead (works, Dec 4 2026).
