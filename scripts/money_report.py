@@ -48,6 +48,76 @@ def ad_spend(cfg, days=7):
         return None, str(e)
 
 
+def _ads_client(cfg):
+    ads = cfg.get("data_sources", {}).get("google_ads", {})
+    from src.data_sources.google_ads_client import GoogleAdsClient
+    p = Path(ads.get("config_path", "google-ads.yaml"))
+    c = GoogleAdsClient(credentials_path=str(p if p.is_absolute() else ROOT / p), customer_id=ads.get("customer_id"),
+                        login_customer_id=ads.get("login_customer_id"), brand_terms=ads.get("brand_terms", []))
+    if not ads.get("customer_id") or not c._init_client():
+        raise RuntimeError(getattr(c, "_last_error", "") or "Google Ads not configured")
+    return c
+
+
+def ads_by_month(cfg, today, months=13):
+    """{YYYY-MM: {cost, value}} and the last 7 days' {cost, conversions}, from the Ads API (read-only)."""
+    c = _ads_client(cfg)
+    svc = c._client.get_service("GoogleAdsService")
+    start = date(today.year - 1, today.month, 1).isoformat()
+    out = {}
+    for r in svc.search(customer_id=c.customer_id, query=f"""
+            SELECT segments.month, metrics.cost_micros, metrics.conversions_value FROM customer
+            WHERE segments.date BETWEEN '{start}' AND '{today.isoformat()}'"""):
+        m = r.segments.month[:7]
+        x = out.setdefault(m, {"cost": 0.0, "value": 0.0})
+        x["cost"] += r.metrics.cost_micros / 1e6
+        x["value"] += r.metrics.conversions_value
+    week = {"cost": 0.0, "conversions": 0.0}
+    for r in svc.search(customer_id=c.customer_id, query=f"""
+            SELECT metrics.cost_micros, metrics.conversions FROM customer
+            WHERE segments.date BETWEEN '{(today - timedelta(days=7)).isoformat()}' AND '{today.isoformat()}'"""):
+        week["cost"] += r.metrics.cost_micros / 1e6
+        week["conversions"] += r.metrics.conversions
+    return out, week
+
+
+def orders_by_month(mc, today):
+    from scripts.sales_by_line import fetch_items
+    items, _ = fetch_items(mc, date(today.year - 1, today.month, 1).isoformat(),
+                           (today + timedelta(days=1)).isoformat(), max_orders=100000)
+    m = {}
+    for it in items:
+        x = m.setdefault(it["month"], {"ids": set(), "revenue": 0.0})
+        x["ids"].add(it["order_id"])
+        x["revenue"] += it["revenue"]
+    return {k: {"orders": len(v["ids"]), "revenue": v["revenue"]} for k, v in m.items()}
+
+
+def ga4_vs_gsc(cfg, today):
+    """(GA4 organic sessions, Search Console clicks) for the same 7 days, ending 3 days ago."""
+    end, start = today - timedelta(days=3), today - timedelta(days=9)
+    from google.analytics.data_v1beta import BetaAnalyticsDataClient
+    from google.analytics.data_v1beta.types import (DateRange, Dimension, Filter, FilterExpression, Metric,
+                                                    RunReportRequest)
+    from google.oauth2 import service_account
+    g = cfg.get("data_sources", {}).get("ga4", {})
+    creds = service_account.Credentials.from_service_account_file(
+        g.get("credentials_path"), scopes=["https://www.googleapis.com/auth/analytics.readonly"])
+    rep = BetaAnalyticsDataClient(credentials=creds).run_report(RunReportRequest(
+        property=f"properties/{g.get('property_id')}",
+        date_ranges=[DateRange(start_date=start.isoformat(), end_date=end.isoformat())],
+        dimensions=[Dimension(name="sessionDefaultChannelGroup")], metrics=[Metric(name="sessions")],
+        dimension_filter=FilterExpression(filter=Filter(field_name="sessionDefaultChannelGroup",
+                                                        string_filter=Filter.StringFilter(value="Organic Search")))))
+    ga = sum(int(r.metric_values[0].value) for r in rep.rows)
+    from src.data_sources.gsc_client import GSCClient
+    s = cfg.get("data_sources", {}).get("gsc", {})
+    cl = GSCClient(site_url=s.get("property_url", ""), credentials_path=s.get("credentials_path"))
+    rows = cl._query_all_rows(cl._get_service(), {"startDate": start.isoformat(), "endDate": end.isoformat(),
+                                                  "dimensions": ["date"]})
+    return ga, int(sum(r.get("clicks", 0) for r in rows))
+
+
 def order_statuses(mc, numbers):
     out = {}
     for n in numbers:
@@ -118,7 +188,28 @@ def build(today=None):
             plan_date = json.loads(plan_file.read_text()).get("generated", "")[:10]
         except Exception:
             pass
+    monthly, alarms = [], []
+    try:
+        from src.analysis.ads_vs_orders import monthly_table, tracking_alarms
+        ads_m, week_ads = ads_by_month(cfg, today)
+        monthly = monthly_table(ads_m, orders_by_month(mc, today))
+        try:
+            ga, gsc = ga4_vs_gsc(cfg, today)
+        except Exception as e:
+            ga, gsc = None, None
+            notes.append(f"GA4 vs Search Console check unavailable: {e}")
+        alarms = tracking_alarms(len(live), week_ads["cost"], week_ads["conversions"], ga, gsc)
+        if alarms:
+            try:
+                from scripts.scheduled_checks import notify
+                notify("tracking_alarm", today.isoformat(), "Tracking problem: " + " ".join(alarms), severity="warning")
+            except Exception:
+                pass
+    except Exception as e:
+        notes.append(f"Monthly ads vs orders unavailable: {e}")
     report = {
+        "monthly": monthly,
+        "tracking_alarms": alarms,
         "built": datetime.now().isoformat(timespec="minutes"),
         "week": [(today - timedelta(days=7)).isoformat(), today.isoformat()],
         "this_week": mr.totals(this), "last_week": mr.totals(prev),

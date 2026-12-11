@@ -49,7 +49,13 @@ function render(r){
     <div><div class="mw-sub">Last week</div><div style="font-size:18px;font-weight:700">${$(p.profit)}</div>
       <div class="${diff<0?'mw-bad':'mw-good'}">${diff<0?'▼':'▲'} ${$(Math.abs(diff))}</div></div></div>
     <table class="mw-t" style="margin-top:10px"><tr><th>Line</th><th>Orders</th><th>Paid</th><th>Profit</th><th>Kept</th></tr>${lines}</table></div>
-  <div class="mw-card"><div class="mw-h">2. Google Ads: did they pay this week?</div>${ads}</div>
+  ${(r.tracking_alarms||[]).map(a=>`<div class="mw-card mw-bad">⚠️ ${e(a)}</div>`).join('')}
+  <div class="mw-card"><div class="mw-h">2. Google Ads vs real orders, by month</div>
+    ${(r.monthly||[]).length?`<table class="mw-t"><tr><th>Month</th><th>Ad spend</th><th>Store orders</th><th>Store sales</th><th>Sales per $1 of ads</th></tr>
+      ${r.monthly.map(m=>`<tr><td>${e(m.month)}</td><td>${$(m.ad_spend)}</td><td>${m.orders}</td><td>${$(m.revenue)}</td><td>${m.sales_per_ad_dollar==null?'-':'$'+m.sales_per_ad_dollar}</td></tr>`).join('')}</table>
+      <div class="mw-sub" style="margin-top:6px">From Google Ads and your Magento orders, not GA4, so it can't go blind when tracking breaks. In 2025 and 2026, orders rose and fell with ad spend: judge the budget by this table.</div>`
+     :'<div class="mw-sub">Monthly table unavailable (see notes).</div>'}
+    <details style="margin-top:8px"><summary class="mw-sub">This week by GA4 (unreliable while tracking is broken)</summary>${ads}</details></div>
   <div class="mw-card"><div class="mw-h">3. Awin: what to do with pending commissions</div>
     ${aw?`<table class="mw-t"><tr><th>Do</th><th>Order</th><th>Awin ID</th><th>Publisher</th><th>Sale</th><th>Commission</th><th>Why</th></tr>${aw}</table>
      <div class="mw-sub" style="margin-top:6px">Do it in Awin: Commission > Validate Pending Transactions, tick Approve or Decline, click Apply. Awin export from ${e(r.awin_file_date||'-')}.</div>`

@@ -47,6 +47,9 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 Money This Week now shows monthly Google Ads spend vs Magento orders/sales (13 months) and a
+  tracking alarm (bell) when Ads counts <15% of orders or GA4 Google visits <40% of Search Console clicks.
+  GA4 weekly ads net moved into a collapsed "unreliable" section. money_report.py should run daily.
 - 2026-12-10 Ads for Dec 11-20: Name Trains PMAX-Real $40/day, Montessori Toys PMAX $10, Carpets _PMAX $10.
   Check Dec 16: Magento orders Dec 11-15 vs Dec 4-8. January: fix tracking, then one PMax with name trains +
   best products at ~$1,000-1,500/mo, judged monthly by Magento orders vs spend.
