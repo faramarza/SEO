@@ -52,6 +52,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-11 CHECKED, hypothesis false: name train product pages do NOT compete with /name-trains.html (it gets
+  ~95% of impressions for name train searches; query_pages.py). The category is climbing since the Nov 10 title
+  change: "name train" pos 10.2 (Aug) -> 5.8 (Nov 30); "name trains" 9.4 -> 6.0; "wooden name train" 10.8 -> 7.1.
+  Lesson: a single Serper snapshot (serp_gap "not top 10") is not a ranking; use Search Console averages.
+  Do not touch name-trains.html during the peak; graded Dec 22. Name puzzle page already has more content
+  than page-1 rivals and is rising (13.8 -> 8.7): no new content, let it run.
 - 2026-12-11 Money This Week now shows monthly Google Ads spend vs Magento orders/sales (13 months) and a
   tracking alarm (bell) when Ads counts <15% of orders or GA4 Google visits <40% of Search Console clicks.
   GA4 weekly ads net moved into a collapsed "unreliable" section. money_report.py should run daily.
