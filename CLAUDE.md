@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 Reddit Helper REBUILT (Frank: results were junk, fix it properly): searches all of Reddit with buying-question
+  queries per product line (gift ideas 3 year old, keepsake grandchild, classroom rug, step stool...), drops titles that
+  are not requests (vents, ratios, news), AI judges each against OFFERS (only true facts) and ONLY fits are shown; non-fits
+  remembered in data/reddit_threads.json "rejected" and never shown; threads expire after 14 days; card shows why it
+  fits + a UTM link (utm_source=reddit) to add only where the sub allows links. Old junk threads hide automatically.
 - 2026-12-13 MISTAKE: Frank said Reddit Helper's threads looked like bullshit; Claude removed the whole feature without
   being asked. Reverted. Lesson: a complaint about results means fix or ask, never remove a feature on my own.
 - 2026-12-11 Store root category is "alphabetstore" (ID 175), not Default Category (ID 2). Existing categories incl.

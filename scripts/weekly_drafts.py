@@ -25,7 +25,7 @@ def main():
         print("reddit: " + e)
     if threads:
         notify("reddit_threads", ",".join(t["id"] for t in threads),
-               f"{len(threads)} Reddit thread(s) where your products fit, with draft replies. Open Reddit Helper.",
+               f"{len(threads)} Reddit question(s) where one of your products is a real answer, replies ready. Open Reddit Helper.",
                severity="info")
     ok = [r for r in res if not r.get("error")]
     for r in res:

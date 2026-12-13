@@ -1,81 +1,152 @@
-"""Reddit helper: find this week's threads where Alphabet Trains' products genuinely
-answer the question, and draft a helpful reply for Frank to edit and post himself.
-Governor NEVER posts.
+"""Reddit helper: find this week's Reddit threads where someone is ASKING for something
+Alphabet Trains sells (a gift for a 3 year old, a classroom rug, a step stool...), and
+draft a genuinely helpful reply that names the fitting product. Frank edits and posts it
+himself; Governor NEVER posts.
 
-Rules the drafts follow (Reddit punishes advertising):
-  - help first: answer the actual question in plain words;
-  - warm-up mode (default): no mention of the store at all;
-  - after warm-up: at most one honest line ("I run a small toy shop, so I'm biased")
-    and only when one of our products truly fits; never a link unless Frank adds it;
-  - no fake experiences ("my kids loved it"), no claims beyond the catalog facts.
-Threads are found through Google (Serper, site:reddit.com, past week), because Reddit
-often blocks servers from reading it directly.
-Pure functions here; the web layer does the search and the AI call.
+How a thread gets on the page (Dec 13 2026 rebuild; the old version searched for any post
+containing "carpet" and showed every thread, fit or not):
+  1. Google (Serper, site:reddit.com, past week) with BUYING-QUESTION searches per product
+     line, across all of Reddit (r/GiftIdeas, r/Mommit, r/Teachers...), not 7 fixed subs.
+  2. looks_like_request(): the title must ask for something (gift ideas, recommendations,
+     "what should I get", "looking for") and must not be a vent/rant/news post.
+  3. The AI judges each candidate against our real product lines (OFFERS) and returns
+     fits + which line. Only fits are shown. Non-fits are remembered so they never come back.
+  4. Threads expire after MAX_AGE_DAYS (answers to old threads get no readers).
+Rules for drafts (Reddit punishes advertising): answer the question first with honest
+general advice, then ONE disclosed line about our product; no fake experiences; the link
+is a separate field Frank adds only where the subreddit allows links.
+Pure functions here; the web layer does the search, the thread fetch and the AI call.
 """
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta
 
-TOPICS = [  # (subreddit, search words, what we can honestly help with)
-    ("Teachers", "classroom rug", "classroom rugs (Carpets for Kids), sizes from 6x9 to 8x12, seating rugs with squares"),
-    ("ECEProfessionals", "rug OR carpet classroom", "classroom and circle time rugs for preschool and daycare"),
-    ("ECEProfessionals", "classroom furniture OR shelves OR cubbies", "Whitney Brothers and Guidecraft classroom furniture"),
-    ("Montessori", "gift", "personalized wooden name trains (ages 3+), wooden name puzzles, Guidecraft Montessori toys"),
-    ("toddlers", "gift ideas", "personalized name trains for ages 3+, name puzzles, personalized books"),
-    ("Parenting", "personalized gift", "personalized wooden name trains, name puzzles and personalized story books"),
-    ("Grandparents", "gift grandchild", "personalized name trains and name puzzles as keepsake gifts"),
+SITE = "https://alphabet-trains.com"
+UTM = "?utm_source=reddit&utm_medium=social&utm_campaign=reddit_helper"
+MAX_AGE_DAYS = 14
+MAX_CANDIDATES = 25   # AI calls per run
+MAX_SHOWN = 8         # new fitting threads per run
+
+# Our product lines, with ONLY facts we know to be true (CLAUDE.md). Live category URLs
+# checked Dec 13 2026 (HTTP 200).
+OFFERS = {
+    "name_train": {"name": "personalized wooden name train", "url": "/name-trains.html",
+                   "facts": "Wooden train with one letter car per letter of the child's name, made by Maple Landmark "
+                            "in Vermont, USA. Ages 3+. Engine and caboose are optional add-ons. A keepsake gift."},
+    "name_puzzle": {"name": "wooden name puzzle", "url": "/wooden-name-puzzles.html",
+                    "facts": "Wooden puzzle with the child's name cut as pieces; helps learn the letters of their name."},
+    "step_stool": {"name": "personalized step stool", "url": "/personalized-step-stools.html",
+                   "facts": "Wooden step stool with the child's name. Made to order: allow several weeks, so not for "
+                            "last-minute gifts."},
+    "story_book": {"name": "personalized story book", "url": "/personalized-story-books.html",
+                   "facts": "Story book printed with the child's name in the story."},
+    "classroom_rug": {"name": "classroom / circle time rug", "url": "/classroom-rugs.html",
+                      "facts": "700+ classroom rugs (Carpets for Kids, made in the USA), many sizes, seating rugs with a "
+                               "marked spot per child, free shipping, purchase orders welcome."},
+    "kids_rug": {"name": "kids / playroom rug", "url": "/playroom-carpets.html",
+                 "facts": "Kids and playroom rugs from Carpets for Kids (made in the USA): alphabet, maps, roads, solid colors."},
+    "classroom_furniture": {"name": "classroom furniture", "url": "/classroom-furniture.html",
+                            "facts": "Whitney Brothers and Guidecraft classroom furniture: shelves, cubbies, tables, chairs."},
+    "montessori_toys": {"name": "Montessori wooden toys", "url": "/montessori-toys.html",
+                        "facts": "Montessori-style wooden toys (Guidecraft and others)."},
+    "sensory_toys": {"name": "sensory toys", "url": "/sensory-toys.html",
+                     "facts": "Sensory toys and sensory tables for home and classroom."},
+    "wooden_trains": {"name": "wooden train sets and blocks", "url": "/wooden-train-sets.html",
+                      "facts": "Wooden train sets and wooden blocks."},
+}
+
+# Buying-question searches across all of Reddit. (google query, offer keys the hits may fit)
+SEARCHES = [
+    ('site:reddit.com personalized gift toddler', ["name_train", "name_puzzle", "story_book", "step_stool"]),
+    ('site:reddit.com gift ideas "3 year old"', ["name_train", "name_puzzle", "wooden_trains", "montessori_toys"]),
+    ('site:reddit.com gift ideas "2 year old"', ["name_puzzle", "montessori_toys", "wooden_trains"]),
+    ('site:reddit.com gift ideas "4 year old" OR "5 year old"', ["name_train", "wooden_trains", "story_book"]),
+    ('site:reddit.com keepsake gift grandchild OR grandson OR granddaughter', ["name_train", "name_puzzle", "step_stool"]),
+    ('site:reddit.com first birthday gift keepsake', ["name_puzzle", "step_stool", "story_book"]),
+    ('site:reddit.com toddler step stool recommendation', ["step_stool"]),
+    ('site:reddit.com classroom rug recommendation OR "where to buy"', ["classroom_rug"]),
+    ('site:reddit.com "circle time" rug OR carpet', ["classroom_rug"]),
+    ('site:reddit.com playroom rug OR "kids rug" recommendation', ["kids_rug"]),
+    ('site:reddit.com preschool classroom furniture OR shelves recommendation', ["classroom_furniture"]),
+    ('site:reddit.com montessori toys recommendation toddler', ["montessori_toys", "name_puzzle"]),
+    ('site:reddit.com sensory toys recommendation OR ideas', ["sensory_toys"]),
+    ('site:reddit.com wooden train set recommendation', ["wooden_trains", "name_train"]),
 ]
+
+ASK = re.compile(r"\?|\b(ideas?|suggestions?|recommend\w*|recs?|looking for|need (a|some|help)|help me (find|pick|choose)|"
+                 r"what (should|to|do|would|can) (i|we|you)|which|where (to|can|do)|best|worth it|anyone (have|tried|use)|gifts?|presents?)\b", re.I)
+NOT_ASK = re.compile(r"\b(rant|vent|venting|quit|quitting|fired|complain\w*|lawsuit|abuse|ratio|ratios|news|psa|"
+                     r"unpopular opinion|aita|wibta|update:)\b", re.I)
 
 BANNED = re.compile(r"(#\s?1\b|best in the world|guarantee|cheapest|award|certified|non-?toxic|"
                     r"use (my|our) code|discount code|click here|link in|my (kids|son|daughter) (love|loved))", re.I)
 
 
 def queries():
-    """[(subreddit, google query, offer)] for the weekly search. Pure."""
-    return [(sub, f'site:reddit.com/r/{sub} {words}', offer) for sub, words, offer in TOPICS]
+    """[(google query, offer keys)] for the weekly search. Pure."""
+    return list(SEARCHES)
 
 
-def parse_results(serper_json: dict, sub: str, offer: str) -> list:
-    """Serper organic results -> threads [{id, sub, title, url, snippet, offer}]. Pure."""
+def parse_results(serper_json: dict, offers: list) -> list:
+    """Serper organic results -> threads [{id, sub, title, url, snippet, offers}]. Pure."""
     out = []
     for r in (serper_json or {}).get("organic") or []:
         url = r.get("link") or ""
         m = re.search(r"reddit\.com/r/([^/]+)/comments/([a-z0-9]+)", url, re.I)
         if not m:
             continue
-        out.append({"id": m.group(2).lower(), "sub": m.group(1), "title": (r.get("title") or "").replace(" : r/" + sub, "").strip(),
-                    "url": url.split("?")[0], "snippet": r.get("snippet") or "", "offer": offer})
+        title = re.sub(r"\s*:\s*r/\w+\s*$", "", (r.get("title") or "")).strip()
+        title = re.sub(r"\s*-\s*Reddit\s*$", "", title).strip()
+        out.append({"id": m.group(2).lower(), "sub": m.group(1), "title": title,
+                    "url": url.split("?")[0], "snippet": r.get("snippet") or "", "offers": list(offers)})
     return out
 
 
-def new_threads(found: list, seen: set, limit: int = 6) -> list:
-    """Dedupe across topics and against threads already shown. Pure."""
-    out, ids = [], set(seen)
+def looks_like_request(t: dict) -> bool:
+    """Is the poster asking for something (not venting, not news)? Judged on the title. Pure."""
+    title = t.get("title") or ""
+    return bool(ASK.search(title)) and not NOT_ASK.search(title)
+
+
+def candidates(found: list, seen: set, limit: int = MAX_CANDIDATES) -> list:
+    """Dedupe, merge offer keys of the same thread, drop seen ones and non-requests. Pure."""
+    by_id = {}
     for t in found:
-        if t["id"] in ids:
+        if t["id"] in seen:
             continue
-        ids.add(t["id"])
-        out.append(t)
-        if len(out) >= limit:
-            break
-    return out
+        if t["id"] in by_id:
+            by_id[t["id"]]["offers"] = sorted(set(by_id[t["id"]]["offers"]) | set(t["offers"]))
+        else:
+            by_id[t["id"]] = dict(t)
+    return [t for t in by_id.values() if looks_like_request(t)][:limit]
 
 
 def system_prompt() -> str:
-    return ("You help a small family toy-store owner write genuinely helpful Reddit replies. Reddit "
-            "dislikes advertising. Write like a knowledgeable person, plain and warm, 50 to 120 words, no "
-            "headings, no bullet lists unless the question asks for options, no links, no prices unless asked. "
-            "Never claim personal experiences (no 'my kids loved it'). Return ONLY JSON.")
+    return ("You help a small family toy store owner answer Reddit questions where one of the store's products "
+            "genuinely fits. Reddit dislikes advertising, so the reply must first be honestly useful: answer the "
+            "question with 2-4 concrete ideas (not only ours), plain and warm, 60 to 140 words, no headings, no "
+            "links, no prices unless asked. Never claim personal experiences (no 'my kids loved it'). Use only the "
+            "product facts given. Return ONLY JSON.")
 
 
 def user_prompt(thread: dict, mention: bool) -> str:
-    rule = ("Do NOT mention any store or brand of ours at all; just help." if not mention else
-            "If, and only if, one of these honestly fits the question, you may end with ONE line that starts "
-            "\"Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased, but\" and names the item. "
-            f"What we sell that might fit: {thread['offer']}. If it does not clearly fit, do not mention it.")
-    return (f"Subreddit: r/{thread['sub']}\nThread title: {thread['title']}\nWhat Google shows of the post: "
-            f"{thread['snippet']}\n\n{rule}\n\nReturn JSON: {{\"reply\": \"...\", \"fits\": true or false "
-            f"(does one of our products genuinely fit this question?)}}")
+    keys = [k for k in thread.get("offers") or [] if k in OFFERS] or list(OFFERS)
+    lines = "\n".join(f"- {k}: {OFFERS[k]['name']}. {OFFERS[k]['facts']}" for k in keys)
+    body = thread.get("body") or ""
+    rule = ("Do NOT mention the store; mention our product type only as one of the ideas, without the store name."
+            if not mention else
+            "Mention our product as one of the ideas, and end with ONE line starting \"Full disclosure: I run a small "
+            "toy shop (Alphabet Trains), so I'm biased.\"")
+    return (f"Subreddit: r/{thread['sub']}\nThread title: {thread['title']}\n"
+            f"Post: {body[:1500] if body else thread.get('snippet', '')}\n\n"
+            f"Our product lines that might fit:\n{lines}\n\n"
+            "First decide: is the poster ASKING for a recommendation or gift idea where one of these lines is a good, "
+            "honest answer (right age, right need, right timing)? Venting, news, discipline or staffing questions, "
+            "food, clothes, electronics, and anything our line doesn't really answer: fits=false.\n"
+            f"If fits=true, write the reply. {rule}\n\n"
+            "Return JSON: {\"fits\": true or false, \"offer\": \"<one key from the list, or empty>\", "
+            "\"why\": \"<one short sentence: what they ask and why our line answers it>\", \"reply\": \"...\"}")
 
 
 def clean_reply(text: str, mention: bool) -> str:
@@ -84,4 +155,29 @@ def clean_reply(text: str, mention: bool) -> str:
     sents = [s for s in re.split(r"(?<=[.!?])\s+", t.strip()) if s and not BANNED.search(s)]
     if not mention:
         sents = [s for s in sents if not re.search(r"alphabet trains|full disclosure|my (shop|store)", s, re.I)]
-    return " ".join(sents).strip()
+    return " ".join(sents).strip().replace("—", ",")
+
+
+def link_for(offer_key: str) -> str:
+    o = OFFERS.get(offer_key)
+    return (SITE + o["url"] + UTM) if o else ""
+
+
+def visible(threads: list, now: datetime | None = None) -> list:
+    """What the page shows: fitting threads still open and fresh, then the posted history. Pure."""
+    now = now or datetime.now()
+    cut = now - timedelta(days=MAX_AGE_DAYS)
+    out = []
+    for t in threads:
+        if t.get("status") == "posted":
+            out.append(t)
+            continue
+        if t.get("status") != "new" or not t.get("fits"):
+            continue
+        try:
+            if datetime.fromisoformat(t.get("found", "")) < cut:
+                continue
+        except ValueError:
+            continue
+        out.append(t)
+    return out

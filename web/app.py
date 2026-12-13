@@ -1119,40 +1119,76 @@ def _serper_search(q):
     return r.json()
 
 
-def reddit_find_and_draft(limit=6):
-    """Weekly: find fresh threads and draft replies. Returns (new threads, errors)."""
+def _reddit_body(url):
+    """Best effort: the post text from Reddit's JSON. Reddit often blocks servers; then ''."""
+    import requests as _rq
+    try:
+        r = _rq.get(url.rstrip("/") + "/.json", timeout=10, headers={"User-Agent": "governor-reddit-helper/1.0"})
+        if r.status_code != 200:
+            return ""
+        post = r.json()[0]["data"]["children"][0]["data"]
+        return (post.get("selftext") or "")[:3000]
+    except Exception:
+        return ""
+
+
+def reddit_find_and_draft(limit=None):
+    """Weekly: find fresh buying-question threads, keep only those where a product of ours
+    fits (AI judge), draft replies. Non-fits are remembered and never shown.
+    Returns (new fitting threads, errors)."""
     from src.analysis import reddit_helper as rh
+    limit = limit or rh.MAX_SHOWN
     d = _rd_load()
-    seen = {t["id"] for t in d["threads"]}
+    d.setdefault("rejected", [])
+    seen = {t["id"] for t in d["threads"]} | set(d["rejected"])
     found, errors = [], []
-    for sub, q, offer in rh.queries():
+    for q, offers in rh.queries():
         try:
-            found += rh.parse_results(_serper_search(q), sub, offer)
+            found += rh.parse_results(_serper_search(q), offers)
         except Exception as e:
-            errors.append(f"r/{sub}: {e}")
-    fresh = rh.new_threads(found, seen, limit)
+            errors.append(f"search '{q}': {e}")
     cfg = load_config()
-    for t in fresh:
-        out, err = _llm_json(rh.system_prompt(), rh.user_prompt(t, d["mention"]), cfg, max_tokens=500)
-        t["draft"] = rh.clean_reply((out or {}).get("reply", ""), d["mention"]) if not err else ""
-        t["fits"] = bool((out or {}).get("fits"))
-        t["status"], t["found"] = "new", datetime.now().isoformat(timespec="minutes")
+    fresh, judged = [], 0
+    for t in rh.candidates(found, seen):
+        if len(fresh) >= limit:
+            break
+        t["body"] = _reddit_body(t["url"])
+        out, err = _llm_json(rh.system_prompt(), rh.user_prompt(t, d["mention"]), cfg, max_tokens=700)
+        judged += 1
         if err:
-            errors.append(f"draft for {t['url']}: {err}")
-    d["threads"] = fresh + d["threads"][:200]
+            errors.append(f"judge {t['url']}: {err}")
+            continue
+        out = out or {}
+        offer = out.get("offer") if out.get("offer") in rh.OFFERS else ""
+        draft = rh.clean_reply(out.get("reply", ""), d["mention"])
+        if not (out.get("fits") and offer and draft):
+            d["rejected"].append(t["id"])
+            continue
+        t.update({"fits": True, "offer": offer, "offer_name": rh.OFFERS[offer]["name"],
+                  "link": rh.link_for(offer), "why": str(out.get("why") or "")[:300], "draft": draft,
+                  "status": "new", "found": datetime.now().isoformat(timespec="minutes")})
+        t.pop("body", None)
+        fresh.append(t)
+    d["rejected"] = d["rejected"][-2000:]
+    d["threads"] = fresh + d["threads"][:300]
+    d["last_run"] = {"at": datetime.now().isoformat(timespec="minutes"), "found": len(found),
+                     "judged": judged, "fit": len(fresh)}
     _rd_save(d)
     return fresh, errors
 
 
 @app.route("/api/reddit")
 def api_reddit():
-    return jsonify(_rd_load())
+    from src.analysis import reddit_helper as rh
+    d = _rd_load()
+    return jsonify({"mention": d.get("mention", False), "last_run": d.get("last_run"),
+                    "threads": rh.visible(d.get("threads", []))})
 
 
 @app.route("/api/reddit/find", methods=["POST"])
 def api_reddit_find():
     fresh, errors = reddit_find_and_draft()
-    return jsonify({"new": len(fresh), "errors": errors})
+    return jsonify({"new": len(fresh), "errors": errors, "last_run": _rd_load().get("last_run")})
 
 
 @app.route("/api/reddit/mark", methods=["POST"])
