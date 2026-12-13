@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 Reddit Helper v2 still picked a name train for "frail elderly parents" and a story book for a post that
+  was SHARING a gift, not asking. Lesson: the AI judge is too eager; gate in CODE. Rules v3: AI must also return
+  asking / recipient (child|adult|classroom) / child age; code rejects unless asking, recipient matches the line
+  (AUDIENCE: kids lines by age range, rugs/furniture only for classroom), and the title regex no longer counts "gift"
+  alone as a question.
 - 2026-12-13 MISTAKE: rebuilt Reddit Helper suggested a name train for "a gift a 3 and 6 year old would love but their
   PARENTS would hate" (Google cut the title, post unread, AI guessed) and the reply listed only our products (an ad;
   r/Gifts bans spam); thread was 6 days old with 1.3K comments. Fixed (rules v2): read the post (Reddit JSON, then RSS);

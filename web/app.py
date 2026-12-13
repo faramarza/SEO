@@ -1188,7 +1188,8 @@ def reddit_find_and_draft(limit=None):
         out = out or {}
         offer = out.get("offer") if out.get("offer") in rh.OFFERS else ""
         draft = rh.clean_reply(out.get("reply", ""), d["mention"])
-        if not (out.get("fits") and offer and draft) or len(rh.ours_named(draft)) > 1:
+        if not (out.get("fits") and offer and draft) or len(rh.ours_named(draft)) > 1 \
+                or not rh.audience_ok(offer, out)[0]:
             d["rejected"].append(t["id"])   # no fit, or the reply is an ad for several of our lines
             continue
         t.update({"fits": True, "offer": offer, "offer_name": rh.OFFERS[offer]["name"],

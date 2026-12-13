@@ -34,7 +34,7 @@ def test_parse_and_merge_offers():
     ("VPK Ratios", False),
     ("Neighboring district closed last week until after ...", False),
     # real requests
-    ("Holiday Gifts for Guides", True),
+    ("Holiday Gifts for Guides", False),
     ("Best gift ideas for 3yo that don't take up space?", True),
     ("Looking for a durable classroom rug", True),
     ("What should I get my granddaughter for her first birthday", True),
@@ -46,7 +46,7 @@ def test_looks_like_request(title, ok):
 def test_prompt_has_facts_and_reads_the_twist():
     t = {"sub": "GiftIdeas", "title": "gift?", "snippet": "help", "offers": ["name_train"]}
     p = rh.user_prompt(t)
-    assert "Maple Landmark" in p and "PARENTS would hate" in p and "classroom" not in p
+    assert "Maple Landmark" in p and "PARENTS would hate" in p and "classroom_rug" not in p
     assert "things we do NOT sell" in p and "Full disclosure" not in p
 
 
@@ -87,10 +87,10 @@ def test_clean_reply():
 def test_visible_hides_nonfits_old_and_skipped():
     now = datetime(2026, 12, 13, 12, 0)
     f = lambda d: (now - timedelta(days=d)).isoformat(timespec="minutes")
-    threads = [{"id": "a", "status": "new", "fits": True, "found": f(1), "v": 2},
+    threads = [{"id": "a", "status": "new", "fits": True, "found": f(1), "v": 3},
                {"id": "old_rules", "status": "new", "fits": True, "found": f(1)},
                {"id": "b", "status": "new", "fits": False, "found": f(1)},
-               {"id": "c", "status": "new", "fits": True, "found": f(20), "v": 2},
+               {"id": "c", "status": "new", "fits": True, "found": f(20), "v": 3},
                {"id": "d", "status": "skipped", "fits": True, "found": f(1)},
                {"id": "e", "status": "posted", "fits": True, "found": f(40)}]
     assert [t["id"] for t in rh.visible(threads, now)] == ["a", "e"]
@@ -110,6 +110,7 @@ def test_find_keeps_only_fits(monkeypatch, tmp_path):
     monkeypatch.setattr(app_mod, "_reddit_read", lambda url: {"body": "Something personal, not plastic, for my nephew who is 3.", "comments": 12, "age_days": 1})
     monkeypatch.setattr(app_mod, "_llm_json", lambda s, p, c, max_tokens=700: (
         {"fits": True, "offer": "name_train", "why": "asks for a personal gift for a 3 year old", "wants": "personal gift, 3yo",
+         "asking": True, "recipient": "child", "recipient_age_years": 3,
          "reply": "A wooden name train is a nice keepsake. A kids' cookbook works too. Full disclosure: I run a small toy shop (Alphabet Trains)."},
         None) if "nephew" in p else ({"fits": False, "offer": "", "reply": ""}, None))
     c = app_mod.app.test_client()
@@ -130,3 +131,23 @@ def test_find_keeps_only_fits(monkeypatch, tmp_path):
     c.post("/api/reddit/mark", json={"id": "1abc23x", "status": "posted", "draft": "edited"})
     d = json.loads((tmp_path / "rd.json").read_text())
     assert d["threads"][0]["status"] == "posted" and d["threads"][0]["draft"] == "edited"
+
+
+@pytest.mark.parametrize("offer,judged,ok", [
+    # Frank, Dec 13: name train for frail elderly parents
+    ("name_train", {"asking": True, "recipient": "adult", "recipient_age_years": None}, False),
+    # Frank, Dec 13: "The birthday gift our family made from five different cities" (sharing, not asking)
+    ("story_book", {"asking": False, "recipient": "child", "recipient_age_years": 4}, False),
+    ("name_train", {"asking": True, "recipient": "child", "recipient_age_years": 0.4}, False),   # 5 month old
+    ("name_train", {"asking": True, "recipient": "child", "recipient_age_years": 3}, True),
+    ("name_puzzle", {"asking": True, "recipient": "child", "recipient_age_years": None}, True),
+    ("classroom_rug", {"asking": True, "recipient": "adult"}, False),                            # teacher gift
+    ("classroom_rug", {"asking": True, "recipient": "classroom"}, True),
+])
+def test_audience_rules(offer, judged, ok):
+    assert rh.audience_ok(offer, judged)[0] is ok
+
+
+def test_sharing_title_is_not_a_request():
+    assert rh.looks_like_request({"title": "The birthday gift our family made from five different cities"}) is False
+    assert rh.looks_like_request({"title": "What are we getting our frail parents for Christmas?"}) is True

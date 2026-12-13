@@ -29,7 +29,7 @@ MAX_CANDIDATES = 25   # AI calls per run
 MAX_SHOWN = 8         # new fitting threads per run
 MAX_THREAD_DAYS = 3   # older threads are buried: a new comment lands at the bottom
 MAX_COMMENTS = 150    # same: a reply under hundreds of comments gets no readers
-RULES_VERSION = 2     # Dec 13: threads judged under older, looser rules are hidden
+RULES_VERSION = 3     # Dec 13: threads judged under older, looser rules are hidden
 DISCLOSURE = "Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased."
 
 # Our product lines, with ONLY facts we know to be true (CLAUDE.md). Live category URLs
@@ -60,6 +60,37 @@ OFFERS = {
                       "facts": "Wooden train sets and wooden blocks."},
 }
 
+# Who each line is for. Checked in CODE after the AI answers (Dec 13: the AI suggested a name train
+# for frail elderly parents). ("child", min age, max age) or ("classroom",).
+AUDIENCE = {
+    "name_train": ("child", 3, 10), "name_puzzle": ("child", 1, 6), "step_stool": ("child", 1, 8),
+    "story_book": ("child", 0, 8), "wooden_trains": ("child", 2, 8), "montessori_toys": ("child", 0, 6),
+    "sensory_toys": ("child", 0, 10), "kids_rug": ("child", 0, 12),
+    "classroom_rug": ("classroom",), "classroom_furniture": ("classroom",),
+}
+
+
+def audience_ok(offer: str, judged: dict) -> tuple:
+    """(ok, reason): is the poster asking, and is the thing FOR the person our line is made for? Pure."""
+    if judged.get("asking") is not True:
+        return False, "not asking for suggestions"
+    aud = AUDIENCE.get(offer)
+    if not aud:
+        return False, "unknown product line"
+    who = str(judged.get("recipient") or "").lower()
+    if aud[0] == "classroom":
+        return (who == "classroom"), ("" if who == "classroom" else f"for {who or 'unknown'}, not a classroom")
+    if who != "child":
+        return False, f"for {who or 'unknown'}, not a child"
+    try:
+        age = float(judged.get("recipient_age_years"))
+    except (TypeError, ValueError):
+        return True, ""          # "toddler", "my kid": age unknown, the AI already matched the need
+    if age < aud[1] or age > aud[2]:
+        return False, f"child is {age:g}, line is for ages {aud[1]}-{aud[2]}"
+    return True, ""
+
+
 # How each product line shows up in a reply text (to check a reply names only ONE of our lines).
 MARKERS = {
     "name_train": r"name train", "name_puzzle": r"name puzzle", "step_stool": r"step stool",
@@ -87,7 +118,7 @@ SEARCHES = [
 ]
 
 ASK = re.compile(r"\?|\b(ideas?|suggestions?|recommend\w*|recs?|looking for|need (a|some|help)|help me (find|pick|choose)|"
-                 r"what (should|to|do|would|can) (i|we|you)|which|where (to|can|do)|best|worth it|anyone (have|tried|use)|gifts?|presents?)\b", re.I)
+                 r"what (should|to|do|would|can) (i|we|you)|which|where (to|can|do)|best|worth it|anyone (have|tried|use)|gift for|present for|what to get)\b", re.I)
 NOT_ASK = re.compile(r"\b(rant|vent|venting|quit|quitting|fired|complain\w*|lawsuit|abuse|ratio|ratios|news|psa|"
                      r"unpopular opinion|aita|wibta|update:)\b", re.I)
 
@@ -193,12 +224,17 @@ def user_prompt(thread: dict, mention: bool = False) -> str:
             "Step 1. Say in a few words what the poster ACTUALLY wants, including any twist (who it is for, their "
             "age, budget, timing, and the point of the post: e.g. 'a gift the PARENTS would hate' means loud or messy "
             "toys; 'teacher gift' means a present for an adult; 'doesn't take up space' rules out big toys).\n"
+            "Also answer: asking = true only if the poster asks others for suggestions or help choosing (NOT if they "
+            "are sharing, showing off, telling a story, thanking, or venting). recipient = who the item is for: "
+            "\"child\", \"adult\" (parents, grandparents, partner, friend, teacher as a person), or \"classroom\" "
+            "(equipment for a classroom/daycare). recipient_age_years = the child's age as a number (months/12), or null.\n"
             "Step 2. fits=true ONLY if one of our lines is a direct, honest answer to THAT exact want (right person, "
             "right age, right purpose). A personalized keepsake is NOT an answer to everything. If in doubt, "
             "fits=false. Venting, news, staffing or discipline questions: fits=false.\n"
             "Step 3. If fits=true, write the reply: 3 ideas, of which exactly ONE is our line (by product type, never "
             "the store name) and the other two are things we do NOT sell. Do not add any disclosure line.\n\n"
-            "Return JSON: {\"wants\": \"...\", \"fits\": true or false, \"offer\": \"<one key from the list, or "
+            "Return JSON: {\"wants\": \"...\", \"asking\": true or false, \"recipient\": \"child|adult|classroom\", "
+            "\"recipient_age_years\": number or null, \"fits\": true or false, \"offer\": \"<one key from the list, or "
             "empty>\", \"why\": \"<one short sentence>\", \"reply\": \"...\"}")
 
 
