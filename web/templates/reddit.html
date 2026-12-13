@@ -17,13 +17,14 @@ textarea.rd-d{width:100%;min-height:110px;font-size:14px;line-height:1.5;margin:
 <div class="rd">
   <div class="rd-card">
     <div class="rd-sub">Every Monday Governor searches all of Reddit for people <b>asking</b> for something you sell
-      (a gift for a 3 year old, a keepsake for a grandchild, a classroom rug, a step stool...). The AI reads each thread
-      and keeps it <b>only if one of your products is a real answer</b>; everything else is thrown away and never shown.
-      Each card has a ready reply: honest help first, your product as one of the ideas. You read it, edit it, and post it
+      (a gift for a 3 year old, a keepsake for a grandchild, a classroom rug, a step stool...). It only keeps threads
+      it could read in full, that are at most 3 days old with under 150 comments (older ones bury your reply), and where
+      the AI says <b>one of your products answers exactly what they asked</b>. Each reply gives 3 ideas: one of yours,
+      two things you don't sell, so it reads as help, not an ad. You read it, edit it, and post it
       from your own account. Governor never posts. Threads disappear after 14 days.</div>
     <label style="display:block;margin:10px 0;font-size:14px;">
       <input type="checkbox" id="rd-mention" onchange="rdMention(this)">
-      <b>Say it's my shop:</b> replies end with "Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased."
+      <b>Say it's my shop:</b> Governor adds the line "Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased." to each reply.
       Off = the reply recommends the product type without naming the store.</label>
     <button class="rd-btn go" onclick="rdFind(this)">Find threads now</button>
     <div class="rd-sub" id="rd-last" style="margin-top:8px;"></div>
@@ -39,7 +40,9 @@ function card(t){
   return `<div class="rd-card" style="${open?'':'opacity:.55'}"><div class="rd-sub">r/${e(t.sub)} · found ${e((t.found||'').replace('T',' '))} ·
       <span class="rd-tag fit">fits: ${e(t.offer_name||'')}</span>${open?'':' · posted'}</div>
     <div class="rd-t"><a href="${e(t.url)}" target="_blank">${e(t.title)}</a></div>
+    ${t.wants?`<div class="rd-sub"><b>They want:</b> ${e(t.wants)}</div>`:''}
     ${t.why?`<div class="rd-sub"><b>Why it fits:</b> ${e(t.why)}</div>`:''}
+    ${(t.comments!=null||t.age_days!=null)?`<div class="rd-sub">${t.age_days!=null?e(t.age_days)+' day(s) old':''}${t.comments!=null?' · '+e(t.comments)+' comments':''}</div>`:''}
     ${open?`<textarea class="rd-d" id="d-${t.id}">${e(t.draft)}</textarea>
     <button class="rd-btn" onclick="copy('d-${t.id}')">Copy reply</button>
     <button class="rd-btn go" onclick="rdMark('${t.id}','posted')">I posted it</button>

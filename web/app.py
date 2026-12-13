@@ -1119,17 +1119,35 @@ def _serper_search(q):
     return r.json()
 
 
-def _reddit_body(url):
-    """Best effort: the post text from Reddit's JSON. Reddit often blocks servers; then ''."""
+def _reddit_read(url):
+    """Best effort: {body, title, comments, age_days} from Reddit's JSON, then its RSS.
+    Reddit often blocks servers; then {} and the thread is judged only if its title is complete."""
+    import time as _t
     import requests as _rq
+    hdr = {"User-Agent": "Mozilla/5.0 (governor reddit helper)"}
+    base = url.rstrip("/")
     try:
-        r = _rq.get(url.rstrip("/") + "/.json", timeout=10, headers={"User-Agent": "governor-reddit-helper/1.0"})
-        if r.status_code != 200:
-            return ""
-        post = r.json()[0]["data"]["children"][0]["data"]
-        return (post.get("selftext") or "")[:3000]
+        r = _rq.get(base + "/.json", timeout=10, headers=hdr)
+        if r.status_code == 200:
+            post = r.json()[0]["data"]["children"][0]["data"]
+            return {"body": (post.get("selftext") or "")[:3000], "title": post.get("title") or "",
+                    "comments": int(post.get("num_comments") or 0),
+                    "age_days": int((_t.time() - float(post.get("created_utc") or _t.time())) // 86400)}
     except Exception:
-        return ""
+        pass
+    try:
+        r = _rq.get(base + "/.rss", timeout=10, headers=hdr)
+        if r.status_code == 200:
+            import html as _h
+            import re as _re
+            m = _re.search(r"<entry>.*?<title>(.*?)</title>.*?<content[^>]*>(.*?)</content>", r.text, _re.S)
+            if m:
+                body = _re.sub(r"<[^>]+>", " ", _h.unescape(_h.unescape(m.group(2))))
+                body = _re.sub(r"\s*submitted by .*$", "", _re.sub(r"\s+", " ", body)).strip()
+                return {"body": body[:3000], "title": _h.unescape(m.group(1))}
+    except Exception:
+        pass
+    return {}
 
 
 def reddit_find_and_draft(limit=None):
@@ -1152,8 +1170,17 @@ def reddit_find_and_draft(limit=None):
     for t in rh.candidates(found, seen):
         if len(fresh) >= limit:
             break
-        t["body"] = _reddit_body(t["url"])
-        out, err = _llm_json(rh.system_prompt(), rh.user_prompt(t, d["mention"]), cfg, max_tokens=700)
+        info = _reddit_read(t["url"])
+        for k in ("body", "comments", "age_days"):
+            if info.get(k) is not None:
+                t[k] = info[k]
+        if info.get("title"):
+            t["title"] = info["title"]
+        ok, reason = rh.worth_judging(t)
+        if not ok:
+            d["rejected"].append(t["id"])
+            continue
+        out, err = _llm_json(rh.system_prompt(), rh.user_prompt(t), cfg, max_tokens=900)
         judged += 1
         if err:
             errors.append(f"judge {t['url']}: {err}")
@@ -1161,11 +1188,12 @@ def reddit_find_and_draft(limit=None):
         out = out or {}
         offer = out.get("offer") if out.get("offer") in rh.OFFERS else ""
         draft = rh.clean_reply(out.get("reply", ""), d["mention"])
-        if not (out.get("fits") and offer and draft):
-            d["rejected"].append(t["id"])
+        if not (out.get("fits") and offer and draft) or len(rh.ours_named(draft)) > 1:
+            d["rejected"].append(t["id"])   # no fit, or the reply is an ad for several of our lines
             continue
         t.update({"fits": True, "offer": offer, "offer_name": rh.OFFERS[offer]["name"],
                   "link": rh.link_for(offer), "why": str(out.get("why") or "")[:300], "draft": draft,
+                  "wants": str(out.get("wants") or "")[:300], "v": rh.RULES_VERSION,
                   "status": "new", "found": datetime.now().isoformat(timespec="minutes")})
         t.pop("body", None)
         fresh.append(t)

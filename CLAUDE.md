@@ -52,6 +52,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 MISTAKE: rebuilt Reddit Helper suggested a name train for "a gift a 3 and 6 year old would love but their
+  PARENTS would hate" (Google cut the title, post unread, AI guessed) and the reply listed only our products (an ad;
+  r/Gifts bans spam); thread was 6 days old with 1.3K comments. Fixed (rules v2): read the post (Reddit JSON, then RSS);
+  skip if the question can't be read in full, >3 days old or >150 comments; AI must state what they ACTUALLY want and
+  fit only on a direct answer; reply = 3 ideas, ONE ours + two we don't sell (replies naming 2+ of our lines are
+  dropped); Governor adds the disclosure line itself. Threads judged under v1 are hidden.
 - 2026-12-13 MISTAKE: Merchant reviews feed (Dec 9) read attribute "gtin" (empty) and sent no MPN, so all 446 reviews
   got "Missing or invalid product_id" (Needs review, unlikely to show). Cost Frank ~4 days and a redo. Fixed: feed now
   sends gtin_google, mpn_google and manufacturer, exactly what the Amasty product feed sends, and prints match counts.

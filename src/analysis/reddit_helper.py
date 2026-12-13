@@ -27,6 +27,10 @@ UTM = "?utm_source=reddit&utm_medium=social&utm_campaign=reddit_helper"
 MAX_AGE_DAYS = 14
 MAX_CANDIDATES = 25   # AI calls per run
 MAX_SHOWN = 8         # new fitting threads per run
+MAX_THREAD_DAYS = 3   # older threads are buried: a new comment lands at the bottom
+MAX_COMMENTS = 150    # same: a reply under hundreds of comments gets no readers
+RULES_VERSION = 2     # Dec 13: threads judged under older, looser rules are hidden
+DISCLOSURE = "Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased."
 
 # Our product lines, with ONLY facts we know to be true (CLAUDE.md). Live category URLs
 # checked Dec 13 2026 (HTTP 200).
@@ -54,6 +58,14 @@ OFFERS = {
                      "facts": "Sensory toys and sensory tables for home and classroom."},
     "wooden_trains": {"name": "wooden train sets and blocks", "url": "/wooden-train-sets.html",
                       "facts": "Wooden train sets and wooden blocks."},
+}
+
+# How each product line shows up in a reply text (to check a reply names only ONE of our lines).
+MARKERS = {
+    "name_train": r"name train", "name_puzzle": r"name puzzle", "step_stool": r"step stool",
+    "story_book": r"personali[sz]ed (story ?)?book", "classroom_rug": r"(classroom|circle time) (rug|carpet)",
+    "kids_rug": r"(playroom|kids'?) (rug|carpet)", "classroom_furniture": r"(cubbies|classroom shelv|classroom furniture)",
+    "montessori_toys": r"montessori", "sensory_toys": r"sensory (toy|table|bin)", "wooden_trains": r"(wooden )?train set|wooden blocks",
 }
 
 # Buying-question searches across all of Reddit. (google query, offer keys the hits may fit)
@@ -99,8 +111,48 @@ def parse_results(serper_json: dict, offers: list) -> list:
         title = re.sub(r"\s*:\s*r/\w+\s*$", "", (r.get("title") or "")).strip()
         title = re.sub(r"\s*-\s*Reddit\s*$", "", title).strip()
         out.append({"id": m.group(2).lower(), "sub": m.group(1), "title": title,
-                    "url": url.split("?")[0], "snippet": r.get("snippet") or "", "offers": list(offers)})
+                    "url": url.split("?")[0], "snippet": r.get("snippet") or "", "offers": list(offers),
+                    "age_days": age_days(r.get("date") or "")})
     return out
+
+
+def age_days(date_text: str, now: datetime | None = None):
+    """Google's result date ("6 days ago", "5 hours ago", "Dec 7, 2026") -> days, or None. Pure."""
+    t = (date_text or "").strip().lower()
+    if not t:
+        return None
+    m = re.match(r"(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago", t)
+    if m:
+        n, unit = int(m.group(1)), m.group(2)
+        return {"minute": 0, "hour": 0, "day": n, "week": 7 * n, "month": 30 * n, "year": 365 * n}[unit]
+    for fmt in ("%b %d, %Y", "%d %b %Y", "%B %d, %Y"):
+        try:
+            return max(0, ((now or datetime.now()) - datetime.strptime(date_text.strip(), fmt)).days)
+        except ValueError:
+            pass
+    return None
+
+
+def truncated(title: str) -> bool:
+    """Google cut the title off ("...would love but their ..."): we don't know the real question. Pure."""
+    return bool(re.search(r"(\.\.\.|\u2026)\s*$", title or ""))
+
+
+def worth_judging(t: dict) -> tuple:
+    """(ok, reason) after the thread was read. Needs the real question, a fresh thread, few comments. Pure."""
+    if not (t.get("body") or "").strip() and truncated(t.get("title", "")):
+        return False, "could not read the full question"
+    age = t.get("age_days")
+    if age is not None and age > MAX_THREAD_DAYS:
+        return False, f"{age} days old"
+    if (t.get("comments") or 0) > MAX_COMMENTS:
+        return False, f"{t['comments']} comments already"
+    return True, ""
+
+
+def ours_named(reply: str) -> list:
+    """Which of our product lines a reply names. Pure."""
+    return [k for k, rx in MARKERS.items() if re.search(rx, reply or "", re.I)]
 
 
 def looks_like_request(t: dict) -> bool:
@@ -119,34 +171,35 @@ def candidates(found: list, seen: set, limit: int = MAX_CANDIDATES) -> list:
             by_id[t["id"]]["offers"] = sorted(set(by_id[t["id"]]["offers"]) | set(t["offers"]))
         else:
             by_id[t["id"]] = dict(t)
-    return [t for t in by_id.values() if looks_like_request(t)][:limit]
+    keep = [t for t in by_id.values() if looks_like_request(t)
+            and (t.get("age_days") is None or t["age_days"] <= MAX_THREAD_DAYS)]
+    return keep[:limit]
 
 
 def system_prompt() -> str:
-    return ("You help a small family toy store owner answer Reddit questions where one of the store's products "
-            "genuinely fits. Reddit dislikes advertising, so the reply must first be honestly useful: answer the "
-            "question with 2-4 concrete ideas (not only ours), plain and warm, 60 to 140 words, no headings, no "
-            "links, no prices unless asked. Never claim personal experiences (no 'my kids loved it'). Use only the "
-            "product facts given. Return ONLY JSON.")
+    return ("You help a small family toy store owner answer Reddit questions. Reddit removes advertising, so a "
+            "reply must read like a helpful stranger: answer EXACTLY what the poster asked, with 3 concrete ideas. "
+            "Plain and warm, 50 to 120 words, no headings, no links, no prices unless asked. Never claim personal "
+            "experiences (no 'my kids loved it'). Use only the product facts given. Return ONLY JSON.")
 
 
-def user_prompt(thread: dict, mention: bool) -> str:
+def user_prompt(thread: dict, mention: bool = False) -> str:
     keys = [k for k in thread.get("offers") or [] if k in OFFERS] or list(OFFERS)
     lines = "\n".join(f"- {k}: {OFFERS[k]['name']}. {OFFERS[k]['facts']}" for k in keys)
-    body = thread.get("body") or ""
-    rule = ("Do NOT mention the store; mention our product type only as one of the ideas, without the store name."
-            if not mention else
-            "Mention our product as one of the ideas, and end with ONE line starting \"Full disclosure: I run a small "
-            "toy shop (Alphabet Trains), so I'm biased.\"")
+    body = (thread.get("body") or "").strip()
     return (f"Subreddit: r/{thread['sub']}\nThread title: {thread['title']}\n"
-            f"Post: {body[:1500] if body else thread.get('snippet', '')}\n\n"
-            f"Our product lines that might fit:\n{lines}\n\n"
-            "First decide: is the poster ASKING for a recommendation or gift idea where one of these lines is a good, "
-            "honest answer (right age, right need, right timing)? Venting, news, discipline or staffing questions, "
-            "food, clothes, electronics, and anything our line doesn't really answer: fits=false.\n"
-            f"If fits=true, write the reply. {rule}\n\n"
-            "Return JSON: {\"fits\": true or false, \"offer\": \"<one key from the list, or empty>\", "
-            "\"why\": \"<one short sentence: what they ask and why our line answers it>\", \"reply\": \"...\"}")
+            f"Post: {body[:2000] if body else thread.get('snippet', '')}\n\n"
+            f"Our product lines:\n{lines}\n\n"
+            "Step 1. Say in a few words what the poster ACTUALLY wants, including any twist (who it is for, their "
+            "age, budget, timing, and the point of the post: e.g. 'a gift the PARENTS would hate' means loud or messy "
+            "toys; 'teacher gift' means a present for an adult; 'doesn't take up space' rules out big toys).\n"
+            "Step 2. fits=true ONLY if one of our lines is a direct, honest answer to THAT exact want (right person, "
+            "right age, right purpose). A personalized keepsake is NOT an answer to everything. If in doubt, "
+            "fits=false. Venting, news, staffing or discipline questions: fits=false.\n"
+            "Step 3. If fits=true, write the reply: 3 ideas, of which exactly ONE is our line (by product type, never "
+            "the store name) and the other two are things we do NOT sell. Do not add any disclosure line.\n\n"
+            "Return JSON: {\"wants\": \"...\", \"fits\": true or false, \"offer\": \"<one key from the list, or "
+            "empty>\", \"why\": \"<one short sentence>\", \"reply\": \"...\"}")
 
 
 def clean_reply(text: str, mention: bool) -> str:
@@ -155,7 +208,8 @@ def clean_reply(text: str, mention: bool) -> str:
     sents = [s for s in re.split(r"(?<=[.!?])\s+", t.strip()) if s and not BANNED.search(s)]
     if not mention:
         sents = [s for s in sents if not re.search(r"alphabet trains|full disclosure|my (shop|store)", s, re.I)]
-    return " ".join(sents).strip().replace("\u2014", ",")
+    out = " ".join(sents).strip().replace("\u2014", ",")
+    return (out + "\n\n" + DISCLOSURE) if (out and mention) else out
 
 
 def link_for(offer_key: str) -> str:
@@ -172,7 +226,7 @@ def visible(threads: list, now: datetime | None = None) -> list:
         if t.get("status") == "posted":
             out.append(t)
             continue
-        if t.get("status") != "new" or not t.get("fits"):
+        if t.get("status") != "new" or not t.get("fits") or (t.get("v") or 1) < RULES_VERSION:
             continue
         try:
             if datetime.fromisoformat(t.get("found", "")) < cut:
