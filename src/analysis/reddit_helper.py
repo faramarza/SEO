@@ -155,7 +155,7 @@ def clean_reply(text: str, mention: bool) -> str:
     sents = [s for s in re.split(r"(?<=[.!?])\s+", t.strip()) if s and not BANNED.search(s)]
     if not mention:
         sents = [s for s in sents if not re.search(r"alphabet trains|full disclosure|my (shop|store)", s, re.I)]
-    return " ".join(sents).strip().replace("—", ",")
+    return " ".join(sents).strip().replace("\u2014", ",")
 
 
 def link_for(offer_key: str) -> str:
