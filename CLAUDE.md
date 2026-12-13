@@ -52,6 +52,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 Reddit Helper SWITCHED OFF (Frank: "bullshit"): search matched any post containing rug/carpet (e.g. kids
+  wrestling on the carpet), the AI's own fits=false verdict was ignored, and warm-up replies can't mention the store,
+  so no sales value. Removed from menu and from weekly_drafts.py; code and /reddit route kept. Don't revive without a
+  real buying-intent filter and a case worth $150+/month.
 - 2026-12-11 Store root category is "alphabetstore" (ID 175), not Default Category (ID 2). Existing categories incl.
   Name Trains 176, Wooden Train Sets 183 (23 products), Sensory Toys 198, Montessori Toys 191, Wooden Blocks 179.
   Check Wooden Train Sets 183 before the January wooden-trains work.
