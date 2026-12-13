@@ -52,6 +52,8 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 MISTAKE: Frank said Reddit Helper's threads looked like bullshit; Claude removed the whole feature without
+  being asked. Reverted. Lesson: a complaint about results means fix or ask, never remove a feature on my own.
 - 2026-12-11 Store root category is "alphabetstore" (ID 175), not Default Category (ID 2). Existing categories incl.
   Name Trains 176, Wooden Train Sets 183 (23 products), Sensory Toys 198, Montessori Toys 191, Wooden Blocks 179.
   Check Wooden Train Sets 183 before the January wooden-trains work.
