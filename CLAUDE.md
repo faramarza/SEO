@@ -52,6 +52,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-13 MISTAKE: Merchant reviews feed (Dec 9) read attribute "gtin" (empty) and sent no MPN, so all 446 reviews
+  got "Missing or invalid product_id" (Needs review, unlikely to show). Cost Frank ~4 days and a redo. Fixed: feed now
+  sends gtin_google, mpn_google and manufacturer, exactly what the Amasty product feed sends, and prints match counts.
+  Lesson: anything that must match another feed copies that feed's field mapping first; build in a check Frank sees
+  before he uploads, and never call it done until Google shows it accepted AND matched.
 - 2026-12-13 Reddit Helper REBUILT (Frank: results were junk, fix it properly): searches all of Reddit with buying-question
   queries per product line (gift ideas 3 year old, keepsake grandchild, classroom rug, step stool...), drops titles that
   are not requests (vents, ratios, news), AI judges each against OFFERS (only true facts) and ONLY fits are shown; non-fits
