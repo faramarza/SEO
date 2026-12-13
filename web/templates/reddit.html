@@ -34,7 +34,15 @@ textarea.rd-d{width:100%;min-height:110px;font-size:14px;line-height:1.5;margin:
 <script>
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function post(u,b){ try{ return await (await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})).json(); }catch(x){ return {error:''+x}; } }
-function copy(id){ navigator.clipboard.writeText(document.getElementById(id).value); }
+// Governor runs on plain http, where Chrome turns off navigator.clipboard: select the text and use
+// execCommand('copy'), which still works there. Shows "Copied" so you know it worked.
+function rdCopy(id, btn){
+  const el=document.getElementById(id); if(!el) return;
+  let ok=false;
+  try{ el.focus(); el.select(); el.setSelectionRange(0, el.value.length); ok=document.execCommand('copy'); }catch(x){}
+  if(!ok && navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(el.value).then(()=>{}); ok=true; }
+  if(btn){ const t=btn.textContent; btn.textContent= ok?'Copied ✓':'Press Cmd+C'; setTimeout(()=>btn.textContent=t,1500); }
+}
 function card(t){
   const open = t.status==='new';
   return `<div class="rd-card" style="${open?'':'opacity:.55'}"><div class="rd-sub">r/${e(t.sub)} · found ${e((t.found||'').replace('T',' '))} ·
@@ -44,12 +52,12 @@ function card(t){
     ${t.why?`<div class="rd-sub"><b>Why it fits:</b> ${e(t.why)}</div>`:''}
     ${(t.comments!=null||t.age_days!=null)?`<div class="rd-sub">${t.age_days!=null?e(t.age_days)+' day(s) old':''}${t.comments!=null?' · '+e(t.comments)+' comments':''}</div>`:''}
     ${open?`<textarea class="rd-d" id="d-${t.id}">${e(t.draft)}</textarea>
-    <button class="rd-btn" onclick="copy('d-${t.id}')">Copy reply</button>
+    <button class="rd-btn" onclick="rdCopy('d-${t.id}',this)">Copy reply</button>
     <button class="rd-btn go" onclick="rdMark('${t.id}','posted')">I posted it</button>
     <button class="rd-btn" onclick="rdMark('${t.id}','skipped')">Skip</button>
     ${t.link?`<div class="rd-sub" style="margin-top:8px;">Link, only if the subreddit allows links (many don't; check its rules):
       <input id="l-${t.id}" value="${e(t.link)}" readonly style="width:100%;font-size:12px;margin-top:4px;">
-      <button class="rd-btn" style="margin-top:4px;" onclick="copy('l-${t.id}')">Copy link</button></div>`:''}`:''}</div>`;
+      <button class="rd-btn" style="margin-top:4px;" onclick="rdCopy('l-${t.id}',this)">Copy link</button></div>`:''}`:''}</div>`;
 }
 function lastRun(r){ return r ? `Last search ${e((r.at||'').replace('T',' '))}: ${r.found} threads found, ${r.judged} were questions worth reading, <b>${r.fit}</b> fit your products.` : ''; }
 async function load(){
