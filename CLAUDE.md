@@ -52,6 +52,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-16 Christmas Express (Maple Landmark, Jill Powlus, Dec 4): "Any order received between the 12/15 cutoff and
+  6:00 am EST on 12/21 can ship when ready by 12/22. No specific turn around promises. They should be marked as such so
+  they are sent by 12/22." Our setup: optional Christmas Express checkbox (+$35) via Option Extended template on the 9
+  name trains (Flat Rate shipping method was tried and turned OFF: it showed for every product); banner links name
+  trains + gift certificate; ship UPS 2nd Day Air label (Shippo ~$24; USPS Express $74 too slow), Next Day Air Saver if
+  late; email subject "CHRISTMAS EXPRESS: ship by 12/22". Remove the option and banner Sun Dec 20 noon PT.
 - 2026-12-13 Reddit Helper v2 still picked a name train for "frail elderly parents" and a story book for a post that
   was SHARING a gift, not asking. Lesson: the AI judge is too eager; gate in CODE. Rules v3: AI must also return
   asking / recipient (child|adult|classroom) / child age; code rejects unless asking, recipient matches the line
