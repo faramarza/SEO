@@ -55,6 +55,7 @@
 - 2026-12-17 Frank's rule: FLAG questionable data, never mask, cap or remove it. Hot at the maker now: real totals, "Weeks
   selling", warning line when one week holds >=50% of an item's sales (spike) or all of it (ONE-OFF), row colors
   (green push, blue turn on, amber look first, grey leave alone). Flags never change the numbers.
+  Frank decided: keep PUSH/TURN ON rows pre-ticked (Dec 17).
 - 2026-12-17 MISTAKE: the Hot at the maker weekly cap (25/week) was Claude's own unrequested assumption ("a school
   might buy 30 rugs"), never checked against the vendor files and never told to Frank. When Frank asked WHY, Claude
   changed the feature again instead of answering. Lessons: no hidden rules/limits in a feature unless data shows the
