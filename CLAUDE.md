@@ -52,6 +52,13 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-17 MISTAKE (Stock Update): Guidecraft started sending its stock file as Excel (.xlsx); Governor treated
+  every Excel file as Carpets for Kids, read 93 Guidecraft rows as rugs, matched 0, said "store already matches"
+  and counted it as a CfK snapshot for Hot at the maker. Also the hot list capped every drop at 25/week, so many
+  Guidecraft items tied at exactly 50 sold / 29.17 per week (meaningless). Fixed: Excel files are told apart by
+  their columns (Guidecraft xlsx read as Guidecraft); a file where 0 SKUs match the store is refused and not kept;
+  hot-list cache re-reads files (PARSE_VERSION 2) and skips zero-match uploads; the cap applies to Carpets only.
+  Frank must re-upload the Dec 17 Guidecraft file after the deploy. Do not Push the Dec 17 Guidecraft list.
 - 2026-12-16 Christmas Express (Maple Landmark, Jill Powlus, Dec 4): "Any order received between the 12/15 cutoff and
   6:00 am EST on 12/21 can ship when ready by 12/22. No specific turn around promises. They should be marked as such so
   they are sent by 12/22." Our setup: optional Christmas Express checkbox (+$35) via Option Extended template on the 9

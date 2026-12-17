@@ -1611,6 +1611,13 @@ def api_stock_preview():
     except MagentoError as e:
         return jsonify({"error": f"Could not read current stock from Magento: {e}"}), 502
     d = diff(rows, current)
+    if rows and len(d["not_in_store"]) == len(rows):
+        # Dec 17 2026: a Guidecraft Excel file was read as Carpets for Kids and "matched" nothing.
+        # A file where not one SKU is in the store is the wrong vendor or format: stop, keep no plan.
+        tmp.unlink(missing_ok=True)
+        return jsonify({"error": f"None of the {len(rows)} items in this file are in your store, so it was "
+                                 f"probably read as the wrong vendor (read as: {vendor}). Nothing was changed "
+                                 f"and the file was not kept. Send the file to Claude."}), 400
     for c in d["changes"]:
         c["item_id"] = current[c["sku"]].get("item_id")
     plan = {"id": pid, "vendor": vendor, "filename": f.filename,

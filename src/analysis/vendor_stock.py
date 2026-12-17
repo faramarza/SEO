@@ -3,7 +3,7 @@ page: upload the file as the vendor sent it, preview only what changes, apply wi
 one click, undo.
 
 Recognizes:
-  Guidecraft      CSV with "Qty Available" and "Item Status" columns
+  Guidecraft      CSV or Excel with "Qty Available" and "Item Status" columns (Excel since Dec 2026)
   Whitney Bros    CSV "Inventory Update - No Parts" report ("Available Inventory")
   Carpets for Kids  .xlsx stock status report (item, description, class, qty, note)
 The per-vendor rules live in scripts/{guidecraft,whitney,carpets}_inventory.py and
@@ -23,10 +23,49 @@ class VendorFileError(ValueError):
     pass
 
 
-def detect_vendor(filename: str, head: bytes) -> str:
-    """'guidecraft' | 'whitney' | 'carpets' from the file name and its first bytes. Pure."""
+def xlsx_text(path: str, rows: int = 15) -> str:
+    """Lower-cased text of the first rows of the first sheet (to tell vendors apart)."""
+    import openpyxl
+    ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
+    out = []
+    for i, r in enumerate(ws.iter_rows(values_only=True)):
+        if i >= rows:
+            break
+        out.append(" ".join(str(v) for v in r if v is not None))
+    return "\n".join(out).lower()
+
+
+def xlsx_dicts(path: str, must_have: str) -> list:
+    """Excel sheet -> [dict] using the first row that contains `must_have` as the header."""
+    import openpyxl
+    ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
+    header, out = None, []
+    for r in ws.iter_rows(values_only=True):
+        cells = ["" if v is None else str(v).strip() for v in r]
+        if header is None:
+            if any(c.lower() == must_have for c in cells):
+                header = cells
+            continue
+        if any(cells):
+            out.append(dict(zip(header, cells)))
+    return out
+
+
+def detect_vendor(filename: str, head: bytes, xlsx_head: str = "") -> str:
+    """'guidecraft' | 'whitney' | 'carpets' from the file name, its first bytes and, for
+    Excel files, the text of its first rows. Pure.
+    Dec 17 2026: Guidecraft started sending Excel; it was read as Carpets for Kids."""
     name = (filename or "").lower()
     if name.endswith((".xlsx", ".xlsm")) or head[:2] == b"PK":
+        t = xlsx_head.lower()
+        if "qty available" in t and "item status" in t:
+            return "guidecraft"
+        if "inventory update" in t or "available inventory" in t:
+            raise VendorFileError("This looks like a Whitney Brothers report saved as Excel. Upload the CSV "
+                                  "Whitney sent, or tell Claude so Governor can read the Excel version.")
+        if "guidecraft" in name or "whitney" in name:
+            raise VendorFileError("The file name says Guidecraft/Whitney but its columns are not ones Governor "
+                                  "knows. Nothing was read. Send the file to Claude to add this format.")
         return "carpets"
     text = head.decode("latin-1", errors="replace").lower()
     if "inventory update" in text or "available inventory" in text:
@@ -40,8 +79,12 @@ def detect_vendor(filename: str, head: bytes) -> str:
 def parse(path: str, filename: str) -> tuple[str, list]:
     """(vendor, [{sku, qty, is_in_stock, note}]) for an uploaded file."""
     head = Path(path).read_bytes()[:4000]
-    vendor = detect_vendor(filename, head)
-    if vendor == "carpets":
+    is_xlsx = (filename or "").lower().endswith((".xlsx", ".xlsm")) or head[:2] == b"PK"
+    vendor = detect_vendor(filename, head, xlsx_text(path) if is_xlsx else "")
+    if vendor == "guidecraft" and is_xlsx:
+        from scripts.guidecraft_inventory import build
+        rows = build(xlsx_dicts(path, "qty available"))
+    elif vendor == "carpets":
         from scripts.carpets_inventory import build, read_xlsx
         rows = build(read_xlsx(path))
     elif vendor == "whitney":
@@ -50,6 +93,8 @@ def parse(path: str, filename: str) -> tuple[str, list]:
     else:
         from scripts.guidecraft_inventory import build, read_report
         rows = build(read_report(path))
+    if isinstance(rows, tuple):          # guidecraft build() returns (rows, notes)
+        rows = rows[0]
     if not rows:
         raise VendorFileError("The file was recognized but has no stock rows.")
     return vendor, rows

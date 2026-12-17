@@ -30,6 +30,7 @@ CACHE = ROOT / "data" / "stock_snapshots.json"
 LIST = ROOT / "data" / "hot_list.json"
 PUSHES = ROOT / "data" / "hot_pushes.json"
 TRENDING_KEY = "trending-now"
+PARSE_VERSION = 2               # Dec 17 2026: Guidecraft Excel files are now read as Guidecraft
 SKIP_CATEGORIES = {1, 2}        # Magento root categories
 
 
@@ -43,6 +44,8 @@ def load_snapshots():
     """Every uploaded vendor file, parsed once and cached: [(created, vendor, {sku: qty})]."""
     from src.analysis.vendor_stock import parse
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    if cache.get("_version") != PARSE_VERSION:     # parser changed: re-read every file
+        cache = {"_version": PARSE_VERSION}
     out = []
     for plan in sorted(STOCK_DIR.glob("*.json")) if STOCK_DIR.exists() else []:
         try:
@@ -61,6 +64,8 @@ def load_snapshots():
             cache[pid] = {"created": p.get("created", ""), "vendor": vendor,
                           "qty": {r["sku"]: float(r.get("qty") or 0) for r in rows}}
         c = cache[pid]
+        if p.get("rows_in_file") and len(p.get("not_in_store") or []) >= p["rows_in_file"]:
+            continue    # nothing in the file matched the store: wrong vendor/format, not a real snapshot
         out.append((c["created"], c["vendor"], c["qty"]))
     _save(CACHE, cache)
     return out
@@ -71,7 +76,8 @@ def build():
     from src.data_sources.magento_client import MagentoClient
     from scripts.sales_by_line import fetch_items
     snaps = snapshots_by_vendor(load_snapshots())
-    trends = {v: item_trends(s) for v, s in snaps.items()}
+    from src.analysis.vendor_trends import CAPPED_VENDORS
+    trends = {v: item_trends(s, capped=v in CAPPED_VENDORS) for v, s in snaps.items()}
     skus = sorted({k for t in trends.values() for k in t})
     mc = MagentoClient()
     store = mc.products_status(skus) if skus else {}

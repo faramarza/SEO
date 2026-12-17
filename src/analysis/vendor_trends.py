@@ -11,7 +11,9 @@ from __future__ import annotations
 from datetime import date
 
 PLACEHOLDER_QTY = 1000      # a maker showing 1000+ of one item is a placeholder, not stock
-MAX_DROP_PER_WEEK = 25      # cap one week's drop so a single bulk order can't dominate
+MAX_DROP_PER_WEEK = 25      # cap one week's drop so a single bulk order can't dominate (Carpets for Kids)
+CAPPED_VENDORS = {"carpets"}  # Dec 17 2026: capping Guidecraft (warehouse sells to all dealers, big
+                              # weekly drops) made many items tie at exactly the cap (50 sold, 29.17/wk)
 MIN_SNAPSHOTS = 3           # fewer files than this: too early to call anything a trend
 
 
@@ -29,7 +31,7 @@ def snapshots_by_vendor(snaps: list) -> dict:
     return out
 
 
-def item_trends(series: list) -> dict:
+def item_trends(series: list, capped: bool = True) -> dict:
     """series: [(date, {sku: qty})] for one maker -> {sku: {...}} with units sold, weeks,
     per week, recent vs earlier rate, current qty."""
     if len(series) < 2:
@@ -49,7 +51,7 @@ def item_trends(series: list) -> dict:
                 continue
             if prev_q is not None and prev_q < PLACEHOLDER_QTY and cur < prev_q:
                 gap_w = max((date.fromisoformat(d) - date.fromisoformat(prev_d)).days / 7.0, 1.0)
-                drop = min(prev_q - cur, MAX_DROP_PER_WEEK * gap_w)
+                drop = min(prev_q - cur, MAX_DROP_PER_WEEK * gap_w) if capped else prev_q - cur
                 sold += drop
                 if i <= mid:
                     early += drop

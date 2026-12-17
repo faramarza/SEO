@@ -31,3 +31,13 @@ def test_verdicts():
     store = {"A": {"status": 1, "name": "a"}, "B": {"status": 2, "name": "b"}, "C": {"status": 1, "name": "c"}}
     rows = {r["sku"]: r["verdict"] for r in hot_list(trends, {"A": 1}, store, {"w": [1, 2, 3]})}
     assert rows == {"A": "PUSH", "B": "TURN ON", "C": "SELLING OUT"}
+
+
+def test_guidecraft_not_capped_carpets_capped():
+    from src.analysis.vendor_trends import item_trends
+    series = [("2026-12-01", {"G1": 500, "G2": 400}), ("2026-12-08", {"G1": 300, "G2": 380}),
+              ("2026-12-15", {"G1": 100, "G2": 360})]
+    un = item_trends(series, capped=False)
+    assert un["G1"]["sold"] == 400 and un["G2"]["sold"] == 40      # real difference visible
+    cap = item_trends(series, capped=True)
+    assert cap["G1"]["sold"] == 50                                   # the Dec 17 tie at the cap
