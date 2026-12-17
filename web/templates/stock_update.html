@@ -210,6 +210,15 @@ async function enHistory(){
 enHistory();
 
 const HOTV={PUSH:'#15803d','TURN ON':'#1d4ed8','SELLING OUT':'#b45309','ALREADY SELLING':'#6b7280','ONE-OFF':'#6b7280'};
+// Row colors (Dec 17 2026, Frank): green = push, blue = turn on, amber = look first (one big week or
+// nearly sold out), grey = leave alone. Flags never hide or change the numbers.
+const HOTBG={PUSH:'#ecfdf5','TURN ON':'#eff6ff','SELLING OUT':'#fffbeb','ONE-OFF':'#fffbeb','ALREADY SELLING':'#f9fafb'};
+function hotFlag(x){
+  if(x.verdict==='ONE-OFF') return `All ${x.sold} came in one week: likely one bulk order, not steady demand.`;
+  if(x.spike) return `${x.biggest_week} of its ${x.sold} came in one week: check before pushing.`;
+  if(x.verdict==='SELLING OUT') return 'Nearly gone at the maker.';
+  return '';
+}
 let hotTimer=null;
 async function hotLoad(){
   let r; try{ r=await (await fetch('/api/hot/list')).json(); }catch(e){ r={error:''+e}; }
@@ -230,10 +239,12 @@ async function hotLoad(){
   if(!(r.rows||[]).length){h+='<div>Nothing sold at the makers between your files yet. Keep uploading weekly.</div>';}
   else{
     h+=`<table class="su-t"><tr><th></th><th>Item</th><th>Maker sold</th><th>Per week</th><th>Weeks selling</th><th>You sold</th><th>Verdict</th></tr>`+
-      r.rows.map(x=>`<tr><td>${x.verdict==='PUSH'||x.verdict==='TURN ON'?`<input type="checkbox" class="hot-cb" value="${suEsc(x.sku)}" checked>`:''}</td>
-      <td><b>${suEsc(x.sku)}</b> ${suEsc(x.name)}${x.rising?' &#128200;':''}</td><td style="text-align:right">${x.sold}</td>
+      r.rows.map(x=>{const f=hotFlag(x), bg=(x.spike&&x.verdict==='PUSH')?'#fffbeb':(HOTBG[x.verdict]||'#fff');
+      return `<tr style="background:${bg}"><td>${x.verdict==='PUSH'||x.verdict==='TURN ON'?`<input type="checkbox" class="hot-cb" value="${suEsc(x.sku)}" checked>`:''}</td>
+      <td><b>${suEsc(x.sku)}</b> ${suEsc(x.name)}${x.rising?' &#128200;':''}${f?`<div style="color:#b45309;font-size:12.5px">&#9888;&#65039; ${suEsc(f)}</div>`:''}</td><td style="text-align:right">${x.sold}</td>
       <td style="text-align:right">${x.per_week}</td><td style="text-align:right">${x.weeks_seen!=null?x.weeks_selling+' of '+x.weeks_seen:''}</td><td style="text-align:right">${x.ours}</td>
-      <td style="color:${HOTV[x.verdict]||'#111'};font-weight:700">${suEsc(x.verdict)}${x.early?' <span style="color:#9ca3af;font-weight:400">(early)</span>':''}</td></tr>`).join('')+`</table>
+      <td style="color:${HOTV[x.verdict]||'#111'};font-weight:700">${suEsc(x.verdict)}${x.early?' <span style="color:#9ca3af;font-weight:400">(early)</span>':''}</td></tr>`;}).join('')+`</table>
+      <div style="font-size:12.5px;color:#6b7280;margin-top:4px">Green: push. Blue: turn on. Amber: look first. Grey: leave alone.</div>
       <button class="su-btn" style="margin-top:8px" onclick="hotPush(this)">Push ticked items</button>`;
   }
   if((r.pushes||[]).length){h+=`<div style="margin-top:10px">Recent pushes: `+r.pushes.map(p=>`${suEsc(p.at)} (${p.items.length} items) <button class="su-btn" onclick="hotUndo('${p.id}',this)">Undo</button>`).join(' ')+`</div>`;}

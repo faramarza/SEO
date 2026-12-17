@@ -42,6 +42,7 @@ def item_trends(series: list) -> dict:
     for sku in skus:
         sold = early = late = 0.0
         selling = gaps = 0
+        biggest = 0.0
         prev_d, prev_q = None, None
         for i, (d, q) in enumerate(series):
             cur = q.get(sku)
@@ -53,6 +54,7 @@ def item_trends(series: list) -> dict:
             if prev_q is not None and prev_q < PLACEHOLDER_QTY and cur < prev_q:
                 drop = prev_q - cur
                 selling += 1
+                biggest = max(biggest, drop)
                 sold += drop
                 if i <= mid:
                     early += drop
@@ -64,7 +66,8 @@ def item_trends(series: list) -> dict:
             continue
         out[sku] = {"sku": sku, "sold": round(sold), "weeks": round(weeks, 1),
                     "per_week": round(sold / weeks, 2), "rising": late > early and late >= 2,
-                    "weeks_selling": selling, "weeks_seen": gaps,
+                    "weeks_selling": selling, "weeks_seen": gaps, "biggest_week": round(biggest),
+                    "spike": selling >= 2 and biggest >= 0.5 * sold and biggest >= 5,
                     "qty_now": now, "selling_out": now is not None and now <= 2}
     return out
 

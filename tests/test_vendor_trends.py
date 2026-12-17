@@ -43,3 +43,11 @@ def test_no_cap_and_one_off_flag():
     store = {"G1": {"status": 1, "name": "g"}, "R1": {"status": 1, "name": "r"}}
     rows = {r["sku"]: r["verdict"] for r in hot_list({"x": t}, {}, store, {"x": series})}
     assert rows["G1"] == "PUSH" and rows["R1"] == "ONE-OFF"
+
+
+def test_spike_flagged_not_hidden():
+    from src.analysis.vendor_trends import item_trends
+    series = [("2026-12-01", {"A": 100}), ("2026-12-08", {"A": 97}), ("2026-12-15", {"A": 95}),
+              ("2026-12-22", {"A": 55}), ("2026-12-29", {"A": 52})]
+    t = item_trends(series)["A"]
+    assert t["sold"] == 48 and t["biggest_week"] == 40 and t["spike"] is True and t["weeks_selling"] == 4
