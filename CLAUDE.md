@@ -52,6 +52,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-17 MISTAKE: the Hot at the maker weekly cap (25/week) was Claude's own unrequested assumption ("a school
+  might buy 30 rugs"), never checked against the vendor files and never told to Frank. When Frank asked WHY, Claude
+  changed the feature again instead of answering. Lessons: no hidden rules/limits in a feature unless data shows the
+  need, and say so when added; when Frank asks "why", answer the why first, change nothing until he decides.
 - 2026-12-17 MISTAKE (Stock Update): Guidecraft started sending its stock file as Excel (.xlsx); Governor treated
   every Excel file as Carpets for Kids, read 93 Guidecraft rows as rugs, matched 0, said "store already matches"
   and counted it as a CfK snapshot for Hot at the maker. Also the hot list capped every drop at 25/week, so many
