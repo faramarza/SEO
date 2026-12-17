@@ -19,9 +19,9 @@ def test_same_day_uploads_keep_last():
     assert s["w"] == [("2026-11-23", {"A": 8})]
 
 
-def test_bulk_order_capped():
+def test_big_drop_not_capped():
     s = [("2026-11-23", {"A": 100}), ("2026-11-30", {"A": 20})]
-    assert item_trends(s)["A"]["sold"] == 25
+    assert item_trends(s)["A"]["sold"] == 80
 
 
 def test_verdicts():
@@ -33,11 +33,13 @@ def test_verdicts():
     assert rows == {"A": "PUSH", "B": "TURN ON", "C": "SELLING OUT"}
 
 
-def test_guidecraft_not_capped_carpets_capped():
-    from src.analysis.vendor_trends import item_trends
-    series = [("2026-12-01", {"G1": 500, "G2": 400}), ("2026-12-08", {"G1": 300, "G2": 380}),
-              ("2026-12-15", {"G1": 100, "G2": 360})]
-    un = item_trends(series, capped=False)
-    assert un["G1"]["sold"] == 400 and un["G2"]["sold"] == 40      # real difference visible
-    cap = item_trends(series, capped=True)
-    assert cap["G1"]["sold"] == 50                                   # the Dec 17 tie at the cap
+def test_no_cap_and_one_off_flag():
+    from src.analysis.vendor_trends import hot_list, item_trends
+    series = [("2026-12-01", {"G1": 500, "R1": 40}), ("2026-12-08", {"G1": 300, "R1": 10}),
+              ("2026-12-15", {"G1": 100, "R1": 10}), ("2026-12-22", {"G1": 50, "R1": 10})]
+    t = item_trends(series)
+    assert t["G1"]["sold"] == 450 and t["G1"]["weeks_selling"] == 3      # no cap: real totals
+    assert t["R1"]["sold"] == 30 and t["R1"]["weeks_selling"] == 1      # one school order
+    store = {"G1": {"status": 1, "name": "g"}, "R1": {"status": 1, "name": "r"}}
+    rows = {r["sku"]: r["verdict"] for r in hot_list({"x": t}, {}, store, {"x": series})}
+    assert rows["G1"] == "PUSH" and rows["R1"] == "ONE-OFF"

@@ -3,17 +3,15 @@ the weekly stock files we already upload. Pure functions.
 
 A drop in the maker's quantity between two files = units sold (by anyone). Rises are
 restocks and are ignored, so totals are a floor. Placeholder quantities (e.g. 2000 on
-a Carpets for Kids item) are ignored, and a single huge drop (one school buying 30 rugs)
-is capped so one event can't make an item look hot.
+a Carpets for Kids item) are ignored. Numbers are never capped (Dec 17 2026: a cap made
+Guidecraft items tie at the cap). Instead each item shows in how many of the weeks it sold:
+an item that sold in only one week (one school buying 30 rugs) is ONE-OFF, not PUSH.
 """
 from __future__ import annotations
 
 from datetime import date
 
 PLACEHOLDER_QTY = 1000      # a maker showing 1000+ of one item is a placeholder, not stock
-MAX_DROP_PER_WEEK = 25      # cap one week's drop so a single bulk order can't dominate (Carpets for Kids)
-CAPPED_VENDORS = {"carpets"}  # Dec 17 2026: capping Guidecraft (warehouse sells to all dealers, big
-                              # weekly drops) made many items tie at exactly the cap (50 sold, 29.17/wk)
 MIN_SNAPSHOTS = 3           # fewer files than this: too early to call anything a trend
 
 
@@ -31,7 +29,7 @@ def snapshots_by_vendor(snaps: list) -> dict:
     return out
 
 
-def item_trends(series: list, capped: bool = True) -> dict:
+def item_trends(series: list) -> dict:
     """series: [(date, {sku: qty})] for one maker -> {sku: {...}} with units sold, weeks,
     per week, recent vs earlier rate, current qty."""
     if len(series) < 2:
@@ -43,15 +41,18 @@ def item_trends(series: list, capped: bool = True) -> dict:
     out = {}
     for sku in skus:
         sold = early = late = 0.0
+        selling = gaps = 0
         prev_d, prev_q = None, None
         for i, (d, q) in enumerate(series):
             cur = q.get(sku)
             if cur is None:
                 prev_d, prev_q = d, None
                 continue
+            if prev_q is not None and prev_q < PLACEHOLDER_QTY:
+                gaps += 1
             if prev_q is not None and prev_q < PLACEHOLDER_QTY and cur < prev_q:
-                gap_w = max((date.fromisoformat(d) - date.fromisoformat(prev_d)).days / 7.0, 1.0)
-                drop = min(prev_q - cur, MAX_DROP_PER_WEEK * gap_w) if capped else prev_q - cur
+                drop = prev_q - cur
+                selling += 1
                 sold += drop
                 if i <= mid:
                     early += drop
@@ -63,6 +64,7 @@ def item_trends(series: list, capped: bool = True) -> dict:
             continue
         out[sku] = {"sku": sku, "sold": round(sold), "weeks": round(weeks, 1),
                     "per_week": round(sold / weeks, 2), "rising": late > early and late >= 2,
+                    "weeks_selling": selling, "weeks_seen": gaps,
                     "qty_now": now, "selling_out": now is not None and now <= 2}
     return out
 
@@ -74,6 +76,7 @@ def hot_list(trends_by_vendor: dict, ours: dict, store: dict, snapshots: dict, t
       PUSH        sells well at the maker, we rarely sell it, it's on and in stock at the maker
       TURN ON     sells well at the maker but is switched off in our store
       SELLING OUT nearly gone at the maker: don't push
+      ONE-OFF     all the sales came in a single week (one bulk order), out of 3+ weeks seen
     """
     rows = []
     for vendor, trends in trends_by_vendor.items():
@@ -85,6 +88,8 @@ def hot_list(trends_by_vendor: dict, ours: dict, store: dict, snapshots: dict, t
             mine = ours.get(sku, 0)
             if t["selling_out"]:
                 verdict = "SELLING OUT"
+            elif t.get("weeks_seen", 0) >= 3 and t.get("weeks_selling", 0) <= 1:
+                verdict = "ONE-OFF"
             elif int(s.get("status") or 1) != 1:
                 verdict = "TURN ON"
             elif mine * 3 < t["sold"]:

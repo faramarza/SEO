@@ -76,8 +76,7 @@ def build():
     from src.data_sources.magento_client import MagentoClient
     from scripts.sales_by_line import fetch_items
     snaps = snapshots_by_vendor(load_snapshots())
-    from src.analysis.vendor_trends import CAPPED_VENDORS
-    trends = {v: item_trends(s, capped=v in CAPPED_VENDORS) for v, s in snaps.items()}
+    trends = {v: item_trends(s) for v, s in snaps.items()}
     skus = sorted({k for t in trends.values() for k in t})
     mc = MagentoClient()
     store = mc.products_status(skus) if skus else {}

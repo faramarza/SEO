@@ -57,7 +57,9 @@
   and counted it as a CfK snapshot for Hot at the maker. Also the hot list capped every drop at 25/week, so many
   Guidecraft items tied at exactly 50 sold / 29.17 per week (meaningless). Fixed: Excel files are told apart by
   their columns (Guidecraft xlsx read as Guidecraft); a file where 0 SKUs match the store is refused and not kept;
-  hot-list cache re-reads files (PARSE_VERSION 2) and skips zero-match uploads; the cap applies to Carpets only.
+  hot-list cache re-reads files (PARSE_VERSION 2) and skips zero-match uploads. Frank asked why a cap at all: it was
+  Claude's guess, not data. REMOVED entirely; replaced by "Weeks selling" (e.g. 3 of 5) and verdict ONE-OFF when all
+  sales came in one week out of 3+ (a bulk order), so real totals always show.
   Frank must re-upload the Dec 17 Guidecraft file after the deploy. Do not Push the Dec 17 Guidecraft list.
 - 2026-12-16 Christmas Express (Maple Landmark, Jill Powlus, Dec 4): "Any order received between the 12/15 cutoff and
   6:00 am EST on 12/21 can ship when ready by 12/22. No specific turn around promises. They should be marked as such so

@@ -209,7 +209,7 @@ async function enHistory(){
 }
 enHistory();
 
-const HOTV={PUSH:'#15803d','TURN ON':'#1d4ed8','SELLING OUT':'#b45309','ALREADY SELLING':'#6b7280'};
+const HOTV={PUSH:'#15803d','TURN ON':'#1d4ed8','SELLING OUT':'#b45309','ALREADY SELLING':'#6b7280','ONE-OFF':'#6b7280'};
 let hotTimer=null;
 async function hotLoad(){
   let r; try{ r=await (await fetch('/api/hot/list')).json(); }catch(e){ r={error:''+e}; }
@@ -229,10 +229,10 @@ async function hotLoad(){
   h+=`<div style="color:#6b7280;margin-bottom:6px">Built ${suEsc(r.built)} · ${suEsc(files)}. Trends are trustworthy from about 6 files per maker.</div>`;
   if(!(r.rows||[]).length){h+='<div>Nothing sold at the makers between your files yet. Keep uploading weekly.</div>';}
   else{
-    h+=`<table class="su-t"><tr><th></th><th>Item</th><th>Maker sold</th><th>Per week</th><th>You sold</th><th>Verdict</th></tr>`+
+    h+=`<table class="su-t"><tr><th></th><th>Item</th><th>Maker sold</th><th>Per week</th><th>Weeks selling</th><th>You sold</th><th>Verdict</th></tr>`+
       r.rows.map(x=>`<tr><td>${x.verdict==='PUSH'||x.verdict==='TURN ON'?`<input type="checkbox" class="hot-cb" value="${suEsc(x.sku)}" checked>`:''}</td>
       <td><b>${suEsc(x.sku)}</b> ${suEsc(x.name)}${x.rising?' &#128200;':''}</td><td style="text-align:right">${x.sold}</td>
-      <td style="text-align:right">${x.per_week}</td><td style="text-align:right">${x.ours}</td>
+      <td style="text-align:right">${x.per_week}</td><td style="text-align:right">${x.weeks_seen!=null?x.weeks_selling+' of '+x.weeks_seen:''}</td><td style="text-align:right">${x.ours}</td>
       <td style="color:${HOTV[x.verdict]||'#111'};font-weight:700">${suEsc(x.verdict)}${x.early?' <span style="color:#9ca3af;font-weight:400">(early)</span>':''}</td></tr>`).join('')+`</table>
       <button class="su-btn" style="margin-top:8px" onclick="hotPush(this)">Push ticked items</button>`;
   }
