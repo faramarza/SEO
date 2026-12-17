@@ -48,6 +48,11 @@
 - Do not headline anything worth under $100-150/month.
 
 ## How to work (Frank's rule, Dec 10 2026)
+- NO ASSUMPTIONS PRESENTED AS FACT (Frank, Dec 17 2026). Before saying who ranks, why, what sells, what a vendor
+  does, or how a feature behaves: pull the data (Governor scripts, Search Console, DataForSEO, the live site, the
+  code). If the data is not in hand, say "I don't know yet" and get it, or label it clearly as a guess. Never build
+  advice or a feature on an unchecked belief (e.g. Dec 17: "branded product pages can't win vs Guidecraft/Amazon/
+  Walmart" was stated without looking).
 - This file is the learning log. Before advising on ads, SEO, tracking or sales, re-read it. After every
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
