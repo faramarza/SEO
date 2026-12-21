@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-21 Rug price check PARKED by Frank until after Jan 15 2027 ("least of my worries"). Facts found: Google Shopping
+  shows NO Amazon results for CfK rugs (amazon_prices.py matched 0 of 60); other CfK dealers are there and cheaper,
+  e.g. 3802: RTR Kids Rugs $365.46 (= 2027 MAP), Gramco $449.99, us $481.95; our floor ~$324.50. Next step when
+  resumed: compare all CfK dealers on Google Shopping (item number or brand+design+size), Amazon needs Keepa or similar.
+  Rug costs are in config/carpets_costs_2027.json (private repo; Frank may want them removed).
 - 2026-12-21 MISTAKE (order 2000010390, rug 4558): three unchecked stock rules stacked up: CfK DISC kept on sale,
   items missing from a file never touched, CfK placeholder qty 2000 imported as real stock and shown on the page as
   "2000 total units currently In Stock". Customer (teacher) asked how; reply offers 3802 8x12 at price paid, 4556 6x9
