@@ -57,6 +57,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-21 MISTAKE: rug 4558 (8x12) sold Dec 19 but Carpets for Kids had discontinued it. Two Governor rules Claude
+  made on its own: CfK class DISC with qty left was KEPT IN STOCK ("sells out naturally"), and SKUs missing from a vendor
+  file were never touched. Fixed: DISC -> out of stock (vendor qty shown in note); Preview now lists items that were in
+  the vendor's previous file but not this one as "goes OUT of stock" (applied only on Apply). Last CfK file applied
+  before the order: Dec 3 (Stock Update history). Customer offered 4556 6x9 (refund difference), 3802 8x12, or refund.
 - 2026-12-17 Frank's rule: FLAG questionable data, never mask, cap or remove it. Hot at the maker now: real totals, "Weeks
   selling", warning line when one week holds >=50% of an item's sales (spike) or all of it (ONE-OFF), row colors
   (green push, blue turn on, amber look first, grey leave alone). Flags never change the numbers.

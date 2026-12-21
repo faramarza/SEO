@@ -10,8 +10,9 @@ Rules:
   - Item numbers are rebuilt from the cell's own number format: Excel keeps "36.10"
     as the number 36.1, and the store's SKU is "36.10".
   - qty = available quantity. 0 (always "ETA 3 Weeks" so far) -> out of stock.
-  - Class DISC = discontinued, but whatever stock is left can still ship: kept for
-    sale with its real quantity, so it sells out naturally.
+  - Class DISC = discontinued -> OUT OF STOCK in our store (Frank, Dec 21 2026: item 4558
+    was DISC, we kept selling "remaining stock", a customer ordered it and CfK could not
+    supply it). The vendor's remaining quantity is shown in the note, not sold.
   - Only SKUs in the report are touched; with --store-export, only SKUs the store has
     (Magento blocks an import with more than 10 unknown SKUs).
 """
@@ -47,7 +48,8 @@ def build(cells):
             continue
         n = (note or "").strip() if isinstance(note, str) else ""
         if cls == "DISC":
-            n = (n + "; " if n else "") + "discontinued, selling remaining stock"
+            n = (n + "; " if n else "") + f"DISCONTINUED at Carpets for Kids (they show {q} left): taken off sale"
+            q = 0
         out[sku] = {"sku": sku, "qty": q, "is_in_stock": 1 if q > 0 else 0, "note": n}
     return list(out.values())
 
@@ -83,8 +85,8 @@ def main():
             w.writerow([r["sku"], r["qty"], r["is_in_stock"]])
     print(f"{len(rows)} SKUs -> {args.out}")
     print(f"  in stock: {sum(r['is_in_stock'] for r in rows)}   out of stock: "
-          f"{sum(1 - r['is_in_stock'] for r in rows)}   discontinued but still selling: "
-          f"{sum(1 for r in rows if 'discontinued' in r['note'] and r['is_in_stock'])}")
+          f"{sum(1 - r['is_in_stock'] for r in rows)}   discontinued (taken off sale): "
+          f"{sum(1 for r in rows if 'DISCONTINUED' in r['note'])}")
 
 
 if __name__ == "__main__":

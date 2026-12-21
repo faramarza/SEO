@@ -16,5 +16,7 @@ def test_rules():
     r = {x["sku"]: x for x in rows}
     assert r["13728"]["qty"] == 19 and r["13728"]["is_in_stock"] == 1
     assert r["10.21"]["is_in_stock"] == 0
-    assert r["17726"]["is_in_stock"] == 1 and "discontinued" in r["17726"]["note"]
+    # Dec 21 2026 (rug 4558): discontinued = off sale, even if the vendor shows some left
+    assert r["17726"]["is_in_stock"] == 0 and r["17726"]["qty"] == 0
+    assert "DISCONTINUED" in r["17726"]["note"] and "3 left" in r["17726"]["note"]
     assert len(rows) == 3

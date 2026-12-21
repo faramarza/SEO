@@ -1618,6 +1618,28 @@ def api_stock_preview():
         return jsonify({"error": f"None of the {len(rows)} items in this file are in your store, so it was "
                                  f"probably read as the wrong vendor (read as: {vendor}). Nothing was changed "
                                  f"and the file was not kept. Send the file to Claude."}), 400
+    # Items the vendor listed in its previous file but not in this one: usually discontinued
+    # (Dec 21 2026: rug 4558 vanished/was discontinued and stayed "in stock"). Shown in the
+    # preview as going OUT of stock; nothing changes until Apply.
+    try:
+        from scripts.hot_products import load_snapshots
+        prev = [q for c_, v_, q in sorted(load_snapshots(), key=lambda x: x[0]) if v_ == vendor]
+        gone = sorted(set(prev[-1]) - {r["sku"] for r in rows}) if prev else []
+        if gone:
+            cur_gone = mc.get_stock(gone)
+            for sku in gone:
+                cg = cur_gone.get(sku)
+                if cg and cg.get("in_stock"):
+                    current[sku] = cg
+                    d["changes"].insert(0, {"sku": sku, "name": cg.get("name", ""), "old_qty": cg.get("qty"),
+                                            "new_qty": 0.0, "old_in_stock": True, "new_in_stock": False,
+                                            "change": "goes OUT of stock",
+                                            "note": "NOT in this vendor file any more (was in the last one): "
+                                                    "likely discontinued, taken off sale"})
+                    d["out"] += 1
+            d["dropped_from_file"] = len([c for c in d["changes"] if c["note"].startswith("NOT in this vendor")])
+    except Exception as e:      # never block a preview on this extra check
+        d["dropped_check_error"] = str(e)[:200]
     for c in d["changes"]:
         c["item_id"] = current[c["sku"]].get("item_id")
     plan = {"id": pid, "vendor": vendor, "filename": f.filename,
