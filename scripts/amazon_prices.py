@@ -55,6 +55,17 @@ def amazon_offer(items, sku):
     return None
 
 
+def load_costs(data: dict) -> dict:
+    """data/product_margins.json -> {sku: {cost, shipping, ...}} across every product line.
+    The file is {"lines": {"carpets": {"skus": {...}}, ...}} (scripts/ingest_pricesheet.py).
+    Dec 21 2026: the first version read a top-level "skus" key, found nothing, checked 0 rugs. Pure."""
+    out = {}
+    for line in (data.get("lines") or {}).values():
+        out.update(line.get("skus") or {})
+    out.update(data.get("skus") or {})
+    return out
+
+
 def floor_price(m):
     """Lowest price that doesn't lose money (cost + freight + card fee). Pure."""
     if not m or m.get("cost") is None:
@@ -91,10 +102,9 @@ def main():
     key = os.environ.get("SERPER_API_KEY", "")
     if not key:
         sys.exit("SERPER_API_KEY not set in .env")
-    margins = {}
     mp = ROOT / "data" / "product_margins.json"
-    if mp.exists():
-        margins = (json.loads(mp.read_text()).get("skus") or {})
+    margins = load_costs(json.loads(mp.read_text())) if mp.exists() else {}
+    print(f"Costs on file: {len(margins)} SKUs ({mp if mp.exists() else 'data/product_margins.json missing'})")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mc = MagentoClient()
     if args:
@@ -103,6 +113,8 @@ def main():
         skus = list(margins)
     store = mc.products_status(skus) if skus else {}
     skus = [s for s in skus if s in store and int(store[s].get("status") or 1) == 1]
+    if not skus:
+        sys.exit("No products to check: no costs on file and no SKUs given, or none of them are enabled in the store.")
     if not args and "--all" not in sys.argv:
         skus = sorted(skus, key=lambda s: -float(store[s].get("price") or 0))[:60]
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
