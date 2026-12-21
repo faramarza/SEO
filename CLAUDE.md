@@ -68,8 +68,11 @@
   "2000 total units currently In Stock". Customer (teacher) asked how; reply offers 3802 8x12 at price paid, 4556 6x9
   + refund of difference, or full refund. DECIDED (Frank): the vendor file is the whole truth: every store product of that vendor not in the file -> qty 0 /
   out of stock (Preview lists them first, warns if >50% missing; catalog cached 12h in data/vendor_catalog.json); Kishan to remove the
-  units-in-stock line; SKU 3802 name says 7ft 6in but CfK and Amazon say 8x12; Amazon sells 3802 at $459.95 vs our
-  $481.95 while the site promises Best Price Guarantee (beat by 10%): check rug prices vs Amazon.
+  units-in-stock line; SKU 3802: CHECKED, our name 7ft 6in x 12ft is CfK's own 2027 price-sheet size ("8x12" is only the size class; Claude
+  wrongly called the name wrong). 4558 was a true 8x12, so 3802 is 6in shorter: tell the customer. Amazon sells 3802 at $459.95 vs our
+  $481.95 while the site promises Best Price Guarantee (beat by 10%): check rug prices vs Amazon:
+  scripts/amazon_prices.py (Serper Google Shopping, Amazon offer must name the item number; cost floor from
+  data/product_margins.json; report only, changes nothing).
 - 2026-12-21 Frank's rule: customer emails come from the COMPANY: write "we", sign "Alphabet Trains & Toys" (or "The
   Alphabet Trains & Toys Team"), never "I" or "Frank". Rug pages show "N total units currently In Stock"; CfK's
   placeholder 2000 showed as real stock (customer 2000010390 complained, refunded). Removal of that line goes to Kishan.
