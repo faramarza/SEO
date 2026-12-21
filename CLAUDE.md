@@ -53,10 +53,22 @@
   code). If the data is not in hand, say "I don't know yet" and get it, or label it clearly as a guess. Never build
   advice or a feature on an unchecked belief (e.g. Dec 17: "branded product pages can't win vs Guidecraft/Amazon/
   Walmart" was stated without looking).
+- VENDOR DATA REACHES CUSTOMERS (Frank, Dec 21 2026, after order 2000010390). Anything Governor writes to the store
+  (stock, prices, names, sizes) is shown to buyers and sold against. Before building or changing a rule on a vendor
+  file: open real files and check every odd value (placeholders like CfK's 2000, DISC/discontinued, items missing
+  from the file, zero/blank rows, sizes that disagree with other sources), then check how the store DISPLAYS it
+  (rug pages print "N total units currently In Stock"). Never invent a rule like "sell remaining discontinued stock";
+  flag it to Frank instead. One unchecked rule cost a school customer, a refund risk and an angry email.
 - This file is the learning log. Before advising on ads, SEO, tracking or sales, re-read it. After every
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-21 MISTAKE (order 2000010390, rug 4558): three unchecked stock rules stacked up: CfK DISC kept on sale,
+  items missing from a file never touched, CfK placeholder qty 2000 imported as real stock and shown on the page as
+  "2000 total units currently In Stock". Customer (teacher) asked how; reply offers 3802 8x12 at price paid, 4556 6x9
+  + refund of difference, or full refund. OPEN: decide how placeholder 2000 is stored (Frank); Kishan to remove the
+  units-in-stock line; SKU 3802 name says 7ft 6in but CfK and Amazon say 8x12; Amazon sells 3802 at $459.95 vs our
+  $481.95 while the site promises Best Price Guarantee (beat by 10%): check rug prices vs Amazon.
 - 2026-12-21 Frank's rule: customer emails come from the COMPANY: write "we", sign "Alphabet Trains & Toys" (or "The
   Alphabet Trains & Toys Team"), never "I" or "Frank". Rug pages show "N total units currently In Stock"; CfK's
   placeholder 2000 showed as real stock (customer 2000010390 complained, refunded). Removal of that line goes to Kishan.
