@@ -104,7 +104,12 @@ def main():
         sys.exit("SERPER_API_KEY not set in .env")
     mp = ROOT / "data" / "product_margins.json"
     margins = load_costs(json.loads(mp.read_text())) if mp.exists() else {}
-    print(f"Costs on file: {len(margins)} SKUs ({mp if mp.exists() else 'data/product_margins.json missing'})")
+    src = str(mp)
+    if not margins:   # shipped with the code (config/), so no file copying is needed on Governor
+        cp = ROOT / "config" / "carpets_costs_2027.json"
+        margins = load_costs(json.loads(cp.read_text())) if cp.exists() else {}
+        src = str(cp)
+    print(f"Costs on file: {len(margins)} SKUs ({src})")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mc = MagentoClient()
     if args:

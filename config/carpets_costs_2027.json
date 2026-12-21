@@ -1,0 +1,5237 @@
+{
+"source": "Carpets for Kids 2027 price list (dealer cost) + 2026 seasonal freight card, zone avg, XL +$60; built Dec 21 2026",
+"skus": {
+"5506": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"5512": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"55762": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5534": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"5526": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"2201": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"2200": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"2295": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"2212": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2216": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"1026": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"37.37": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.45": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.37": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"49.45": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.37": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"73.45": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.38": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.39": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.38": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"49.39": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.38": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"73.39": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"714.411": {
+"cost": 79.97,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"716.411": {
+"cost": 167.5,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"717.411": {
+"cost": 253.29,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"714.611": {
+"cost": 79.97,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"716.611": {
+"cost": 167.5,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"717.611": {
+"cost": 253.29,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"714.511": {
+"cost": 79.97,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"716.511": {
+"cost": 167.5,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"717.511": {
+"cost": 253.29,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"714.311": {
+"cost": 79.97,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"716.311": {
+"cost": 167.5,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"717.311": {
+"cost": 253.29,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7125": {
+"cost": 134.97,
+"shipping": 25.38,
+"size": "Set of 25, 16in Squares",
+"xl": false
+},
+"714.711": {
+"cost": 79.97,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"716.711": {
+"cost": 167.5,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"717.711": {
+"cost": 253.29,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"824.522": {
+"cost": 64.69,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"826.522": {
+"cost": 140.29,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"827.522": {
+"cost": 210.49,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"824.422": {
+"cost": 64.69,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"826.422": {
+"cost": 140.29,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"827.422": {
+"cost": 210.49,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"824.722": {
+"cost": 64.69,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"826.722": {
+"cost": 140.29,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"827.722": {
+"cost": 210.49,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8224": {
+"cost": 113.97,
+"shipping": 25.38,
+"size": "Set of 24, 16in Squares",
+"xl": false
+},
+"824.723": {
+"cost": 64.69,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"826.723": {
+"cost": 140.29,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"827.723": {
+"cost": 210.49,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"72.77": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"90.77": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"90.83": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"4995": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"4906": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"4916": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"9134": {
+"cost": 259.95,
+"shipping": 45.24,
+"size": "6ft 8ft x 13ft 4in Semi-Circle",
+"xl": false
+},
+"8901": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"8912": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"37.48": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"36.09": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.48": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"49.49": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"48.09": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.49": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"91.48": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"91.49": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"37.47": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.46": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"49.47": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.46": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"73.47": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1354": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1356": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1357": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"10706": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2506": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"10708": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2508": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"5201": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"5200": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"5212": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"36.80": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.80": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.80": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"9301": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"9300": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"9312": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"36.03": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.03": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"74003": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"74013": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"74005": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"74015": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"74007": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"74017": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"72.93": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.93": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"96.93": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"926": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"60216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60218": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"60226": {
+"cost": 99.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Rounds",
+"xl": false
+},
+"48.52": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"36.15": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.15": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60618": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"60626": {
+"cost": 99.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Rounds",
+"xl": false
+},
+"72.88": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.88": {
+"cost": 188.32,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"96.88": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"72.97": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"96.97": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"72.99": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"96.99": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"8516": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8518": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8534": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"8508": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"37.35": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"61616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1600": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"1612": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"1656": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"1618": {
+"cost": 59.95,
+"shipping": 25.38,
+"size": "Set of 18, 12in Squares",
+"xl": false
+},
+"9500": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"9506": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"9512": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"9508": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2254": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2256": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1620": {
+"cost": 45.1,
+"shipping": 25.38,
+"size": "Set of 10, 12in Squares",
+"xl": false
+},
+"5395": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"5316": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"1657": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1301": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"1300": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"1306": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"1308": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"1312": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"38.53": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"37.51": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.52": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"7154": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.72": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.81": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"15754": {
+"cost": 89.95,
+"shipping": 40.38,
+"size": "3ft 10in x 6ft Rectangle",
+"xl": false
+},
+"15764": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"15760": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"15766": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"15756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"15757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"12754": {
+"cost": 89.95,
+"shipping": 40.38,
+"size": "3ft 10in x 6ft Rectangle",
+"xl": false
+},
+"12764": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"12760": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"12766": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"12756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"12757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1112": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1134": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"5612": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5634": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"K135": {
+"cost": 98.75,
+"shipping": 25.38,
+"size": "Set of 35, 12in Squares",
+"xl": false
+},
+"17724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"17726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"17728": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"13724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"13726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"13728": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"64616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"64618": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"65616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"65618": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"64816": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"64818": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"64806": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"64808": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"6412": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6434": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"72.57": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"96.57": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"72.81": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"96.81": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"48.81": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"36.35": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"36.29": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.29": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6334": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"6308": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"6318": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"61814": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61816": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"61818": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"62614": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"62616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"62618": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1906": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"1907": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"4108": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"4106": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"72.98": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"90.98": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"96.98": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"5056": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"5057": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3954": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3956": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"3957": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"34723": {
+"cost": 89.95,
+"shipping": 40.38,
+"size": "3ft 10in x 6ft Rectangle",
+"xl": false
+},
+"34726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"34727": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7953": {
+"cost": 89.95,
+"shipping": 40.38,
+"size": "3ft 10in x 6ft Rectangle",
+"xl": false
+},
+"7956": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"7957": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"36.60": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.60": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.91": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.76": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.76": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"36.36": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.36": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"8616": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"8600": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8612": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8634": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"4025": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4012": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"4034": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"4634": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"14757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3972": {
+"cost": 232.95,
+"shipping": 57.81,
+"size": "7ft x 12ft Rectangle",
+"xl": false
+},
+"1013": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Rectangle",
+"xl": false
+},
+"1015": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60714": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60716": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"64014": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"64016": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"64018": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5795": {
+"cost": 206.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"5716": {
+"cost": 312.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"36.44": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"1401": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"1412": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"10.21": {
+"cost": 35.25,
+"shipping": 25.38,
+"size": "2ft 8in x 4ft Rectangle",
+"xl": false
+},
+"10.61": {
+"cost": 46.95,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"72.82": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"96.82": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"65314": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"61013": {
+"cost": 58.97,
+"shipping": 25.38,
+"size": "3ft x 5ft Rectangle",
+"xl": false
+},
+"61014": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61006": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"61016": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.73": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"64.75": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.75": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3890": {
+"cost": 60.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+},
+"6803": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Oval",
+"xl": false
+},
+"6813": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Rectangle",
+"xl": false
+},
+"6806": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"6805": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"6815": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6817": {
+"cost": 256.96,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6807": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"64.71": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.71": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.71": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"61316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3895": {
+"cost": 60.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+},
+"60516": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60518": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"9618": {
+"cost": 212.95,
+"shipping": 45.24,
+"size": "5ft 10in x 11ft 8in Semi-Circle",
+"xl": false
+},
+"9634": {
+"cost": 259.95,
+"shipping": 57.81,
+"size": "6ft 8in x 13ft 4in Semi-Circle",
+"xl": false
+},
+"9616": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"9612": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"9614": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"9626": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"36.67": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.67": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4413": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Rectangle",
+"xl": false
+},
+"4415": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4417": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"83013": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"83006": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"83015": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"83017": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"83007": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"82020": {
+"cost": 73.95,
+"shipping": 25.38,
+"size": "Set of 20, 12in Rounds",
+"xl": false
+},
+"36.22": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.22": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"92017": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"65414": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65416": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.82": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"2806": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2808": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"3906": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"3908": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"36.42": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.42": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"9734": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"2402": {
+"cost": 52.47,
+"shipping": 25.38,
+"size": "Set of 12, 12in Rounds",
+"xl": false
+},
+"2495": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"2406": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2416": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"61914": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61916": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"61918": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"36.71": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.71": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72006": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"72007": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"36.33": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.33": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"62214": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"62216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8146.483": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"8100.483": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8176.483": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8112.483": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"8146.333": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"8100.333": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8176.333": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8112.333": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"8146.433": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"8100.433": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8176.433": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8112.433": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"8146.750": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"8100.750": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"8176.750": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8112.750": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.7010": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5106.7010": {
+"cost": 93.5,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"5100.7010": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.7010": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.7010": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.4000": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5106.4000": {
+"cost": 93.5,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"5100.4000": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.4000": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.4000": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.3010": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5106.3010": {
+"cost": 93.5,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"5100.3010": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.3010": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.3010": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.9000": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5100.9000": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.9000": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.9000": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.4010": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5106.4010": {
+"cost": 93.5,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"5100.4010": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.4010": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.4010": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"5146.8010": {
+"cost": 75.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5100.8010": {
+"cost": 136.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5176.8010": {
+"cost": 199.35,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5112.8010": {
+"cost": 216.95,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"3503": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Oval",
+"xl": false
+},
+"3513": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Rectangle",
+"xl": false
+},
+"3554": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3506": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"3515": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3556": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3507": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"3517": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3557": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"4554": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4556": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4558": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"39754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"39756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"39758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"46754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"46758": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"43754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"43756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"43758": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1254": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1258": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"1854": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1856": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2901": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2900": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"18724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"18726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2554": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2556": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2558": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"5854": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5856": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3354": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3356": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"54726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"54727": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"7317": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1054": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1056": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1057": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1058": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"28754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"28756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"28757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"23754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"23756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"23757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"23758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"4153": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"4154": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4156": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"30753": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"30754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"30756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4453": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"4454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"27753": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"27756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5253": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"5254": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5256": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"49754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"49756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"49757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"53754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"53756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"53757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6954": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6956": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"7554": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7556": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"22724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"22726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1554": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1556": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1558": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"26754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"26756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"26758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"1954": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1956": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"4754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"5454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"7654": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7656": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6054": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6056": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6654": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6657": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6854": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6856": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6857": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7854": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7856": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"44724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1453": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"1454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"24753": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"24754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"24756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2053": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"2054": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2056": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"35753": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"35754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"35756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3453": {
+"cost": 53.97,
+"shipping": 25.38,
+"size": "3ft x 4ft Rectangle",
+"xl": false
+},
+"3454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"11724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"11726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"11728": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"11734": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"3801": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3800": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3802": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7354": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7357": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"47724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"47726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"47727": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"7754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6201": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6200": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"42754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"42750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"42756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"42757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"48754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"48750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"48756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"48757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"50754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"50750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"50756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"50757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1764": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"1754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"1766": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"1756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"1767": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"1757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"1768": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"1758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"33764": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"33754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"33750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"33766": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"33756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"33757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"33768": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"29764": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"29754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"29750": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"29766": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"29756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"29757": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"29758": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"9240": {
+"cost": 109.15,
+"shipping": 25.38,
+"size": "Set of 24, 16in Rounds",
+"xl": false
+},
+"9242": {
+"cost": 109.15,
+"shipping": 25.38,
+"size": "Set of 24, 16in Squares",
+"xl": false
+},
+"2006": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"2008": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"36.28": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.28": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61848": {
+"cost": 108.95,
+"shipping": 40.38,
+"size": "4ft x 8ft Rectangle",
+"xl": false
+},
+"61862": {
+"cost": 185.95,
+"shipping": 45.24,
+"size": "6ft x 12ft Rectangle",
+"xl": false
+},
+"7001": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"7000": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"7006": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"7008": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"7012": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"37726": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"7026": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"37712": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"37700": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in X 8ft 4in Rectangle",
+"xl": false
+},
+"37706": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"37708": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"3214": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3218": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"14724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"14728": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"61414": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61416": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"61418": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"49.53": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.53": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.54": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.54": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.55": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.55": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.55": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.56": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"5401": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"5400": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"5412": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"9120": {
+"cost": 57.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Rounds",
+"xl": false
+},
+"9122": {
+"cost": 57.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+},
+"3046.423": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3100.423": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3176.423": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3112.423": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"3046.724": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3100.724": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3176.724": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3112.724": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"3046.461": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3100.461": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3176.461": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3112.461": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"3046.583": {
+"cost": 62.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3100.583": {
+"cost": 119.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3176.583": {
+"cost": 184.86,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3112.583": {
+"cost": 199.35,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.405": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.405": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.405": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.405": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.405": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.405": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.405": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.405": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.810": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.810": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.810": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.810": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.810": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.810": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.810": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.810": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.306": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.306": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.306": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.306": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.306": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.306": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.306": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.306": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.407": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.407": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.407": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.407": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.407": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.407": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.407": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.407": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.703": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.703": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.703": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.703": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.703": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.703": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.703": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.703": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"2146.108": {
+"cost": 52.7,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"31001.108": {
+"cost": 75.43,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"2169.108": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"2100.108": {
+"cost": 99.12,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2170.108": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2176.108": {
+"cost": 142.37,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2183.108": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 3in x 11ft 8in Oval",
+"xl": true
+},
+"2112.108": {
+"cost": 158.2,
+"shipping": 195.24,
+"size": "8ft 4in x 12ft Rectangle",
+"xl": true
+},
+"41700": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"41712": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"18116": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"18112": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"18134": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"3401": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3400": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"401": {
+"cost": 99.5,
+"shipping": 40.38,
+"size": "4ft 1in x 5ft 10in Rectangle",
+"xl": false
+},
+"400": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"72.96": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.74": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.74": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"80006": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"80008": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Oval",
+"xl": true
+},
+"36.39": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.39": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"20724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"20726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"20728": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"20734": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"36.19": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.19": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60314": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60318": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"63614": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"63616": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60302": {
+"cost": 84.5,
+"shipping": 25.38,
+"size": "Set of 12, 16in Rounds",
+"xl": false
+},
+"63602": {
+"cost": 84.5,
+"shipping": 25.38,
+"size": "Set of 12, 16in Rounds",
+"xl": false
+},
+"6503": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Oval",
+"xl": false
+},
+"6513": {
+"cost": 89.95,
+"shipping": 25.38,
+"size": "3ft 10in x 5ft 5in Rectangle",
+"xl": false
+},
+"6505": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"6515": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6507": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"6517": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"65114": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65116": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.47": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.47": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4114": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"4116": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"19712": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"19734": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"5012": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"5034": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"36.55": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.71": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"38.73": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"1266": {
+"cost": 117.95,
+"shipping": 25.38,
+"size": "6ft Corner",
+"xl": false
+},
+"1262": {
+"cost": 215.95,
+"shipping": 45.24,
+"size": "6ft x 12ft Semi-Circle",
+"xl": false
+},
+"8412": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"8434": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"38.43": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"37.42": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.44": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.41": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"3714": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"3716": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3718": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"25724": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"25726": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"25728": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"2314": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2318": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"2695": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"2616": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"2600": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"2634": {
+"cost": 259.95,
+"shipping": 45.24,
+"size": "6ft 8ft x 13ft 4in Semi-Circle",
+"xl": false
+},
+"2607": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"2613": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"2626": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"6212": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6234": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"36.79": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.79": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60113": {
+"cost": 58.97,
+"shipping": 25.38,
+"size": "3ft x 5ft Rectangle",
+"xl": false
+},
+"60114": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"60106": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"60116": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60016": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60018": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"37.21": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.22": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"5934": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"5912": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"59762": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"61118": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"61216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"61218": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"37.31": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.31": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"38.33": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"37.32": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.32": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"7054": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"7056": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"2854": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2856": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"4216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"4212": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"4218": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"4220": {
+"cost": 389.95,
+"shipping": 195.24,
+"size": "10ft x 13ft 6in Rectangle",
+"xl": true
+},
+"4206": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"4208": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"6916": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6918": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6701": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5906": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"6700": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5907": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"6712": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6734": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"6726": {
+"cost": 86.95,
+"shipping": 25.38,
+"size": "Set of 26, 12in Squares",
+"xl": false
+},
+"920": {
+"cost": 67.95,
+"shipping": 25.38,
+"size": "Set of 20, 12in Squares",
+"xl": false
+},
+"1706": {
+"cost": 206.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"1708": {
+"cost": 312.95,
+"shipping": 40.38,
+"size": "8ft 3ft x 11ft 8ft Oval",
+"xl": false
+},
+"36.58": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"2454": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"2456": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft X 9ft Rectangle",
+"xl": false
+},
+"3891": {
+"cost": 60.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+},
+"3212": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3234": {
+"cost": 319.95,
+"shipping": 195.24,
+"size": "8ft 4in x 13ft 4in Rectangle",
+"xl": true
+},
+"3897": {
+"cost": 60.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+},
+"36.27": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.27": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"36.54": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.54": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"90115": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90117": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"37.57": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.57": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.58": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.58": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.59": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.59": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.59": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"38.83": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"60416": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60418": {
+"cost": 271.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"37.91": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"61713": {
+"cost": 58.97,
+"shipping": 25.38,
+"size": "3ft x 5ft Rectangle",
+"xl": false
+},
+"61714": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61716": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5754": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5756": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"9445": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Oval",
+"xl": false
+},
+"9401": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Rectangle",
+"xl": false
+},
+"9400": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"9495": {
+"cost": 196.95,
+"shipping": 45.24,
+"size": "6ft 9in x 9ft 5in Oval",
+"xl": false
+},
+"9416": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"9412": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"94704": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Oval",
+"xl": false
+},
+"94706": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Oval",
+"xl": false
+},
+"94708": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"36.14": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.14": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.61": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.61": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.62": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.62": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.63": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.63": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"36.45": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.45": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.64": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.64": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.65": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.65": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.65": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.66": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.66": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"37.67": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.67": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"73.67": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"3045": {
+"cost": 104.75,
+"shipping": 40.38,
+"size": "4ft 5in x 5ft 10in Oval",
+"xl": false
+},
+"3051": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Oval",
+"xl": false
+},
+"3036": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Oval",
+"xl": false
+},
+"12614": {
+"cost": 113.95,
+"shipping": 25.38,
+"size": "Set of 26, 14in Squares",
+"xl": false
+},
+"3826": {
+"cost": 113.95,
+"shipping": 25.38,
+"size": "Set of 26, 14in Squares",
+"xl": false
+},
+"62314": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"62316": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.25": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.25": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6154": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6156": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"5654": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"5656": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"37.69": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.69": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"91.69": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"36.06": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.06": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.06": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"96.06": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"37.68": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"91.68": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"6364": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"6366": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6367": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"65514": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65516": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"6900": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"60818": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"61513": {
+"cost": 58.97,
+"shipping": 25.38,
+"size": "3ft x 5ft Rectangle",
+"xl": false
+},
+"61514": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"61506": {
+"cost": 128.25,
+"shipping": 25.38,
+"size": "6ft Round",
+"xl": false
+},
+"61516": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2015": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"2017": {
+"cost": 256.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"48.95": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.95": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.95": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"96.95": {
+"cost": 206.95,
+"shipping": 195.24,
+"size": "8ft x 12ft Rectangle",
+"xl": true
+},
+"38.93": {
+"cost": 87.95,
+"shipping": 25.38,
+"size": "3ft x 12ft Runner",
+"xl": false
+},
+"37.92": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"37.04": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"49.04": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65214": {
+"cost": 93.95,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"65216": {
+"cost": 184.95,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"36.62": {
+"cost": 39.11,
+"shipping": 25.38,
+"size": "3ft x 4ft 6in Rectangle",
+"xl": false
+},
+"48.62": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"1500": {
+"cost": 187.95,
+"shipping": 45.24,
+"size": "5ft 10in x 8ft 4in Rectangle",
+"xl": false
+},
+"1512": {
+"cost": 299.95,
+"shipping": 195.24,
+"size": "8ft 4in x 11ft 8in Rectangle",
+"xl": true
+},
+"48.86": {
+"cost": 63.5,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.86": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.86": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"64.74": {
+"cost": 74.25,
+"shipping": 40.38,
+"size": "4ft x 6ft Rectangle",
+"xl": false
+},
+"72.74": {
+"cost": 123.11,
+"shipping": 45.24,
+"size": "6ft x 9ft Rectangle",
+"xl": false
+},
+"90.74": {
+"cost": 192.95,
+"shipping": 57.81,
+"size": "7ft 6in x 12ft Rectangle",
+"xl": false
+},
+"3899": {
+"cost": 60.95,
+"shipping": 25.38,
+"size": "Set of 12, 16in Squares",
+"xl": false
+}
+}
+}
