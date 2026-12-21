@@ -1579,6 +1579,25 @@ def _stock_plan_path(pid):
     return _STOCK_DIR / f"{pid}.json"
 
 
+def _vendor_catalog(mc, max_age_h=12):
+    """[{sku, brand, name}] for every product in the store, cached (the full catalog takes a
+    while to read; brands rarely change)."""
+    import time as _t
+    path = DATA_PATH / "vendor_catalog.json"
+    try:
+        c = json.loads(path.read_text())
+        if _t.time() - c.get("at", 0) < max_age_h * 3600 and c.get("items"):
+            return c["items"]
+    except Exception:
+        pass
+    man = (mc.product_attributes_meta().get("manufacturer") or {}).get("options", {})
+    items = [{"sku": p.get("sku"), "name": p.get("name", ""),
+              "brand": man.get(str(mc._attr(p, "manufacturer")), "") or (mc._attr(p, "brand_google") or "")}
+             for p in mc.iter_all_products(page_size=200, only_visible=False) if p.get("sku")]
+    path.write_text(json.dumps({"at": _t.time(), "items": items}))
+    return items
+
+
 @app.route("/api/stock/preview", methods=["POST"])
 def api_stock_preview():
     """Parse the uploaded vendor file and compare it with the store. Writes nothing
@@ -1618,28 +1637,27 @@ def api_stock_preview():
         return jsonify({"error": f"None of the {len(rows)} items in this file are in your store, so it was "
                                  f"probably read as the wrong vendor (read as: {vendor}). Nothing was changed "
                                  f"and the file was not kept. Send the file to Claude."}), 400
-    # Items the vendor listed in its previous file but not in this one: usually discontinued
-    # (Dec 21 2026: rug 4558 vanished/was discontinued and stayed "in stock"). Shown in the
-    # preview as going OUT of stock; nothing changes until Apply.
+    # The vendor's file is the whole truth (Frank, Dec 21 2026): every store product of this
+    # vendor that is not in the file goes to 0 / out of stock. Shown in the preview; Apply does it.
     try:
-        from scripts.hot_products import load_snapshots
-        prev = [q for c_, v_, q in sorted(load_snapshots(), key=lambda x: x[0]) if v_ == vendor]
-        gone = sorted(set(prev[-1]) - {r["sku"] for r in rows}) if prev else []
-        if gone:
-            cur_gone = mc.get_stock(gone)
-            for sku in gone:
-                cg = cur_gone.get(sku)
-                if cg and cg.get("in_stock"):
-                    current[sku] = cg
-                    d["changes"].insert(0, {"sku": sku, "name": cg.get("name", ""), "old_qty": cg.get("qty"),
-                                            "new_qty": 0.0, "old_in_stock": True, "new_in_stock": False,
-                                            "change": "goes OUT of stock",
-                                            "note": "NOT in this vendor file any more (was in the last one): "
-                                                    "likely discontinued, taken off sale"})
-                    d["out"] += 1
-            d["dropped_from_file"] = len([c for c in d["changes"] if c["note"].startswith("NOT in this vendor")])
-    except Exception as e:      # never block a preview on this extra check
-        d["dropped_check_error"] = str(e)[:200]
+        from src.analysis.vendor_stock import not_in_file_changes, vendor_skus
+        catalog = _vendor_catalog(mc)
+        mine = vendor_skus(catalog, vendor)
+        missing = mine - {r["sku"] for r in rows}
+        cur_missing = mc.get_stock(sorted(missing)) if missing else {}
+        extra = not_in_file_changes({r["sku"] for r in rows}, mine, cur_missing)
+        for c in extra:
+            current[c["sku"]] = cur_missing[c["sku"]]
+        d["changes"] = extra + d["changes"]
+        d["out"] += sum(1 for c in extra if c["change"] == "goes OUT of stock")
+        d["qty_only"] += sum(1 for c in extra if c["change"] == "quantity only")
+        d["not_in_file"] = len(extra)
+        d["vendor_products_in_store"] = len(mine)
+        if mine and len(extra) > 0.5 * len(mine):
+            d["warning"] = (f"{len(extra)} of your {len(mine)} {vendor} products are not in this file. "
+                            "If this is not the vendor's FULL stock file, do not click Apply.")
+    except Exception as e:      # never block a preview; say so instead
+        d["not_in_file_error"] = f"Could not check products missing from the file: {str(e)[:200]}"
     for c in d["changes"]:
         c["item_id"] = current[c["sku"]].get("item_id")
     plan = {"id": pid, "vendor": vendor, "filename": f.filename,

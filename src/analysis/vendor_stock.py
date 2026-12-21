@@ -130,3 +130,44 @@ def diff(rows: list, current: dict) -> dict:
             "out": sum(1 for c in changes if c["change"] == "goes OUT of stock"),
             "back": sum(1 for c in changes if c["change"] == "comes BACK in stock"),
             "qty_only": sum(1 for c in changes if c["change"] == "quantity only")}
+
+
+# ---- the file is the whole truth (Frank, Dec 21 2026) -------------------------------
+# Every store product of the vendor that is NOT in the vendor's file gets qty 0 / out of
+# stock. (Order 2000010390: rug 4558 was not being sold by the maker but the store still
+# showed "2000 total units currently In Stock".)
+import re as _re
+VENDOR_BRAND = {"carpets": _re.compile(r"carpets?\s*for\s*kids|kidsoft", _re.I),
+                "guidecraft": _re.compile(r"guide\s*craft", _re.I),
+                "whitney": _re.compile(r"whitney", _re.I)}
+
+
+def vendor_skus(products: list, vendor: str) -> set:
+    """products: [{"sku", "brand", "name"}] -> SKUs that belong to this vendor (brand first,
+    product name as fallback when the brand field is empty). Pure."""
+    rx = VENDOR_BRAND.get(vendor)
+    if not rx:
+        return set()
+    out = set()
+    for p in products:
+        brand = (p.get("brand") or "").strip()
+        if (brand and rx.search(brand)) or (not brand and rx.search(p.get("name") or "")):
+            out.add(p["sku"])
+    return out
+
+
+def not_in_file_changes(file_skus: set, store_vendor_skus: set, current: dict) -> list:
+    """Changes that set every vendor product missing from the file to 0 / out of stock,
+    skipping ones already at 0 and out of stock. current: get_stock() result. Pure."""
+    out = []
+    for sku in sorted(store_vendor_skus - set(file_skus)):
+        cur = current.get(sku)
+        if not cur:
+            continue
+        if cur.get("qty") == 0 and cur.get("in_stock") is False:
+            continue
+        out.append({"sku": sku, "name": cur.get("name", ""), "old_qty": cur.get("qty"), "new_qty": 0.0,
+                    "old_in_stock": cur.get("in_stock"), "new_in_stock": False,
+                    "change": "goes OUT of stock" if cur.get("in_stock") else "quantity only",
+                    "note": "NOT in the vendor's file: set to 0"})
+    return out

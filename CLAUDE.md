@@ -66,7 +66,8 @@
 - 2026-12-21 MISTAKE (order 2000010390, rug 4558): three unchecked stock rules stacked up: CfK DISC kept on sale,
   items missing from a file never touched, CfK placeholder qty 2000 imported as real stock and shown on the page as
   "2000 total units currently In Stock". Customer (teacher) asked how; reply offers 3802 8x12 at price paid, 4556 6x9
-  + refund of difference, or full refund. OPEN: decide how placeholder 2000 is stored (Frank); Kishan to remove the
+  + refund of difference, or full refund. DECIDED (Frank): the vendor file is the whole truth: every store product of that vendor not in the file -> qty 0 /
+  out of stock (Preview lists them first, warns if >50% missing; catalog cached 12h in data/vendor_catalog.json); Kishan to remove the
   units-in-stock line; SKU 3802 name says 7ft 6in but CfK and Amazon say 8x12; Amazon sells 3802 at $459.95 vs our
   $481.95 while the site promises Best Price Guarantee (beat by 10%): check rug prices vs Amazon.
 - 2026-12-21 Frank's rule: customer emails come from the COMPANY: write "we", sign "Alphabet Trains & Toys" (or "The

@@ -76,7 +76,10 @@ async function suPreview(){
   out.innerHTML=`<div class="su-sum"><b>${VENDOR[r.vendor]||r.vendor}</b> file, ${r.rows_in_file} items.<br>
     In your store: <span class="out">${r.out} go out of stock</span>, <span class="back">${r.back} come back in stock</span>,
     ${r.qty_only} quantity changes only, ${r.unchanged} already correct.
-    ${r.not_in_store.length} items in the file aren't in your store and are skipped.</div>
+    ${r.not_in_store.length} items in the file aren't in your store and are skipped.
+    ${r.not_in_file!=null?`<br><b>${r.not_in_file}</b> of your ${r.vendor_products_in_store} ${VENDOR[r.vendor]||r.vendor} products are <b>not in this file</b> and will be set to 0 (listed first below).`:''}</div>
+    ${r.warning?`<div class="su-note err">⚠️ ${suEsc(r.warning)}</div>`:''}
+    ${r.not_in_file_error?`<div class="su-note err">⚠️ ${suEsc(r.not_in_file_error)} Products missing from the file were NOT checked.</div>`:''}
     ${n?`<button class="su-btn" id="su-apply" onclick="suApply()">Apply ${n} change${n===1?'':'s'} to Magento</button>
     <div style="max-height:420px;overflow:auto;margin-top:12px;"><table class="su-t"><tr><th>SKU</th><th>Product</th><th>Change</th><th>Qty</th><th>Vendor note</th></tr>${rows}</table></div>`
     :'<div class="su-note ok">✅ Your store already matches this file. Nothing to do.</div>'}`;
