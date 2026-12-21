@@ -57,6 +57,9 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-21 Frank's rule: customer emails come from the COMPANY: write "we", sign "Alphabet Trains & Toys" (or "The
+  Alphabet Trains & Toys Team"), never "I" or "Frank". Rug pages show "N total units currently In Stock"; CfK's
+  placeholder 2000 showed as real stock (customer 2000010390 complained, refunded). Removal of that line goes to Kishan.
 - 2026-12-21 Name Train Anniversary AUDIT: cron never installed, PAST_BUYERS_LIVE never set, no log/state files; only
   event in Klaviyo = Dec 2 --test. 120 eligible orders (Nov 25-Dec 21 2025): 58 already past the old 14-day window,
   62 inside it; 16 name 2+ children. FIXED (Frank: send regardless of what ran): every run now catches up unsent
