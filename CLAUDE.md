@@ -57,6 +57,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-21 Name Train Anniversary AUDIT: cron never installed, PAST_BUYERS_LIVE never set, no log/state files; only
+  event in Klaviyo = Dec 2 --test. 120 eligible orders (Nov 25-Dec 21 2025): 58 already past the old 14-day window,
+  62 inside it; 16 name 2+ children. FIXED (Frank: send regardless of what ran): every run now catches up unsent
+  anniversaries from the last 30 days, ONE event per buyer (all due orders, unique_id anniv-<sorted order numbers>,
+  property order_numbers), skipped orders logged with reason, a Klaviyo refusal no longer stops the run (retried next
+  day). Activation is Frank's: flow Live in Klaviyo, PAST_BUYERS_LIVE=1, cron line. Check order 2000008014 "Felix Ash".
 - 2026-12-21 MISTAKE: rug 4558 (8x12) sold Dec 19 but Carpets for Kids had discontinued it. Two Governor rules Claude
   made on its own: CfK class DISC with qty left was KEPT IN STOCK ("sells out naturally"), and SKUs missing from a vendor
   file were never touched. Fixed: DISC -> out of stock (vendor qty shown in note); Preview now lists items that were in

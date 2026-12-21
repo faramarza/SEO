@@ -43,3 +43,37 @@ def test_one_event_names_every_child():
     p = event_body(four, trains_in(four))["data"]["attributes"]["properties"]
     assert p["child_names"] == "Solomon, Ruby, Ryan and Riggs" and p["children_count"] == 4 and p["first_child"] == "Solomon"
     assert join_names(["Ruby", "Ryan"]) == "Ruby and Ryan" and join_names(["Ruby", "Ruby"]) == "Ruby"
+
+
+def test_catchup_window_covers_late_start():
+    from src.analysis.past_buyers import CATCHUP_DAYS
+    # Dec 21 2026: nothing had ever run; orders from Nov 25 2025 must still go out
+    assert due(date(2025, 11, 25), date(2026, 12, 21), CATCHUP_DAYS)
+    assert not due(date(2025, 11, 20), date(2026, 12, 21), CATCHUP_DAYS)
+
+
+def test_one_event_per_buyer_across_orders():
+    from src.analysis.past_buyers import group_by_buyer
+    a = dict(ORDER, number="2000009336", email="Same@Example.com",
+             items=[dict(ORDER["items"][0], options=["Name to Spell?: alden"])])
+    b = dict(ORDER, number="2000009345", email="same@example.com",
+             items=[dict(ORDER["items"][0], options=["Name to Spell?: june"])])
+    c = dict(ORDER, number="2000009400", email="other@example.com")
+    groups = group_by_buyer([a, b, c])
+    assert len(groups) == 2
+    merged, trains = groups[0]
+    assert merged["numbers"] == ["2000009336", "2000009345"]
+    attrs = event_body(merged, trains)["data"]["attributes"]
+    assert attrs["properties"]["child_names"] == "Alden and June"
+    assert attrs["properties"]["order_numbers"] == ["2000009336", "2000009345"]
+    assert attrs["unique_id"] == "anniv-2000009336-2000009345"
+
+
+def test_skip_reasons_are_reported():
+    from src.analysis.past_buyers import skip_reason
+    assert skip_reason(ORDER) == ""
+    assert skip_reason(dict(ORDER, status="pending")).startswith("order status")
+    assert skip_reason(dict(ORDER, email="")) == "no email on order"
+    no_name = dict(ORDER, items=[dict(ORDER["items"][0], options=["Color: Primary"])])
+    assert skip_reason(no_name) == "child name not found in the order options"
+    assert skip_reason(dict(ORDER, items=[ORDER["items"][1]])) == "no name train"

@@ -12,6 +12,7 @@ from datetime import date, timedelta
 METRIC = "Name Train Anniversary"
 PAID = {"processing", "complete"}
 _TRAIN = re.compile(r"name ?train|letter train|alphabet train", re.I)
+_NOT_A_TRAIN = re.compile(r"wall mount|mount|track|shelf|holder|gift", re.I)   # accessories named "NameTrain ..."
 
 
 def _opt(options: list, *words) -> str:
@@ -49,6 +50,44 @@ def anniversary(d: date, years: int = 1) -> date:
         return d.replace(year=d.year + years, day=28)
 
 
+CATCHUP_DAYS = 30   # Dec 21 2026: every run sends any unsent anniversary from the last 30 days, so a missed
+                    # day (or the late start: nothing ran before Dec 21) catches up by itself
+
+
+def skip_reason(order: dict) -> str:
+    """Why a name train order gets no anniversary email ('' = it does). Pure."""
+    has_train = any(_TRAIN.search(i.get("name") or "") and not _NOT_A_TRAIN.search(i.get("name") or "")
+                    for i in order.get("items") or [])
+    if not has_train:
+        return "no name train"
+    if order.get("status") not in PAID:
+        return f"order status {order.get('status') or 'unknown'}"
+    if not order.get("email"):
+        return "no email on order"
+    if not trains_in(order):
+        return "child name not found in the order options"
+    return ""
+
+
+def group_by_buyer(orders: list) -> list:
+    """[(merged_order, trains)] with ONE entry per buyer email: all of a buyer's due orders
+    become one event naming every child (Dec 21 2026: a buyer with 2 orders got 2 emails on
+    consecutive days). merged_order['numbers'] lists every order number covered. Pure."""
+    by = {}
+    for o in orders:
+        t = trains_in(o)
+        if not t:
+            continue
+        k = o["email"].strip().lower()
+        if k not in by:
+            by[k] = (dict(o, numbers=[o["number"]]), list(t))
+        else:
+            m, tt = by[k]
+            m["numbers"].append(o["number"])
+            tt.extend(t)
+    return list(by.values())
+
+
 def due(order_date: date, today: date, window_days: int = 14) -> bool:
     """True when the one-year anniversary fell within the last window_days (incl. today),
     so a late or first run catches recent ones without mailing a whole year at once. Pure."""
@@ -75,7 +114,9 @@ def event_body(order: dict, trains: list, email_override: str = None) -> dict:
                "properties": {"name_train_buyer": True, "name_train_children": join_names(names)}}
     if order.get("first_name") and not email_override:
         profile["first_name"] = order["first_name"]
-    uid = f"anniv-{order['number']}" + ("-test" if email_override else "")
+    numbers = order.get("numbers") or [order["number"]]
+    props["order_numbers"] = numbers
+    uid = "anniv-" + "-".join(sorted(numbers)) + ("-test" if email_override else "")
     return {"data": {"type": "event", "attributes": {
         "properties": props,
         "metric": {"data": {"type": "metric", "attributes": {"name": METRIC}}},
