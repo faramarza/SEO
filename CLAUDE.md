@@ -62,7 +62,8 @@
   62 inside it; 16 name 2+ children. FIXED (Frank: send regardless of what ran): every run now catches up unsent
   anniversaries from the last 30 days, ONE event per buyer (all due orders, unique_id anniv-<sorted order numbers>,
   property order_numbers), skipped orders logged with reason, a Klaviyo refusal no longer stops the run (retried next
-  day). Activation is Frank's: flow Live in Klaviyo, PAST_BUYERS_LIVE=1, cron line. Check order 2000008014 "Felix Ash".
+  day). Activation: Frank can turn on PAST_BUYERS_LIVE=1 + cron now; each run asks Klaviyo (metrics:read, flows:read) whether
+  a LIVE flow uses the event and sends nothing until it does (Frank: be independent of Sahil). Check 2000008014 "Felix Ash".
 - 2026-12-21 MISTAKE: rug 4558 (8x12) sold Dec 19 but Carpets for Kids had discontinued it. Two Governor rules Claude
   made on its own: CfK class DISC with qty left was KEPT IN STOCK ("sells out naturally"), and SKUs missing from a vendor
   file were never touched. Fixed: DISC -> out of stock (vendor qty shown in note); Preview now lists items that were in

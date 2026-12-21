@@ -77,3 +77,17 @@ def test_skip_reasons_are_reported():
     no_name = dict(ORDER, items=[dict(ORDER["items"][0], options=["Color: Primary"])])
     assert skip_reason(no_name) == "child name not found in the order options"
     assert skip_reason(dict(ORDER, items=[ORDER["items"][1]])) == "no name train"
+
+
+def test_flow_gate_needs_a_live_flow(monkeypatch):
+    import scripts.past_buyers as pb
+    pages = {"/api/metrics": {"data": [{"id": "M1", "attributes": {"name": "Name Train Anniversary"}}], "links": {}},
+             "/api/metrics/M1/flow-triggers": {"data": [{"attributes": {"name": "Anniv", "status": "draft"}}]}}
+    monkeypatch.setattr(pb, "_klaviyo_get", lambda p: pages[p])
+    ok, msg = pb.flow_gate()
+    assert not ok and "draft" in msg
+    pages["/api/metrics/M1/flow-triggers"]["data"][0]["attributes"]["status"] = "live"
+    assert pb.flow_gate()[0] is True
+    monkeypatch.setattr(pb, "_klaviyo_get", lambda p: (_ for _ in ()).throw(RuntimeError("403")))
+    ok, msg = pb.flow_gate()
+    assert not ok and "flows:read" in msg

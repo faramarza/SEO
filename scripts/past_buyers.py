@@ -3,7 +3,8 @@
 train bought one year ago (child's name, letters, options). A Klaviyo flow triggered by
 that event sends the email. Every run catches up any unsent anniversary from the last 30
 days, sends ONE event per buyer (all their due orders, every child), logs skipped orders
-with the reason, and keeps going if Klaviyo refuses one. Cron, once a day:
+with the reason, and keeps going if Klaviyo refuses one. It sends nothing until a LIVE
+Klaviyo flow uses the event (checked each run). Cron, once a day:
 
     17 9 * * * cd /var/www/seo && venv/bin/python scripts/past_buyers.py >> data/past_buyers.log 2>&1
 
@@ -67,6 +68,44 @@ def send_event(body):
         raise RuntimeError(f"Klaviyo refused the event ({r.status_code}): {r.text[:300]}")
 
 
+def _klaviyo_get(path):
+    key = os.environ.get("KLAVIYO_PRIVATE_KEY", "").strip()
+    if not key:
+        raise RuntimeError("KLAVIYO_PRIVATE_KEY is not in .env")
+    r = httpx.get(path if path.startswith("http") else "https://a.klaviyo.com" + path, timeout=30, headers={
+        "Authorization": f"Klaviyo-API-Key {key}", "revision": REVISION, "accept": "application/vnd.api+json"})
+    if r.status_code >= 300:
+        raise RuntimeError(f"Klaviyo {r.status_code}: {r.text[:200]}")
+    return r.json()
+
+
+def flow_gate():
+    """(ok, message). Sends only when a LIVE, not archived Klaviyo flow is triggered by the
+    anniversary metric (Dec 21 2026: events sent while the flow is Draft send no email and can't
+    be re-sent, since Klaviyo drops repeated unique_ids). If this can't be confirmed, nothing is
+    sent and the 30-day catch-up sends it on a later run."""
+    from src.analysis.past_buyers import METRIC
+    try:
+        url, metric_id = "/api/metrics", None
+        while url and not metric_id:
+            d = _klaviyo_get(url)
+            metric_id = next((m["id"] for m in d.get("data") or []
+                              if (m.get("attributes") or {}).get("name") == METRIC), None)
+            url = (d.get("links") or {}).get("next")
+        if not metric_id:
+            return False, f'no "{METRIC}" metric in Klaviyo yet'
+        flows = _klaviyo_get(f"/api/metrics/{metric_id}/flow-triggers").get("data") or []
+        states = [f'{(f.get("attributes") or {}).get("name", "?")}: {(f.get("attributes") or {}).get("status", "?")}'
+                  + (" (archived)" if (f.get("attributes") or {}).get("archived") else "") for f in flows]
+        live = [f for f in flows if str((f.get("attributes") or {}).get("status", "")).lower() == "live"
+                and not (f.get("attributes") or {}).get("archived")]
+        if live:
+            return True, "flow live: " + "; ".join(states)
+        return False, "no LIVE flow for this event yet (" + ("; ".join(states) or "no flow uses it") + ")"
+    except Exception as e:
+        return False, f"could not check the Klaviyo flow ({str(e)[:160]}); the key needs metrics:read and flows:read"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", metavar="EMAIL", help="send one real example event to this address only")
@@ -93,6 +132,12 @@ def main():
     except Exception:
         sent = set()
     live = os.environ.get("PAST_BUYERS_LIVE", "").strip() == "1" and not args.preview
+    gate_ok, gate_msg = flow_gate()
+    print(f"Klaviyo: {gate_msg}")
+    if live and not gate_ok:
+        print(f"{datetime.now():%Y-%m-%d %H:%M} waiting: nothing sent until the Klaviyo flow is Live "
+              f"(the 30-day catch-up sends everyone once it is)")
+        return
     due_orders, skipped = [], {}
     for o in orders:
         if not o["date"] or not due(datetime.strptime(o["date"], "%Y-%m-%d").date(), today, args.window):
