@@ -63,6 +63,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-22 CfK newsletter: closed Dec 24, 25, Jan 1, inventory Dec 28-29; CfK converted rugs over 96in to 90in
+  (7ft 6in) in 2026 (why 4558 8x12 was discontinued). 7ft6x12 = Large freight ~$58 vs 8x12 XL ~$195. New designs NOT on our
+  site (Braidful 12 SKUs best seller, Classroom Shapes 9, Tranquil Hills 4, Colorful Rows Nature 14757): Frank said yes,
+  on the Jan 5 list (import for approval).
 - 2026-12-21 Rug price check PARKED by Frank until after Jan 15 2027 ("least of my worries"). Facts found: Google Shopping
   shows NO Amazon results for CfK rugs (amazon_prices.py matched 0 of 60); other CfK dealers are there and cheaper,
   e.g. 3802: RTR Kids Rugs $365.46 (= 2027 MAP), Gramco $449.99, us $481.95; our floor ~$324.50. Next step when
