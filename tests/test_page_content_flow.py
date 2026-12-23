@@ -112,3 +112,23 @@ def test_new_gift_page_created_with_products_and_undo_deletes(client, tmp_path):
     assert log[0]["pages"] == ["/baby-gifts.html"] and log[0]["queries"][0] == "baby gifts"
     assert c.post("/api/page-content/undo", json={"id": d["id"]}).get_json()["success"]
     assert FakeMC.deleted == [99]
+
+
+def test_existing_category_found_for_new_page():
+    # Dec 23 2026: "baby gifts" new page proposed while /personalized-baby-gifts.html existed
+    import web.app as app_mod
+
+    class MC:
+        def _req(self, m, q):
+            return {"items": [{"name": "Personalized Baby Gifts", "is_active": True,
+                               "custom_attributes": [{"attribute_code": "url_key", "value": "personalized-baby-gifts"}]},
+                              {"name": "Old Baby Stuff", "is_active": False,
+                               "custom_attributes": [{"attribute_code": "url_key", "value": "baby-gifts-old"}]}]}
+
+        def _attr(self, e, code, default=None):
+            for a in e.get("custom_attributes") or []:
+                if a["attribute_code"] == code:
+                    return a["value"]
+            return default
+    assert app_mod._pc_existing_category(MC(), {"searches": [{"search": "baby gifts"}]}) == "/personalized-baby-gifts.html"
+    assert app_mod._pc_existing_category(MC(), {"searches": [{"search": "kids chairs"}]}) is None

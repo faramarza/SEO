@@ -63,6 +63,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Page Content FIXED: the 'New page Personalized Baby Gifts' draft (Dec 7) would have created /baby-gifts.html
+  next to the existing /personalized-baby-gifts.html and listed name trains + coloring books under "Gifts for Ages 3+"
+  on a BABY page. Now: a new-page target is redirected to an existing active category whose name/url holds the search
+  words; approve refuses to create a page that exists; baby/toddler pages get no 3+ products; AI may describe products
+  only by name and price (no invented features like "features the family's name"); Discard button added.
+  Kids Chairs FAQ (published Nov 22) checked: heights 10-14in and colors come from product names, OK.
 - 2026-12-23 Reddit Helper v4 (Frank reviewing page by page): 7 of 13 open cards were wrong. Fixed: AI must also return
   wants_to_buy (asks WHAT to buy/gift; not how-to, cleaning, age, behavior, teaching, discussions) and code requires it;
   Christmas gift questions Dec 16-25 are rejected (after our shipping cutoff nothing arrives in time); cards expire 4

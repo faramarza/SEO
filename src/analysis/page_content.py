@@ -39,7 +39,9 @@ def min_age(product: dict, rules: dict) -> int:
 def system_prompt() -> str:
     return ("You write short, plain, factual copy for a family-run online toy store. Never invent "
             "facts, awards, safety claims, materials, origins or prices. Only use what the product list "
-            "says. No superlatives about the store. Write for parents and teachers. Return ONLY JSON.")
+            "says. Describe a product only by what its name and price state; never add features (materials, "
+            "what it shows or does, ages) the list does not give. No superlatives about the store. Write for "
+            "parents and teachers. Return ONLY JSON.")
 
 
 def user_prompt(target: dict, products: list, template: str) -> str:

@@ -1294,10 +1294,37 @@ def _pc_products_for(mc, target, cat_id=None):
         f = Path(__file__).parent.parent / target["import_file"]
         if f.exists():
             skus = [r["sku"] for r in _csv.DictReader(open(f))]
-    prods = mc.products_info(skus)[:25]
+    prods = mc.products_info(skus)
     for p in prods:
         p["min_age"] = min_age(p, rules)
-    return prods
+    from src.analysis.page_content import YOUNG
+    who = " ".join([target.get("page_name") or ""] + [s_["search"] for s_ in target.get("searches", [])[:3]])
+    if YOUNG.search(who):   # Dec 23 2026: a baby page listed name trains (ages 3+) under "Gifts for Ages 3+"
+        prods = [p for p in prods if (p.get("min_age") or 0) < 3]
+    return prods[:25]
+
+
+def _pc_existing_category(mc, target):
+    """'/url.html' of an existing ACTIVE category whose name or url holds every word of the search
+    (e.g. 'baby gifts' -> /personalized-baby-gifts.html), or None."""
+    import re as _re
+    words = [w for w in _re.findall(r"[a-z]+", (target["searches"][0]["search"] or "").lower()) if len(w) > 2]
+    if not words:
+        return None
+    try:
+        cats = (mc._req("GET", "/categories/list?searchCriteria[pageSize]=3000") or {}).get("items") or []
+    except Exception:
+        return None
+    for c in cats:
+        if not c.get("is_active", True):
+            continue
+        key = mc._attr(c, "url_key") or ""
+        hay = f"{(c.get('name') or '').lower()} {key.replace('-', ' ')}"
+        if all(_re.search(rf"\b{w}s?\b", hay) for w in words):
+            path = mc._attr(c, "url_path") or key
+            if path:
+                return f"/{path}.html"
+    return None
 
 
 def _pc_draft_one(target):
@@ -1308,6 +1335,13 @@ def _pc_draft_one(target):
     mc, ent, cat_id = None, None, None
     from src.data_sources.magento_client import MagentoClient
     mc = MagentoClient()
+    if target.get("create"):
+        # Dec 23 2026: "New page Personalized Baby Gifts" was proposed while /personalized-baby-gifts.html
+        # already existed. A new page competing with an existing one splits Google's signal, so write
+        # into the existing page instead.
+        same = _pc_existing_category(mc, target)
+        if same:
+            target = dict(target, create=False, page=same)
     if not target.get("create"):
         mc, ent, reason = _il_resolve_category(target["page"])
         if reason or not ent.get("category_id"):
@@ -1365,12 +1399,27 @@ def page_content_generate_next(limit=2):
 
 @app.route("/api/page-content/drafts")
 def api_pc_drafts():
-    return jsonify(_pc_all()[:20])
+    return jsonify([d for d in _pc_all() if d.get("status") != "discarded"][:20])
 
 
 @app.route("/api/page-content/generate", methods=["POST"])
 def api_pc_generate():
     return jsonify(page_content_generate_next(int((request.get_json(silent=True) or {}).get("limit", 2))))
+
+
+@app.route("/api/page-content/discard", methods=["POST"])
+def api_pc_discard():
+    """Throw a draft away (nothing on the site changes)."""
+    try:
+        p = _pc_path((request.get_json(silent=True) or {}).get("id"))
+        d = json.loads(p.read_text())
+    except Exception:
+        return jsonify({"error": "Draft not found."}), 404
+    if d["status"] != "draft":
+        return jsonify({"error": f"Already {d['status']}; use Undo instead."}), 400
+    d["status"] = "discarded"
+    p.write_text(json.dumps(d, indent=1))
+    return jsonify({"success": True})
 
 
 @app.route("/api/page-content/edit", methods=["POST"])
@@ -1402,6 +1451,14 @@ def api_pc_approve():
             mc = MagentoClient()
             root = mc.root_category_id()
             slug = _re.sub(r"[^a-z0-9]+", "-", d["search"].lower()).strip("-")
+            same = _pc_existing_category(mc, {"searches": [{"search": d["search"]}]})
+            try:
+                taken = mc.category_by_url_key(slug)
+            except Exception:
+                taken = None
+            if same or taken:
+                return jsonify({"error": f"A page for this already exists ({same or '/' + slug + '.html'}). Nothing was "
+                                         "created. Discard this draft; the next draft writes into the existing page."}), 400
             desc = pc.merge("", d["intro_html"], d["body_html"])
             cid = mc.create_category(d["page_name"], slug, desc, d["draft"].get("meta_title") or d["page_name"],
                                      d["draft"].get("meta_description") or "", root)

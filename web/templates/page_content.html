@@ -37,7 +37,8 @@ function card(d){
                          : `<b>${e(d.page)}</b> (existing page; your text stays as it is)`;
   const actions = d.status==='draft'
     ? `<button class="pc-btn" onclick="pcApprove('${d.id}',this)">Approve and publish</button>
-       <button class="pc-btn sec" onclick="pcEdit('${d.id}')">Edit</button>`
+       <button class="pc-btn sec" onclick="pcEdit('${d.id}')">Edit</button>
+       <button class="pc-btn sec" onclick="pcDiscard('${d.id}',this)">Discard</button>`
     : d.status==='applied' ? `<span class="pc-note ok">✅ Published ${e(d.applied)} on <a href="https://alphabet-trains.com${e(d.page)}" target="_blank">${e(d.page)}</a></span>
        <button class="pc-btn sec" onclick="pcUndo('${d.id}',this)">↩︎ Undo</button>`
     : `<span class="pc-sub">${e(d.status)}</span>`;
@@ -76,6 +77,8 @@ async function pcApprove(id,b){ b.disabled=true; b.textContent='Publishing…';
   await load();
   document.getElementById('pc-'+id).insertAdjacentHTML('beforeend',`<div class="pc-note ok">Done${r.confirmed?' and checked in Magento':''}. Run bin/magento cache:flush if the page still shows the old version.</div>`);
 }
+async function pcDiscard(id,b){ if(!confirm('Discard this draft? Nothing on the site changes.')) return;
+  b.disabled=true; const r=await post('/api/page-content/discard',{id}); if(r.error) alert(r.error); load(); }
 async function pcUndo(id,b){ b.disabled=true; const r=await post('/api/page-content/undo',{id}); if(r.error) alert(r.error); load(); }
 load();
 </script>
