@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Topic Map FIXED: families were matched by one shared word (wooden train sets + train rugs + a Spanish
+  name book under name trains; book rugs/displays under baby books; 500-piece photo puzzles + coat rack under baby
+  gifts; playroom rugs + tables under classroom rugs; dollhouse furniture under kids furniture). Now explicit required
+  words per family (topical_authority.FAMILY_RULES / NOT_IN_FAMILY); misfits go to Unclustered instead of feeding
+  wrong interlink advice. Name puzzle stools join step stools.
 - 2026-12-23 Money This Week SEO grading FIXED: link changes are graded on the page they point to (#1b and #6 were
   graded on the linking page / had none); "newly showing" counts as WORKED only inside the top 20 (#5 at #25.9 was
   WORKED); grades re-run under GRADE_VERSION 2. Learning: prior 3 each side and no ranking effect below 5 grades per

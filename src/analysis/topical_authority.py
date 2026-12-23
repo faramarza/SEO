@@ -134,6 +134,39 @@ def _sing_set(tokens) -> set:
 
 # ─────────────────────────────── family assignment ───────────────────────────
 
+_FAM_STOP = {"for", "and", "the", "of", "a", "with"}
+
+# Dec 23 2026: words a page MUST contain (every group needs one of its words) to join a family. Explicit per
+# family, because shared single words misfiled pages (train rugs and wooden train sets under name trains,
+# "Reading by the Book" rugs and book displays under baby books, 500-piece photo puzzles under baby gifts).
+FAMILY_RULES = {
+    "name trains": [{"name"}, {"train"}],
+    "personalized name puzzles": [{"name"}, {"puzzle"}],
+    "personalized step stools": [{"stool"}],
+    "personalized baby books": [{"book", "storybook"}, {"personalized", "personalised"}],
+    "personalized baby gifts": [{"baby", "newborn", "infant"}, {"personalized", "personalised", "gift"}],
+    "personalized toys": [{"personalized", "personalised", "engraved"}, {"toy", "chest"}],
+    "montessori toys": [{"montessori"}],
+    "classroom rugs": [{"rug", "carpet"}],
+    "kids furniture": [{"furniture", "chair", "table", "shelf", "bookcase", "cubby", "bench", "desk"}],
+}
+NOT_IN_FAMILY = {"personalized baby books": {"rug", "carpet", "display", "carousel", "shelf", "drop", "browser"},
+                 "kids furniture": {"dollhouse"},
+                 "classroom rugs": {"playroom"},
+                 "personalized name puzzles": {"stool"}}   # name puzzle STOOLS belong with step stools
+
+
+def _raw_words(page: dict) -> set:
+    """Every word of the page's slug and H1 (or title), singularized. Unlike _page_tokens it keeps common
+    words like baby, gift, toy, kid, which the family check needs."""
+    pm = page.get("page_metadata", {}) or {}
+    h1 = re.split(r"\s*[|｜]\s*", (pm.get("h1", "") or ""))[0]
+    if not h1:
+        h1 = re.split(r"\s*[|｜]\s*|\s+[-–—]\s+", pm.get("title", "") or "")[0]
+    text = f"{_slug_phrase(page.get('url', ''))} {h1}".lower()
+    return {_singular(w) for w in re.findall(r"[a-z]+", text)}
+
+
 def _family_matchers(families: list) -> list:
     """Each configured family → (display_name, slug, token_set). The token set is
     singularized so 'trains' and 'train' match. Empty/degenerate families are
@@ -147,7 +180,9 @@ def _family_matchers(families: list) -> list:
         toks = _sing_set(_distinctive(disp)) or _sing_set(_tokens(disp))
         if not toks:
             continue
-        out.append({"name": disp, "slug": slug, "tokens": toks})
+        words = [_singular(w) for w in re.findall(r"[a-z]+", disp.lower()) if w not in _FAM_STOP]
+        out.append({"name": disp, "slug": slug, "tokens": toks, "words": set(words),
+                    "head": words[-1] if words else None})
     return out
 
 
@@ -172,11 +207,31 @@ def _assign_family(page: dict, matchers: list):
         overlap = len(fam_toks & page_toks)
         if not overlap:
             continue
+        literal = bool(m["slug"] and m["slug"] in url_norm)
+        # Dec 23 2026: one shared word was enough ("train" put wooden train sets and train rugs under name
+        # trains; "book" put rugs and book displays under baby books). Now the page must name the family's
+        # product word (train, book, rug...) AND carry all of a 1-2 word family / all but one of a longer one,
+        # unless the family's own slug is in its URL.
+        raw = _raw_words(page)
+        if raw & NOT_IN_FAMILY.get(m["name"].lower(), set()) and not literal:
+            continue
+        if not literal:
+            rule = FAMILY_RULES.get(m["name"].lower())
+            if rule is not None:
+                if not all(raw & {_singular(w) for w in grp} for grp in rule):
+                    continue
+                overlap = max(overlap, (len(fam_toks) + 1) // 2)   # an explicit rule match is enough to join
+            else:
+                words = m.get("words") or set()
+                if m.get("head") and m["head"] not in raw:
+                    continue
+                if len(words & raw) < len(words) - (1 if len(words) >= 3 else 0):
+                    continue
         # Coverage of the family's own words — "name train" page covers both
         # tokens of the "name trains" family → 1.0.
         score = overlap / len(fam_toks)
         # Literal slug match in the URL is near-proof (e.g. 'name-train' in path).
-        if m["slug"] and m["slug"] in url_norm:
+        if literal:
             score += 1.0
         if score > best_score:
             best_name, best_score = m["name"], score
