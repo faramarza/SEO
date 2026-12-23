@@ -89,7 +89,33 @@ LINE_OF_CAMPAIGN = (("name train", "name_trains"), ("montessori", "montessori"),
                     ("rug", "carpets"))
 
 
-def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_orders: int) -> dict:
+PARETO_LINE = {"name_trains": "Name trains", "carpets": "Rugs"}
+
+
+def measured_margins(pareto_result: dict) -> dict:
+    """{campaign line: kept share AFTER card fee and commission} from 12 months of real orders (Pareto by line).
+    Dec 23 2026: the config said name trains keep 27% (break-even ROAS 4.17); real orders say 18.4% (5.43)."""
+    by = {b["line"]: b for b in (pareto_result or {}).get("by_line", [])}
+    out = {}
+    for line, name in PARETO_LINE.items():
+        b = by.get(name)
+        if b and b["revenue"] > 1000 and b["contribution"] > 0:
+            out[line] = round(b["contribution"] / b["revenue"], 3)
+    return out
+
+
+def holiday_window(start: str, end: str) -> bool:
+    """True when the window overlaps the gift peak (Nov 20 - Dec 24): not a basis for January budgets."""
+    from datetime import date as _d
+    s, e = _d.fromisoformat(start), _d.fromisoformat(end)
+    for y in {s.year, e.year}:
+        if s <= _d(y, 12, 24) and e >= _d(y, 11, 20):
+            return True
+    return False
+
+
+def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_orders: int,
+                measured: dict | None = None, holiday: bool = False) -> dict:
     """campaigns (last 30 days): [{campaign, status, budget, cost, conversions, value, primary_status?}].
     margins: {line: margin}. Rule (stated on the page): Ads undercounts orders, so Ads' own ROAS is a FLOOR.
       floor >= 1.2 x break-even            -> raise 20% (profitable even on Ads' undercount)
@@ -103,8 +129,13 @@ def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_
         if not c.get("cost"):
             continue
         line = next((ln for key, ln in LINE_OF_CAMPAIGN if key in (c.get("campaign") or "").lower()), None)
+        mm = (measured or {}).get(line)
         m = margins.get(line)
-        be = round(1 / (m - CARD_FEE), 2) if m and m > CARD_FEE else None
+        if mm:      # real orders, card fee and commission already taken off
+            be, basis = round(1 / mm, 2), f"measured {mm:.1%} kept, 12 months of orders"
+        else:
+            be = round(1 / (m - CARD_FEE), 2) if m and m > CARD_FEE else None
+            basis = f"config margin {m:.0%}, not yet measured" if m else "no margin"
         roas = round(c["value"] / c["cost"], 2) if c.get("cost") else None
         if be is None or roas is None:
             act, why = "hold", "no margin on file for this campaign's product line"
@@ -117,9 +148,11 @@ def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_
             act, why = "cut 20%", f"ROAS {roas} under break-even {be} with tracking mostly working"
         else:
             act, why = "hold", f"ROAS {roas} near break-even {be}"
+        if holiday and act == "raise 20%":
+            act, why = "hold", why + "; but these 30 days are the Christmas peak: re-judge on January orders"
         budget_use = round(c["cost"] / 30 / c["budget"] * 100) if c.get("budget") else None
         if budget_use is not None and budget_use < 25:
             why += f"; spends only {budget_use}% of its daily budget ({c.get('primary_status') or 'cause unknown'})"
-        rows.append({**c, "line": line, "roas": roas, "break_even": be, "action": act, "why": why,
+        rows.append({**c, "line": line, "roas": roas, "break_even": be, "basis": basis, "action": act, "why": why,
                      "budget_use_pct": budget_use})
-    return {"capture": round(capture, 2) if capture is not None else None, "campaigns": rows}
+    return {"capture": round(capture, 2) if capture is not None else None, "campaigns": rows, "holiday": holiday}

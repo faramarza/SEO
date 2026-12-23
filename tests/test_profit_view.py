@@ -37,3 +37,15 @@ def test_budget_card_rules():
     assert acts["Name Trains PMAX-Real"] == "raise 20%"           # 5.37 vs break-even 4.17
     assert acts["Montessori Toys PMAX"] == "fix tracking first"   # 2.5 < 3.09, capture 51%
     assert "4% of its daily budget" in next(r["why"] for r in b["campaigns"] if r["campaign"].startswith("Carpets"))
+
+
+def test_measured_margin_and_holiday_change_the_call():
+    m = {"name_trains": 0.27}
+    camps = [{"campaign": "Name Trains PMAX-Real", "budget": 40, "cost": 847.45, "conversions": 60, "value": 4449}]
+    # Dec 23 2026: config said break-even 4.17 -> "raise"; real orders keep 18.4% -> break-even 5.43
+    b = pv.budget_card(camps, m, 77.5, 148, measured={"name_trains": 0.184})
+    r = b["campaigns"][0]
+    assert r["break_even"] == 5.43 and r["action"] == "fix tracking first"
+    b2 = pv.budget_card([dict(camps[0], value=9000)], m, 77.5, 148, measured={"name_trains": 0.184}, holiday=True)
+    assert b2["campaigns"][0]["action"] == "hold"
+    assert pv.holiday_window("2026-11-23", "2026-12-22") and not pv.holiday_window("2027-01-05", "2027-02-03")

@@ -79,7 +79,8 @@ def build(today=None):
         camps, s, e = campaigns_30d(cfg, today)
         recent = [o for o in orders if s <= o["date"] <= e and (o["status"] or "").lower() != "canceled"]
         margins = {k: v.get("margin") for k, v in ((cfg.get("paid_search") or {}).get("product_lines") or {}).items()}
-        out["budget"] = pv.budget_card(camps, margins, sum(c["conversions"] for c in camps), len(recent))
+        out["budget"] = pv.budget_card(camps, margins, sum(c["conversions"] for c in camps), len(recent),
+                                       measured=pv.measured_margins(out["pareto"]), holiday=pv.holiday_window(s, e))
         out["budget"].update(window=[s, e], magento_orders=len(recent),
                              ads_conversions=round(sum(c["conversions"] for c in camps), 1))
     except Exception as ex:

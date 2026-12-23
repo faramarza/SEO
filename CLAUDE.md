@@ -67,6 +67,14 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 PROFIT VIEW FIRST RUN (813 orders, 12 months): 32 of 115 products make 80% of profit; no product lost money
+  over the year; 126 orders use estimated costs. NAME TRAINS KEEP 18.4% after all costs, card fee and Awin (top 7
+  trains), NOT the config's 27% (break-even ROAS 5.43, not 4.17); per order the 5-letter train keeps ~$8 (matches
+  Frank's $5-9). Guidecraft items keep ~45% (LED Lightbox: 7 orders, $1,139 profit). Repeat buying: 7.6% of 737
+  customers (56), median 36 days to 2nd order, 51 of 56 second orders are another NAME TRAIN. Budget card FIXED: it
+  said 'raise 20%' on Name Trains (ROAS 5.25 vs the config break-even 4.17) using Christmas-peak data; now uses the
+  measured margin and never suggests a raise on Nov 20-Dec 24 data. Not yet checked: whether Ads conversion value
+  includes shipping/tax.
 - 2026-12-23 PLAN APPROVED by Frank (doc 'Governor audit and growth plan', claude.ai/artifact/7XGjCB4KymJScqtZRJLndN):
   1 fix tracking + monthly ads budget rule, 2 product Pareto, 3 rug dealer prices (after Jan 15), 4 schools test,
   5 measure repeat buying. Against: ad creative, Meta/Pinterest, broad competitor monitoring, more blog, more agents,
