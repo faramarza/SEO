@@ -63,6 +63,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Frank: he sends drop-ship VENDOR emails himself. dropship_emails.py cron removed (root crontab now only
+  past_buyers as www-data). Last orders the job emailed: 2000010390-2000010404 (data/dropship_sent.json); later orders
+  are Frank's. Do not re-enable vendor emails. Root crontab cleaned: SEO jobs moved into Autopilot (money_report line
+  had an extra '1' and never ran). .env now www-data:www-data 600.
 - 2026-12-23 AUTOPILOT BUILT (Frank: Governor should do SEO/AI-search work itself, no approval, learn from mistakes;
   never prices/stock). src/analysis/autopilot.py + web _run_autopilot (daily, inside the auto-review tick, after 6am)
   + page /autopilot (log, per-worker switches, Run now, Undo). Workers: titles = SEO Loop switched to auto (1/day,
