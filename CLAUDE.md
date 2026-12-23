@@ -67,6 +67,13 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 PLAN APPROVED by Frank (doc 'Governor audit and growth plan', claude.ai/artifact/7XGjCB4KymJScqtZRJLndN):
+  1 fix tracking + monthly ads budget rule, 2 product Pareto, 3 rug dealer prices (after Jan 15), 4 schools test,
+  5 measure repeat buying. Against: ad creative, Meta/Pinterest, broad competitor monitoring, more blog, more agents,
+  more pages. BUILT same day (Money This Week sections 6-8, scripts/profit_view.py, src/analysis/profit_view.py,
+  weekly in Autopilot): ads budget card (Ads ROAS as a floor vs line break-even, capture = Ads conversions / Magento
+  orders; raise / hold / fix tracking first / cut; suggestions only), product profit 12 months with losers, repeat
+  rate (customers hashed, never stored as emails). Tracking fix itself = Kishan/tagging server.
 - 2026-12-23 MISTAKE: Claude told Frank to have Kishan add product schema (copied from the seocrawl.ai report's generic
   advice, unchecked). Live check: product pages already carry full Product schema (Offer, AggregateRating, 26 Reviews,
   Brand, shipping details, return policy, BreadcrumbList, FAQPage). Also CANCELLED 'Kishan to remove the units-in-stock

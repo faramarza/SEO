@@ -18117,7 +18117,8 @@ def _run_autopilot_locked(today=None):
     done = []
 
     # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
-    for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py")):
+    for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
+                        ("profit_view", "profit_view.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18350,6 +18351,25 @@ def api_autopilot_run():
         return jsonify({"error": "A run is already going. Watch the log; no need to click again."}), 400
     _ap_status("running", "starting")
     threading.Thread(target=_run_autopilot, daemon=True).start()
+    return jsonify({"success": True})
+
+
+@app.route("/api/profit-view")
+def api_profit_view():
+    try:
+        return jsonify(json.loads((DATA_PATH / "profit_view.json").read_text()))
+    except Exception:
+        return jsonify({"missing": True})
+
+
+@app.route("/api/profit-view/build", methods=["POST"])
+def api_profit_view_build():
+    def _job():
+        try:
+            _ap_script("profit_view.py", timeout=3600)
+        except Exception as e:
+            print(f"[ProfitView] {e}")
+    threading.Thread(target=_job, daemon=True).start()
     return jsonify({"success": True})
 
 

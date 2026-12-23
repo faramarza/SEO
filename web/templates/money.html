@@ -21,6 +21,7 @@ table.mw-t td{padding:6px 8px;border-bottom:1px solid #f1f1f3;}
 .tag.WAIT{background:#f3f4f6;color:#374151;} .tag.CHECK{background:#fffbeb;color:#92400e;}
 </style>
 <div class="mw" id="mw">Loading…</div>
+<div class="mw" id="pv"></div>
 
 <script>
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -78,6 +79,35 @@ function render(r){
 }
 function awinBox(){return `<div style="margin-top:10px;font-size:13px">Upload the latest Awin transactions export (Reports > Transactions > export CSV):
   <input type="file" id="aw-file" accept=".csv"> <button class="mw-btn" onclick="uploadAwin(this)">Upload</button></div>`;}
+
+// Profit view (plan approved Dec 23 2026): ads budget card, product profit (Pareto), repeat buying. Magento + Ads API only.
+async function loadPV(){
+  let d; try{ d=await (await fetch('/api/profit-view')).json(); }catch(x){ return; }
+  const el=document.getElementById('pv');
+  if(!d || d.missing){ el.innerHTML=`<div class="mw-card"><div class="mw-h">Profit view</div>Not built yet. The Autopilot builds it weekly, or <button class="mw-btn" onclick="pvBuild(this)">Build now</button> (a few minutes: it reads 12 months of orders).</div>`; return; }
+  const b=d.budget||{}, p=d.pareto||{}, rp=d.repeat||{};
+  const camp=(b.campaigns||[]).map(c=>`<tr><td>${e(c.campaign)}</td><td>${$(c.cost)}</td><td>${c.roas??'-'}</td><td>${c.break_even??'-'}</td>
+     <td><b>${e(c.action)}</b></td><td style="font-size:12px;">${e(c.why)}</td></tr>`).join('');
+  const prod=(p.products||[]).slice(0,20).map(r=>`<tr><td>${e(r.name)}</td><td>${e(r.line)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td>${$(r.contribution)}</td><td>${r.margin_pct??'-'}%</td><td>${r.cum_share}%</td></tr>`).join('');
+  const lose=(p.losers||[]).slice(0,15).map(r=>`<tr><td>${e(r.name)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td class="mw-bad">${$(r.contribution)}</td></tr>`).join('');
+  el.innerHTML=`
+  <div class="mw-card"><div class="mw-h">6. Ads budget card (last 30 days, ${e((b.window||[]).join(' to '))})</div>
+    <div class="mw-sub">Google Ads saw <b>${b.ads_conversions??'?'}</b> conversions; Magento had <b>${b.magento_orders??'?'}</b> orders (Ads sees ${b.capture!=null?Math.round(b.capture*100)+'%':'?'}). Because Ads undercounts, its ROAS is a floor.
+      Rule: Ads ROAS at least 1.2 x break-even: raise 20%. Under break-even while Ads sees under 70% of orders: fix tracking first. Under break-even with tracking working: cut 20%. Otherwise hold. <b>Suggestions only: you change budgets.</b></div>
+    <table class="mw-t"><tr><th>Campaign</th><th>Spend</th><th>Ads ROAS</th><th>Break-even</th><th>Suggest</th><th>Why</th></tr>${camp||'<tr><td colspan=6>No Ads data.</td></tr>'}</table></div>
+  <div class="mw-card"><div class="mw-h">7. Which products make the profit (12 months)</div>
+    <div class="mw-sub"><b>${p.products_for_80pct}</b> of ${p.products_sold} products sold make 80% of the profit. Profit = what the customer paid minus product cost, vendor fees and shipping, card fee and Awin commission. ${e((d.notes||[]).join(' '))}</div>
+    <table class="mw-t"><tr><th>Product</th><th>Line</th><th>Orders</th><th>Paid</th><th>Profit</th><th>Kept</th><th>Running share</th></tr>${prod}</table>
+    ${lose?`<div class="mw-h" style="margin-top:12px;">Lost money (${(p.losers||[]).length})</div><table class="mw-t"><tr><th>Product</th><th>Orders</th><th>Paid</th><th>Profit</th></tr>${lose}</table>`:''}</div>
+  <div class="mw-card"><div class="mw-h">8. Do customers come back? (12 months)</div>
+    <div class="mw-sub"><b>${rp.repeat_pct}%</b> of ${rp.customers} customers ordered more than once (${rp.repeat_customers}); their orders are ${rp.orders_from_repeaters_pct}% of all orders.
+      ${rp.median_days_to_second!=null?`Typical gap to the 2nd order: <b>${rp.median_days_to_second} days</b>.`:''}
+      ${(rp.second_order_lines||[]).length?'Second orders were mostly: '+rp.second_order_lines.map(x=>e(x[0])+' ('+x[1]+')').join(', ')+'.':''}</div></div>
+  <div class="mw-sub">Profit view built ${e(d.built)}.</div>`;
+}
+async function pvBuild(b){ b.disabled=true; b.textContent='Building… (a few minutes)'; await fetch('/api/profit-view/build',{method:'POST'}); setTimeout(loadPV,60000); }
+loadPV();
+
 async function load(){ let r; try{ r=await (await fetch('/api/money')).json(); }catch(x){ r={error:''+x}; } render(r); }
 async function rebuild(b){ b.disabled=true; b.textContent='Building… (about a minute)';
   let r; try{ r=await (await fetch('/api/money/rebuild',{method:'POST'})).json(); }catch(x){ r={error:''+x}; } render(r); }

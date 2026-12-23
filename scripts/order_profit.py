@@ -15,6 +15,7 @@ product line's margin). Ad spend is not per order: compare the "Google Ads" row'
 profit with that campaign's spend for the same days. Read-only.
 """
 import argparse
+import hashlib
 import csv
 import json
 import sys
@@ -123,7 +124,10 @@ def fetch_orders(mc, start, end_excl):
                       "qty": float(it.get("qty_ordered") or 0),
                       "revenue": float(it.get("base_row_total") or 0) - float(it.get("base_discount_amount") or 0)}
                      for it in o.get("items") or [] if not it.get("parent_item_id")]
+            email = (o.get("customer_email") or "").strip().lower()
             out.append({"number": o.get("increment_id"), "date": (o.get("created_at") or "")[:10],
+                        # a one-way hash, never the address: enough to count repeat customers
+                        "customer": hashlib.sha256(email.encode()).hexdigest()[:16] if email else "",
                         "status": o.get("status") or "", "items": items,
                         "shipping_charged": float(o.get("base_shipping_amount") or 0),
                         "tax": float(o.get("base_tax_amount") or 0),

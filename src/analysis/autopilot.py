@@ -49,7 +49,7 @@ AI_PROMPTS = [
     "Personalized step stool for a toddler",
     "Best personalized name puzzle for a toddler",
 ]
-REFRESH_EVERY = {"ai_visibility": 7, "click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
+REFRESH_EVERY = {"profit_view": 7, "ai_visibility": 7, "click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
 NEVER_TOUCH = re.compile(r"/blog/|/checkout|/customer|/cart|gift-certificate", re.I)  # blog: REST can't write it
 
 
