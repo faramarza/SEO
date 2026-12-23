@@ -87,10 +87,10 @@ def test_clean_reply():
 def test_visible_hides_nonfits_old_and_skipped():
     now = datetime(2026, 12, 13, 12, 0)
     f = lambda d: (now - timedelta(days=d)).isoformat(timespec="minutes")
-    threads = [{"id": "a", "status": "new", "fits": True, "found": f(1), "v": 3},
+    threads = [{"id": "a", "status": "new", "fits": True, "found": f(1), "v": 4},
                {"id": "old_rules", "status": "new", "fits": True, "found": f(1)},
                {"id": "b", "status": "new", "fits": False, "found": f(1)},
-               {"id": "c", "status": "new", "fits": True, "found": f(20), "v": 3},
+               {"id": "c", "status": "new", "fits": True, "found": f(20), "v": 4},
                {"id": "d", "status": "skipped", "fits": True, "found": f(1)},
                {"id": "e", "status": "posted", "fits": True, "found": f(40)}]
     assert [t["id"] for t in rh.visible(threads, now)] == ["a", "e"]
@@ -110,7 +110,7 @@ def test_find_keeps_only_fits(monkeypatch, tmp_path):
     monkeypatch.setattr(app_mod, "_reddit_read", lambda url: {"body": "Something personal, not plastic, for my nephew who is 3.", "comments": 12, "age_days": 1})
     monkeypatch.setattr(app_mod, "_llm_json", lambda s, p, c, max_tokens=700: (
         {"fits": True, "offer": "name_train", "why": "asks for a personal gift for a 3 year old", "wants": "personal gift, 3yo",
-         "asking": True, "recipient": "child", "recipient_age_years": 3,
+         "asking": True, "wants_to_buy": True, "recipient": "child", "recipient_age_years": 3,
          "reply": "A wooden name train is a nice keepsake. A kids' cookbook works too. Full disclosure: I run a small toy shop (Alphabet Trains)."},
         None) if "nephew" in p else ({"fits": False, "offer": "", "reply": ""}, None))
     c = app_mod.app.test_client()
@@ -135,14 +135,14 @@ def test_find_keeps_only_fits(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("offer,judged,ok", [
     # Frank, Dec 13: name train for frail elderly parents
-    ("name_train", {"asking": True, "recipient": "adult", "recipient_age_years": None}, False),
+    ("name_train", {"asking": True, "wants_to_buy": True, "recipient": "adult", "recipient_age_years": None}, False),
     # Frank, Dec 13: "The birthday gift our family made from five different cities" (sharing, not asking)
     ("story_book", {"asking": False, "recipient": "child", "recipient_age_years": 4}, False),
-    ("name_train", {"asking": True, "recipient": "child", "recipient_age_years": 0.4}, False),   # 5 month old
-    ("name_train", {"asking": True, "recipient": "child", "recipient_age_years": 3}, True),
-    ("name_puzzle", {"asking": True, "recipient": "child", "recipient_age_years": None}, True),
-    ("classroom_rug", {"asking": True, "recipient": "adult"}, False),                            # teacher gift
-    ("classroom_rug", {"asking": True, "recipient": "classroom"}, True),
+    ("name_train", {"asking": True, "wants_to_buy": True, "recipient": "child", "recipient_age_years": 0.4}, False),   # 5 month old
+    ("name_train", {"asking": True, "wants_to_buy": True, "recipient": "child", "recipient_age_years": 3}, True),
+    ("name_puzzle", {"asking": True, "wants_to_buy": True, "recipient": "child", "recipient_age_years": None}, True),
+    ("classroom_rug", {"asking": True, "wants_to_buy": True, "recipient": "adult"}, False),                            # teacher gift
+    ("classroom_rug", {"asking": True, "wants_to_buy": True, "recipient": "classroom"}, True),
 ])
 def test_audience_rules(offer, judged, ok):
     assert rh.audience_ok(offer, judged)[0] is ok
@@ -151,3 +151,16 @@ def test_audience_rules(offer, judged, ok):
 def test_sharing_title_is_not_a_request():
     assert rh.looks_like_request({"title": "The birthday gift our family made from five different cities"}) is False
     assert rh.looks_like_request({"title": "What are we getting our frail parents for Christmas?"}) is True
+
+
+def test_v4_needs_buy_intent_and_respects_christmas_cutoff():
+    from datetime import date
+    # Dec 23 2026: "how do I clean my train set" / "when to use a step stool" are not purchases
+    assert rh.audience_ok("wooden_trains", {"asking": True, "wants_to_buy": False, "recipient": "child",
+                                            "recipient_age_years": 4})[0] is False
+    assert rh.audience_ok("name_train", {"asking": True, "wants_to_buy": True, "recipient": "child",
+                                         "recipient_age_years": 4})[0] is True
+    assert rh.too_late_for_holiday("Last-minute Christmas gift for a little one", date(2026, 12, 19))
+    assert not rh.too_late_for_holiday("Last-minute Christmas gift", date(2026, 12, 10))
+    assert not rh.too_late_for_holiday("Birthday gift for a 3 year old", date(2026, 12, 19))
+    assert "wants_to_buy" in rh.user_prompt({"sub": "x", "title": "t", "snippet": "s", "offers": ["name_train"]})

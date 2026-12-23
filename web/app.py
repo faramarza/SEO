@@ -1154,6 +1154,7 @@ def reddit_find_and_draft(limit=None):
     """Weekly: find fresh buying-question threads, keep only those where a product of ours
     fits (AI judge), draft replies. Non-fits are remembered and never shown.
     Returns (new fitting threads, errors)."""
+    from datetime import date as _date
     from src.analysis import reddit_helper as rh
     limit = limit or rh.MAX_SHOWN
     d = _rd_load()
@@ -1177,6 +1178,8 @@ def reddit_find_and_draft(limit=None):
         if info.get("title"):
             t["title"] = info["title"]
         ok, reason = rh.worth_judging(t)
+        if ok and rh.too_late_for_holiday(f"{t.get('title', '')} {t.get('body', '')}", _date.today()):
+            ok, reason = False, "Christmas gift question after our Christmas shipping cutoff"
         if not ok:
             d["rejected"].append(t["id"])
             continue

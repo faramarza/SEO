@@ -24,12 +24,12 @@ from datetime import datetime, timedelta
 
 SITE = "https://alphabet-trains.com"
 UTM = "?utm_source=reddit&utm_medium=social&utm_campaign=reddit_helper"
-MAX_AGE_DAYS = 14
+MAX_AGE_DAYS = 4     # Dec 23 2026: replies to threads older than ~3 days get buried; cards expire after 4 days
 MAX_CANDIDATES = 25   # AI calls per run
 MAX_SHOWN = 8         # new fitting threads per run
 MAX_THREAD_DAYS = 3   # older threads are buried: a new comment lands at the bottom
 MAX_COMMENTS = 150    # same: a reply under hundreds of comments gets no readers
-RULES_VERSION = 3     # Dec 13: threads judged under older, looser rules are hidden
+RULES_VERSION = 4     # threads judged under older, looser rules are hidden (v4: Dec 23 2026)
 DISCLOSURE = "Full disclosure: I run a small toy shop (Alphabet Trains), so I'm biased."
 
 # Our product lines, with ONLY facts we know to be true (CLAUDE.md). Live category URLs
@@ -70,10 +70,21 @@ AUDIENCE = {
 }
 
 
+_HOLIDAY = re.compile(r"christmas|xmas|holiday|santa|stocking|hanukkah|chanukah", re.I)
+
+
+def too_late_for_holiday(text: str, today) -> bool:
+    """A Christmas gift question after our Christmas shipping cutoff (Dec 16-25): nothing we ship arrives in
+    time, so recommending a product there is a broken promise (Dec 23 2026). Pure."""
+    return today.month == 12 and 16 <= today.day <= 25 and bool(_HOLIDAY.search(text or ""))
+
+
 def audience_ok(offer: str, judged: dict) -> tuple:
     """(ok, reason): is the poster asking, and is the thing FOR the person our line is made for? Pure."""
     if judged.get("asking") is not True:
         return False, "not asking for suggestions"
+    if judged.get("wants_to_buy") is not True:   # Dec 23 2026: "how do I clean my set" is not a purchase
+        return False, "not asking what to buy"
     aud = AUDIENCE.get(offer)
     if not aud:
         return False, "unknown product line"
@@ -224,6 +235,9 @@ def user_prompt(thread: dict, mention: bool = False) -> str:
             "Step 1. Say in a few words what the poster ACTUALLY wants, including any twist (who it is for, their "
             "age, budget, timing, and the point of the post: e.g. 'a gift the PARENTS would hate' means loud or messy "
             "toys; 'teacher gift' means a present for an adult; 'doesn't take up space' rules out big toys).\n"
+            "Also answer: wants_to_buy = true only if the poster asks WHAT PRODUCT OR GIFT TO BUY (false for how-to, "
+            "cleaning, age or timing questions, behavior or teaching strategies, discussions like 'how many toys do "
+            "you buy'). "
             "Also answer: asking = true only if the poster asks others for suggestions or help choosing (NOT if they "
             "are sharing, showing off, telling a story, thanking, or venting). recipient = who the item is for: "
             "\"child\", \"adult\" (parents, grandparents, partner, friend, teacher as a person), or \"classroom\" "
@@ -233,7 +247,7 @@ def user_prompt(thread: dict, mention: bool = False) -> str:
             "fits=false. Venting, news, staffing or discipline questions: fits=false.\n"
             "Step 3. If fits=true, write the reply: 3 ideas, of which exactly ONE is our line (by product type, never "
             "the store name) and the other two are things we do NOT sell. Do not add any disclosure line.\n\n"
-            "Return JSON: {\"wants\": \"...\", \"asking\": true or false, \"recipient\": \"child|adult|classroom\", "
+            "Return JSON: {\"wants\": \"...\", \"asking\": true or false, \"wants_to_buy\": true or false, \"recipient\": \"child|adult|classroom\", "
             "\"recipient_age_years\": number or null, \"fits\": true or false, \"offer\": \"<one key from the list, or "
             "empty>\", \"why\": \"<one short sentence>\", \"reply\": \"...\"}")
 

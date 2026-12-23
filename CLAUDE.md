@@ -63,6 +63,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Reddit Helper v4 (Frank reviewing page by page): 7 of 13 open cards were wrong. Fixed: AI must also return
+  wants_to_buy (asks WHAT to buy/gift; not how-to, cleaning, age, behavior, teaching, discussions) and code requires it;
+  Christmas gift questions Dec 16-25 are rejected (after our shipping cutoff nothing arrives in time); cards expire 4
+  days after being found (was 14; older replies get buried). v3 cards hidden.
 - 2026-12-23 ROOT CAUSE FIXED (Frank: why did the tool even suggest the toy-chest links?): find_link_sources treated
   "box" as "chest" (a sensory box matched) and one matching sentence was enough. Now the product must be named for
   real (own word or real phrase like toy box/toy chest) and a blog post must be ABOUT it (named in the title or 2+
