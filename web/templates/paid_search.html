@@ -34,152 +34,45 @@ table.ps-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-spa
 .ps-chip{font-size:11px;color:var(--text-muted,#6b7280);}
 </style>
 
-<p class="ps-sub">Your weekly Google Ads read-out <span class="ps-ro">READ-ONLY</span><br>
-Governor reads Google Ads (via a daily Sheet export), Search Console and GA4, then <b>suggests</b>.
-It never changes your ads, bids, budgets or keywords — you apply every change by hand.</p>
+<p class="ps-sub">Google Ads, last 30 days <span class="ps-ro">READ-ONLY</span><br>
+Read straight from <b>Google Ads</b>, checked against your <b>real Magento orders</b> and <b>Search Console</b>.
+No GA4 (unreliable Oct 26 to Dec 10). Governor only suggests: you change the ads yourself.</p>
 
-<div style="margin:6px 0 10px;"><button class="ps-btn" onclick="psLoad(true)">↻ Refresh from the data</button>
+<div style="margin:6px 0 10px;"><button class="ps-btn" onclick="psLoad(true)">&#8635; Refresh from Google Ads</button>
 <span class="ps-chip" id="ps-asof" style="margin-left:8px;"></span></div>
 
-<div id="ps-root"><div class="ps-loading">Loading your Paid Search report…</div></div>
+<div id="ps-root"><div class="ps-loading">Loading from Google Ads (about 20 seconds)&hellip;</div></div>
 
 <script>
-let PS=null;
 function psEsc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function psMoney(n){return '$'+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:0});}
-function psNum(n){return Number(n||0).toLocaleString();}
-
+function psMoney(n){return n==null?'-':'$'+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});}
+function psCard(title, why, body){return '<div class="ps-card"><h3>'+psEsc(title)+'</h3><p class="ps-why">'+why+'</p>'+body+'</div>';}
+function psTable(head, rows){return rows.length?'<table class="ps-tbl"><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table>':'<div class="ps-empty">Nothing here this month.</div>';}
 function psLoad(refresh){
-  document.getElementById('ps-root').innerHTML='<div class="ps-loading">Loading your Paid Search report…</div>';
-  fetch('/api/paid-search'+(refresh?'?refresh=1':''))
-    .then(r=>r.json()).then(d=>{PS=d; psRender(d);})
-    .catch(()=>{document.getElementById('ps-root').innerHTML='<div class="ps-banner warn">Could not load the report — try Refresh.</div>';});
+  document.getElementById('ps-root').innerHTML='<div class="ps-loading">Loading from Google Ads (about 20 seconds)&hellip;</div>';
+  fetch('/api/paid-search'+(refresh?'?refresh=1':'')).then(r=>r.json()).then(psRender)
+    .catch(()=>{document.getElementById('ps-root').innerHTML='<div class="ps-banner warn">Could not load. Try Refresh.</div>';});
 }
-
-function psSection(title, why, bodyHtml){
-  return '<div class="ps-card"><h3>'+psEsc(title)+'</h3>'+
-    (why?'<div class="ps-why">'+psEsc(why)+'</div>':'')+bodyHtml+'</div>';
-}
-function psTable(cols, rows){
-  if(!rows.length) return '<div class="ps-empty">Nothing to show here right now.</div>';
-  let h='<table class="ps-tbl"><thead><tr>';
-  cols.forEach(c=>h+='<th'+(c.num?' style="text-align:right;"':'')+'>'+psEsc(c.label)+'</th>');
-  h+='</tr></thead><tbody>';
-  rows.forEach(r=>{h+='<tr>';cols.forEach(c=>{h+='<td'+(c.num?' class="num"':'')+'>'+(c.render?c.render(r):psEsc(r[c.key]))+'</td>';});h+='</tr>';});
-  return h+'</tbody></table>';
-}
-
 function psRender(d){
-  const as=document.getElementById('ps-asof');
-  if(as) as.textContent = d.date?('Last '+(d.lookback_days||30)+' days · built '+d.date):'';
+  document.getElementById('ps-asof').textContent=(d.window?d.window[0]+' to '+d.window[1]:'')+' \u00b7 built '+(d.date||'');
   let h='';
-
-  if(!d.ads_sheet_configured){
-    h+='<div class="ps-banner warn"><b>Connect your Google Ads export first.</b> This report needs a daily Google Sheet that a tiny Ads Script fills in (no API token, read-only). '+
-       '<a href="/setup" style="font-weight:700;text-decoration:underline;">Open Setup → “📣 Paid Search — connect Google Ads”</a>: copy the script, share the Sheet with your service account, and paste the Sheet link — all with buttons, no config files.</div>';
-  }
-  (d.notes||[]).forEach(n=>{h+='<div class="ps-banner info">'+psEsc(n)+'</div>';});
-
-  // Tax banner
-  const t=d.tax_note;
-  if(t){ const cls=(t.status==='includes_tax')?'warn':(t.status==='excludes_tax')?'ok':'info';
-    h+='<div class="ps-banner '+cls+'">'+psEsc(t.message)+'</div>'; }
-
-  // LEAD: what to advertise next (works from GA4/catalog even without Ads connected)
-  const ops=d.ad_opportunities||[];
-  if(ops.length){
-    let ob='';
-    ops.forEach(o=>{
-      const tops=(o.top_products||[]);
-      const badge=(o.verdict==='unknown')?'<span class="ps-pill mut" style="margin-left:6px;">margin not set</span>':(o.advertisable?'<span class="ps-pill good" style="margin-left:6px;">good ad candidate</span>':'<span class="ps-pill bad" style="margin-left:6px;">hard — thin margin</span>');
-      ob+='<div class="ps-card" style="margin:8px 0;">'+
-        '<h3 style="margin:0 0 2px;">'+psEsc(o.title)+badge+'</h3>'+
-        '<div class="ps-why" style="margin:0 0 8px;">'+psEsc(o.why)+'</div>'+
-        '<div style="font-size:13px;line-height:1.7;">'+
-          '<b>Run:</b> '+psEsc((o.campaign_type||{}).primary||'')+' — '+psEsc((o.campaign_type||{}).note||'')+'<br>'+
-          ((o.keywords||[]).length?('<b>Keywords people actually search (from Search Console):</b> '+ o.keywords.map(k=>'<span class="ps-chip" style="margin:2px 5px 2px 0;">'+psEsc(k)+'</span>').join(' ')):'<b>Keywords:</b> <span class="ps-chip">no Search Console searches recorded for these pages yet</span> — they’ll fill in from real demand once there is data')+'<br>'+
-          (tops.length?'<b>Feature your best-sellers:</b> '+tops.map(p=>'<a href="'+psEsc(p.url)+'" target="_blank" rel="noopener">'+psEsc(p.title)+'</a> ('+p.orders+')').join(', ')+'<br>':'')+
-          '<b>Keep it profitable:</b> target ROAS ≥ '+(o.break_even_roas!=null?o.break_even_roas.toFixed(1):'your break-even')+' (your break-even for this line) so Google only buys sales that clear your margin.'+
-        '</div>'+
-      '</div>';
-    });
-    h+=psSection('🎯 What to advertise next','Your proven converters — products that already sell when people see them, in profitable lines. Advertising a winner is the safest ad money there is. (Built from your GA4 sales + catalog, so it works even before Google Ads is connected.)',ob);
-  }
-
-  // 4. Profit per campaign (lead with the money)
-  const cp=d.campaign_profit||{};
-  const camps=cp.campaigns||[];
-  const psType=t=>{t=(t||'').toUpperCase();return t.indexOf('PERFORMANCE')>=0?'PMax':t.indexOf('SHOPPING')>=0?'Shopping':t.indexOf('SEARCH')>=0?'Search':t.indexOf('DISPLAY')>=0?'Display':t.indexOf('VIDEO')>=0?'Video':(t?t.charAt(0)+t.slice(1).toLowerCase():'');};
-  let cpBody=psTable([
-    {label:'Campaign',render:r=>psEsc(r.campaign)+(r.status&&r.status.toUpperCase()!=='ENABLED'?' <span class="ps-chip">'+psEsc((r.status||'').toLowerCase())+'</span>':'')},
-    {label:'Type',render:r=>'<span class="ps-chip">'+psEsc(psType(r.type))+'</span>'},
-    {label:'Line',render:r=>r.product_line?psEsc(r.product_line)+(r.margin_assumed?' <span class="ps-chip">(assumed)</span>':''):'<span class="ps-chip">— (assumed '+Math.round(r.margin*100)+'%)</span>'},
-    {label:'Cost',num:true,render:r=>psMoney(r.cost)},
-    {label:'Conv. value',num:true,render:r=>psMoney(r.conversion_value)},
-    {label:'ROAS',num:true,render:r=>r.roas==null?'—':r.roas.toFixed(1)},
-    {label:'Break-even',num:true,render:r=>r.break_even_roas==null?'—':r.break_even_roas.toFixed(1)},
-    {label:'Est. profit',num:true,render:r=>(r.estimated_profit>=0?'':'−')+psMoney(Math.abs(r.estimated_profit))},
-    {label:'',render:r=>r.verdict==='profitable'?'<span class="ps-pill good">profitable</span>':r.verdict==='losing'?'<span class="ps-pill bad">below break-even</span>':'<span class="ps-pill mut">no spend</span>'},
-  ],camps);
-  if(cp.reconciliation){const rc=cp.reconciliation;
-    if(rc.ads_connected===false || rc.note){
-      cpBody+='<div class="ps-foot">'+psEsc(rc.note||'')+'</div>';
-    } else {
-      cpBody+='<div class="ps-foot">Attribution check: Google Ads counted <b>'+psNum(rc.ads_conversions)+'</b> conversions vs GA4 google/cpc <b>'+psNum(rc.ga4_cpc_purchases)+'</b> purchases'+
-        (rc.gap_pct==null?'':' ('+(rc.gap_pct>0?'+':'')+rc.gap_pct+'%)')+'. '+
-        (rc.flag?'⚠️ Gap exceeds '+rc.threshold_pct+'% — check your conversion tracking.':'Within tolerance.')+'</div>';
-    }
-  }
-  h+=psSection('💵 Profit check per campaign','ROAS vs the break-even for each product line, and estimated profit (conversion value × margin − card fee − ad cost).',cpBody);
-
-  // 3. Negative keywords
-  h+=psSection('🚫 Negative-keyword suggestions','Search terms spending over the threshold with zero conversions — candidates to block. Review before adding.',
-    psTable([
-      {label:'Search term',key:'search_term'},
-      {label:'Wasted',num:true,render:r=>psMoney(r.wasted_cost)},
-      {label:'Clicks',num:true,key:'clicks'},
-      {label:'Campaign',render:r=>'<span class="ps-chip">'+psEsc(r.campaign)+'</span>'},
-    ], d.negative_keyword_suggestions||[]));
-
-  // 2. Paying for free traffic
-  h+=psSection('🆓 Paying for traffic you rank for free','Ad search terms where you ALSO rank organically at position ≤ 2 (aggregate across pages). The paid click may be buying a visit you\'d get anyway — test pausing and watch total clicks.',
-    psTable([
-      {label:'Search term',key:'search_term'},
-      {label:'Organic pos.',num:true,render:r=>r.organic_position.toFixed(1)},
-      {label:'Ad cost',num:true,render:r=>psMoney(r.ad_cost)},
-      {label:'Ad clicks',num:true,key:'ad_clicks'},
-      {label:'Organic clicks',num:true,key:'organic_clicks'},
-    ], d.paying_for_free_traffic||[]));
-
-  // 1. New keyword candidates
-  h+=psSection('🌱 New keyword candidates','Organic queries already sending clicks to your name-train / book / stool pages that you don\'t bid on yet. Ranked by clicks.',
-    psTable([
-      {label:'Query',key:'query'},
-      {label:'Clicks',num:true,key:'clicks'},
-      {label:'Product line(s)',render:r=>'<span class="ps-chip">'+psEsc((r.product_lines||[]).join(', '))+'</span>'},
-    ], d.new_keyword_candidates||[]));
-
-  // 6. Device split
-  h+=psSection('📱 Paid conversion rate by device','From GA4 google/cpc. If one device converts far worse, that\'s where budget leaks.',
-    psTable([
-      {label:'Device',key:'device'},
-      {label:'Sessions',num:true,key:'sessions'},
-      {label:'Purchases',num:true,key:'purchases'},
-      {label:'Conv. rate',num:true,render:r=>r.conversion_rate_pct.toFixed(2)+'%'},
-    ], d.device_split||[]));
-
-  // 5. Headline ideas
-  h+=psSection('✍️ Ad-copy headline ideas (≤30 chars)','Straight from your highest organic-CTR queries and page titles — data only, nothing invented. Trimmed to 30 characters.',
-    psTable([
-      {label:'Headline',key:'headline'},
-      {label:'Chars',num:true,key:'chars'},
-      {label:'From query',render:r=>'<span class="ps-chip">'+psEsc(r.from_query)+'</span>'},
-      {label:'Organic CTR',num:true,render:r=>r.ctr_pct+'%'},
-    ], d.headline_ideas||[]));
-
+  (d.errors||[]).forEach(e=>{h+='<div class="ps-banner warn">&#9888;&#65039; '+psEsc(e)+'</div>';});
+  const t=d.totals||{};
+  h+=psCard('Spend vs real orders','Google Ads spend against every Magento order in the same 30 days (all channels). Ads takes the credit it reports below; Magento is the truth.',
+    '<table class="ps-tbl"><tr><th>Ad spend</th><th>Magento orders</th><th>Sales</th><th>Spend per order</th><th>Spend as % of sales</th><th>Google Ads says it drove</th></tr><tr>'+
+    '<td class="num">'+psMoney(t.spend)+'</td><td class="num">'+(t.orders??'-')+'</td><td class="num">'+psMoney(t.revenue)+'</td><td class="num">'+psMoney(t.spend_per_order)+
+    '</td><td class="num">'+(t.spend_share_of_sales!=null?(t.spend_share_of_sales*100).toFixed(1)+'%':'-')+'</td><td class="num">'+(t.ads_conversions??'-')+' conversions</td></tr></table>'+
+    (t.tracking_gap?'<div class="ps-banner warn" style="margin-top:8px">Google Ads counts far fewer conversions than you had orders: its conversion tracking is likely missing sales, so its ROAS numbers below are too low. Judge by Magento orders.</div>':''));
+  h+=psCard('Campaigns','Each campaign that spent in the last 30 days. ROAS = Google Ads conversion value / spend, as Google reports it.',
+    psTable(['Campaign','Status','Type','Budget/day','Spend','Clicks','Conv.','Value','ROAS'],(d.campaigns||[]).map(c=>'<tr><td>'+psEsc(c.campaign)+'</td><td>'+psEsc(c.status)+'</td><td>'+psEsc(c.type)+'</td><td class="num">'+psMoney(c.budget)+'</td><td class="num">'+psMoney(c.cost)+'</td><td class="num">'+c.clicks+'</td><td class="num">'+c.conversions+'</td><td class="num">'+psMoney(c.value)+'</td><td class="num">'+(c.roas??'-')+'</td></tr>')));
+  h+=psCard('Search terms that cost money and never sold','Real searches your ads paid for: at least $15 and zero conversions in 30 days. Candidates for negative keywords. Look at each one first: a term can be fine and just unlucky. (Performance Max does not report search terms; this covers Search campaigns.)',
+    psTable(['Search term','Campaign','Spend','Clicks'],(d.wasted_terms||[]).map(w=>'<tr><td>'+psEsc(w.term)+'</td><td>'+psEsc(w.campaign)+'</td><td class="num">'+psMoney(w.cost)+'</td><td class="num">'+w.clicks+'</td></tr>')));
+  h+=psCard('Paying for searches you already win for free','Ad search terms where you also rank #1-2 in normal Google results (Search Console, 30 days). Test pausing the ad on these and watch whether total orders hold.',
+    psTable(['Search','Ad spend','Ad clicks','Free position','Free clicks'],(d.organic_overlap||[]).map(o=>'<tr><td>'+psEsc(o.term)+'</td><td class="num">'+psMoney(o.ad_cost)+'</td><td class="num">'+o.ad_clicks+'</td><td class="num">#'+o.organic_position+'</td><td class="num">'+o.organic_clicks+'</td></tr>')));
+  h+=psCard('Searches that bring free clicks but have no ad','Real shopper searches (2+ words, at least 2 clicks in 30 days) that reach your site from Google for free and that your ads did not show on. Ideas, not orders to act.',
+    psTable(['Search','Free clicks','Shown','Page'],(d.keyword_ideas||[]).map(k=>'<tr><td>'+psEsc(k.query)+'</td><td class="num">'+k.clicks+'</td><td class="num">'+k.impressions+'</td><td>'+psEsc((k.page||'').replace(/^https?:\/\/[^/]+/,''))+'</td></tr>')));
   document.getElementById('ps-root').innerHTML=h;
 }
-
 psLoad(false);
 </script>
 {% endblock %}

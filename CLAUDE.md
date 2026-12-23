@@ -63,6 +63,9 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Paid Search page REBUILT on real data (Frank: fix): Google Ads API directly (campaigns 30d, search terms),
+  Magento orders (spend per order, tracking-gap warning), Search Console (organic #1-2 overlap, keyword ideas with junk
+  filtered). GA4 and the dead Ads-Sheet export removed. src/analysis/paid_live.py, /api/paid-search v2. Read-only.
 - 2026-12-22 CfK newsletter: closed Dec 24, 25, Jan 1, inventory Dec 28-29; CfK converted rugs over 96in to 90in
   (7ft 6in) in 2026 (why 4558 8x12 was discontinued). 7ft6x12 = Large freight ~$58 vs 8x12 XL ~$195. New designs NOT on our
   site (Braidful 12 SKUs best seller, Classroom Shapes 9, Tranquil Hills 4, Colorful Rows Nature 14757): Frank said yes,

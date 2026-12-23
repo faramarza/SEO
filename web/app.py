@@ -9516,93 +9516,75 @@ PAID_SEARCH_PATH = DATA_PATH / "paid_search_cache.json"
 
 @app.route("/api/paid-search")
 def api_paid_search():
-    """The weekly Paid Search report. READ-ONLY: reads the Ads export Sheet, GSC and
-    GA4 google/cpc data, and returns suggestions — it changes nothing. On-demand with
-    a per-day cache (pass ?refresh=1 to force a fresh pull), like landing-leaks."""
-    from datetime import date as _date
-    from src.analysis.paid_search import build_paid_search_report
-    from src.data_sources.ads_sheet import AdsSheetClient
-    try:
-        config = load_config()
-    except Exception:
-        config = {}
-    today = _date.today().isoformat()
+    """Paid Search on real data (Dec 23 2026 rebuild): Google Ads API directly, Magento orders,
+    Search Console. No GA4 (unusable Oct 26 - Dec 10 2026), no Sheet export (it no longer
+    exists). READ-ONLY: suggests, changes nothing. Cached per day; ?refresh=1 forces a pull."""
+    from datetime import date as _date, timedelta as _td
+    from src.analysis import paid_live as pl
+    config = load_config()
+    today = _date.today()
     refresh = request.args.get("refresh") == "1"
-
-    cached = None
-    if PAID_SEARCH_PATH.exists():
-        try:
-            with open(PAID_SEARCH_PATH) as f:
-                cached = json.load(f)
-        except (json.JSONDecodeError, OSError):
-            cached = None
-    if cached and cached.get("date") == today and not refresh:
-        return jsonify(cached)
-
-    ps_cfg = config.get("paid_search", {}) or {}
-    days = int(ps_cfg.get("lookback_days", 30))
-
-    # Google Ads export Sheet (read-only). Missing/not-shared -> empty + honest note.
-    ads = AdsSheetClient.from_config(config)
-    search_terms = ads.get_search_terms() if ads.configured() else []
-    keyword_rows = ads.get_keywords() if ads.configured() else []
-    campaign_rows = ads.get_campaigns() if ads.configured() else []
-    existing_keywords = [k.get("keyword", "") for k in keyword_rows if k.get("keyword")]
-
-    # GSC query data (reuses the existing service account).
-    gsc_cfg = (config.get("data_sources", {}) or {}).get("gsc", {}) or {}
-    query_positions, query_page_rows = {}, []
     try:
-        gsc = GSCClient(site_url=gsc_cfg.get("property_url", ""),
-                        credentials_path=gsc_cfg.get("credentials_path") or None)
-        query_positions = gsc.get_query_data(days=days)
-        query_page_rows = gsc.get_query_page_rows(days=days)
+        cached = json.loads(PAID_SEARCH_PATH.read_text())
+        if cached.get("date") == today.isoformat() and cached.get("v") == 2 and not refresh:
+            return jsonify(cached)
+    except Exception:
+        pass
+    days = 30
+    start, end = (today - _td(days=days)).isoformat(), (today - _td(days=1)).isoformat()
+    report = {"v": 2, "date": today.isoformat(), "lookback_days": days, "window": [start, end], "errors": []}
+
+    camps, terms = [], []
+    try:
+        from scripts.money_report import _ads_client
+        c = _ads_client(config)
+        svc = c._client.get_service("GoogleAdsService")
+        for r in svc.search(customer_id=c.customer_id, query=f"""
+                SELECT campaign.name, campaign.status, campaign.advertising_channel_type,
+                       campaign_budget.amount_micros, metrics.cost_micros, metrics.clicks,
+                       metrics.conversions, metrics.conversions_value
+                FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}'"""):
+            if not r.metrics.cost_micros and not r.metrics.clicks:
+                continue
+            camps.append({"campaign": r.campaign.name, "status": r.campaign.status.name,
+                          "type": r.campaign.advertising_channel_type.name,
+                          "budget": round(r.campaign_budget.amount_micros / 1e6, 2),
+                          "cost": r.metrics.cost_micros / 1e6, "clicks": r.metrics.clicks,
+                          "conversions": round(r.metrics.conversions, 1), "value": r.metrics.conversions_value})
+        for r in svc.search(customer_id=c.customer_id, query=f"""
+                SELECT search_term_view.search_term, campaign.name, metrics.cost_micros, metrics.clicks,
+                       metrics.conversions
+                FROM search_term_view WHERE segments.date BETWEEN '{start}' AND '{end}'"""):
+            terms.append({"term": r.search_term_view.search_term, "campaign": r.campaign.name,
+                          "cost": r.metrics.cost_micros / 1e6, "clicks": r.metrics.clicks,
+                          "conversions": r.metrics.conversions})
     except Exception as e:
-        print(f"paid-search GSC error: {e}")
+        report["errors"].append(f"Google Ads: {str(e)[:300]}")
 
-    # GA4 google/cpc totals (reconciliation + tax) and device split.
-    ga4_cfg = (config.get("data_sources", {}) or {}).get("ga4", {}) or {}
-    ga4_cpc, ga4_devices = {}, {}
+    orders = {}
     try:
-        ga4 = GA4Client(property_id=ga4_cfg.get("property_id", ""),
-                        credentials_path=ga4_cfg.get("credentials_path") or None)
-        ga4_cpc = ga4.get_paid_cpc_totals(days=days)
-        ga4_devices = ga4.get_paid_cpc_by_device(days=days)
+        from src.data_sources.magento_client import MagentoClient
+        orders = MagentoClient().order_revenue(start, (today).isoformat())
     except Exception as e:
-        print(f"paid-search GA4 error: {e}")
+        report["errors"].append(f"Magento orders: {str(e)[:200]}")
 
-    # Page titles for headline ideas + full results for "what to advertise next",
-    # from the latest evaluation (so the recommender works even without Ads connected).
-    page_titles = {}
-    eval_results = []
-    eval_path = DATA_PATH / "latest_evaluation.json"
-    if eval_path.exists():
-        try:
-            with open(eval_path) as f:
-                eval_results = (json.load(f) or {}).get("results", []) or []
-                for r in eval_results:
-                    if r.get("url") and r.get("title"):
-                        page_titles[r["url"]] = r["title"]
-        except (json.JSONDecodeError, OSError):
-            pass
-
-    report = build_paid_search_report(
-        search_term_rows=search_terms, keyword_rows=keyword_rows,
-        existing_keywords=existing_keywords, query_page_rows=query_page_rows,
-        query_positions=query_positions, query_rows=query_page_rows,
-        page_titles=page_titles, ga4_cpc=ga4_cpc, ga4_devices=ga4_devices,
-        config=config, campaign_rows=campaign_rows, results=eval_results)
-
-    report["date"] = today
-    report["lookback_days"] = days
-    report["base_url"] = _site_base_url(config)
-    report["ads_sheet_configured"] = ads.configured()
-    if ads.configured() and ads.last_error:
-        report.setdefault("notes", []).append(ads.last_error)
-
+    gsc_q, gsc_qp = {}, []
     try:
-        with open(PAID_SEARCH_PATH, "w") as f:
-            json.dump(report, f, indent=2)
+        g = (config.get("data_sources", {}) or {}).get("gsc", {}) or {}
+        gsc = GSCClient(site_url=g.get("property_url", ""), credentials_path=g.get("credentials_path") or None)
+        gsc_q = gsc.get_query_data(days=days)
+        gsc_qp = gsc.get_query_page_rows(days=days)
+    except Exception as e:
+        report["errors"].append(f"Search Console: {str(e)[:200]}")
+
+    report["campaigns"] = pl.campaign_table(camps)
+    report["totals"] = pl.totals(report["campaigns"], orders)
+    report["wasted_terms"] = pl.wasted_terms(terms)[:40]
+    report["organic_overlap"] = pl.organic_overlap(terms, gsc_q)[:30]
+    report["keyword_ideas"] = pl.keyword_ideas(gsc_qp, {t["term"].lower() for t in terms})
+    report["search_terms_seen"] = len({t["term"] for t in terms})
+    try:
+        PAID_SEARCH_PATH.write_text(json.dumps(report, indent=1))
     except OSError:
         pass
     return jsonify(report)
