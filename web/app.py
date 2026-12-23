@@ -18035,7 +18035,52 @@ def _ap_mark_change(page, auto_undo):
     _GOV_CHANGES.write_text(json.dumps(log, indent=1))
 
 
+_AP_LOCK = DATA_PATH / "autopilot.lock"
+
+
 def _run_autopilot(today=None):
+    """One autopilot pass, one at a time across all app workers (lock file). Dec 23 2026: three clicks on Run now
+    had started three parallel runs, and nothing showed until the end."""
+    import fcntl
+    from src.analysis import autopilot as ap
+    DATA_PATH.mkdir(parents=True, exist_ok=True)
+    with open(_AP_LOCK, "w") as lf:
+        try:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return "busy"
+        try:
+            _ap_status("running", "starting")
+            return _run_autopilot_locked(today)
+        except Exception as e:
+            st = ap.load_state()
+            ap.log(st, "autopilot", f"Run stopped by an error: {e}", False)
+            ap.save_state(st)
+        finally:
+            _ap_status("idle", "")
+
+
+def _ap_running():
+    """True only while a run really holds the lock (a status file left by a restart doesn't count)."""
+    import fcntl
+    try:
+        with open(_AP_LOCK, "a") as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lf, fcntl.LOCK_UN)
+            return False
+    except OSError:
+        return True
+
+
+def _ap_status(state, phase):
+    try:
+        (DATA_PATH / "autopilot_status.json").write_text(json.dumps(
+            {"state": state, "phase": phase, "at": datetime.now().isoformat(timespec="seconds")}))
+    except Exception:
+        pass
+
+
+def _run_autopilot_locked(today=None):
     """One daily autopilot pass. Safe to call any time: every worker has its own cap and due date."""
     from src.analysis import autopilot as ap
     from src.analysis import seo_loop as sl
@@ -18051,15 +18096,27 @@ def _run_autopilot(today=None):
     done = []
 
     # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
-    for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
-                        ("product_demand", "product_demand.py")):
+    for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
+            _ap_status("running", f"refreshing {script}")
             try:
-                ok, tail = _ap_script(script, timeout=5400)
+                ok, tail = _ap_script(script, timeout=1800)
                 ap.log(st, "refresh", f"{script}: {'ok' if ok else 'FAILED'} {tail}", ok)
             except Exception as e:
                 ap.log(st, "refresh", f"{script} failed: {e}", False)
             st.setdefault("last_run", {})[key] = today.isoformat()
+            ap.save_state(st)
+    if ap.is_due(st, "product_demand", ap.REFRESH_EVERY["product_demand"], today):
+        # The demand plan takes up to an hour: run it as its own process and let today's work use the current plan.
+        import subprocess
+        import sys as _sys
+        root = Path(__file__).parent.parent
+        with open(DATA_PATH / "product_demand_run.log", "w") as out:
+            subprocess.Popen([_sys.executable, str(root / "scripts" / "product_demand.py")], cwd=str(root),
+                             stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        st.setdefault("last_run", {})["product_demand"] = today.isoformat()
+        ap.log(st, "refresh", "Demand plan rebuild started in the background (log: data/product_demand_run.log)")
+        ap.save_state(st)
     if ap.is_due(st, "click_yield", ap.REFRESH_EVERY["click_yield"], today) and not _cy_job["running"]:
         _cy_job.update({"running": True, "phase": "autopilot", "note": ""})
         threading.Thread(target=_cy_refresh_job, args=(90,), daemon=True).start()
@@ -18095,6 +18152,8 @@ def _run_autopilot(today=None):
         sl.save_state(loop)
         ap.log(st, "titles", f"SEO Loop {'on (auto)' if want else 'off'}")
 
+    ap.save_state(st)
+    _ap_status("running", "content")
     # 4) CONTENT: one category intro + FAQ a week, published only if it passed every check untouched.
     if W.get("content") and "intro_faq" not in paused and ap.is_due(st, "content", ap.CONTENT_EVERY_DAYS, today):
         st.setdefault("last_run", {})["content"] = today.isoformat()
@@ -18119,6 +18178,8 @@ def _run_autopilot(today=None):
             else:
                 ap.log(st, "content", f"Publishing {d['page']} failed: {res.get('error')}", False)
 
+    ap.save_state(st)
+    _ap_status("running", "links")
     # 5) LINKS: one category page a day gets links to its articles / sub-categories.
     if W.get("links") and "links" not in paused and ap.is_due(st, "links", 1, today):
         st.setdefault("last_run", {})["links"] = today.isoformat()
@@ -18170,7 +18231,19 @@ def api_autopilot():
     from src.analysis import seo_loop as sl
     st = ap.load_state()
     loop = sl.load_state()
-    return jsonify({"state": st, "env_off": os.environ.get("GOVERNOR_AUTOPILOT", "on").lower() in ("off", "0", "false", "no"),
+    try:
+        status = json.loads((DATA_PATH / "autopilot_status.json").read_text())
+    except Exception:
+        status = {"state": "idle"}
+    if status.get("state") == "running" and not _ap_running():
+        started = status.get("at") or ""
+        try:
+            fresh = (datetime.now() - datetime.fromisoformat(started)).total_seconds() < 120
+        except ValueError:
+            fresh = False
+        if not fresh:              # left behind by a restart: nothing is running
+            status = {"state": "idle"}
+    return jsonify({"state": st, "status": status, "env_off": os.environ.get("GOVERNOR_AUTOPILOT", "on").lower() in ("off", "0", "false", "no"),
                     "loop": {"settings": loop.get("settings"),
                              "experiments": [{k: e.get(k) for k in ("id", "url", "status", "check_at", "applied_at")}
                                              for e in (loop.get("experiments") or [])[-20:]]}})
@@ -18201,6 +18274,9 @@ def api_autopilot_undo():
 
 @app.route("/api/autopilot/run", methods=["POST"])
 def api_autopilot_run():
+    if _ap_running():
+        return jsonify({"error": "A run is already going. Watch the log; no need to click again."}), 400
+    _ap_status("running", "starting")
     threading.Thread(target=_run_autopilot, daemon=True).start()
     return jsonify({"success": True})
 

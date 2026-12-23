@@ -46,3 +46,14 @@ def test_autopilot_runs_with_everything_off(monkeypatch, tmp_path):
     monkeypatch.setenv("GOVERNOR_AUTOPILOT", "off")
     app_mod._run_autopilot(date(2026, 12, 23))     # kill switch: returns without touching anything
     assert not (tmp_path / "ap.json").exists()
+
+
+def test_second_run_is_refused_while_one_holds_the_lock(tmp_path, monkeypatch):
+    import fcntl
+    import web.app as app_mod
+    monkeypatch.setattr(app_mod, "_AP_LOCK", tmp_path / "ap.lock")
+    with open(tmp_path / "ap.lock", "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        assert app_mod._ap_running() is True
+        assert app_mod._run_autopilot(date(2026, 12, 23)) == "busy"
+    assert app_mod._ap_running() is False
