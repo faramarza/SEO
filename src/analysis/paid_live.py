@@ -75,6 +75,8 @@ def keyword_ideas(query_pages: list, ad_terms: set, min_clicks: int = MIN_KW_CLI
     agg = {}
     for r in query_pages:
         q = (r.get("query") or "").lower().strip()
+        if "/blog/" in (r.get("page") or ""):     # Dec 23 2026: blog readers (dance games...) are not buyers
+            continue
         if not real_query(q) or q in ad_terms:
             continue
         a = agg.setdefault(q, {"query": q, "clicks": 0, "impressions": 0, "page": r.get("page", ""), "_best": 0})

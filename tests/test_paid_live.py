@@ -33,3 +33,9 @@ def test_keyword_ideas_drop_junk():
             {"query": "wooden name puzzle", "clicks": 1}]
     ideas = pl.keyword_ideas(rows, ad_terms={"name train"})
     assert [i["query"] for i in ideas] == ["personalized wooden stools"]
+
+
+def test_keyword_ideas_skip_blog_pages():
+    rows = [{"query": "dance games for kids", "clicks": 9, "page": "https://x.com/blog/51-dance"},
+            {"query": "wooden name puzzle", "clicks": 7, "page": "https://x.com/wooden-name-puzzles.html"}]
+    assert [i["query"] for i in pl.keyword_ideas(rows, set())] == ["wooden name puzzle"]
