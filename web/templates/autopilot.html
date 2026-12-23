@@ -53,7 +53,7 @@ async function runNow(b){ b.disabled=true; const r=await post('/api/autopilot/ru
 async function undo(idx,b){
   if(!confirm('Undo this change on the live site?')) return;
   b.disabled=true; const r=await post('/api/autopilot/undo',{undo:AP.state.log[idx].undo});
-  if(r.error) alert(r.error); else b.textContent='Undone';
+  if(r.error){ alert(r.error); b.disabled=false; } else { b.textContent='Undone'; if(r.note) alert(r.note); }
 }
 load();
 </script>

@@ -18332,6 +18332,9 @@ def api_autopilot_undo():
     if u.get("endpoint") not in ("/api/page-content/undo", "/api/interlink/revert"):
         return jsonify({"error": "Not an autopilot undo."}), 400
     res = _ap_internal("POST", u["endpoint"], u.get("payload"))
+    if not res.get("success") and "nothing to revert" in (res.get("error") or "").lower():
+        # Already gone from the live page (Dec 23 2026: the links were removed but the record stayed): record it.
+        res = {"success": True, "note": "Already removed from the live page; recorded as undone."}
     if res.get("success"):
         log = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
         for c in log:
