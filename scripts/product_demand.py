@@ -752,7 +752,13 @@ def open_line(kind, name, sku="", scope="alphabettrains"):
     return f'Open: Catalog > Products > search "{name}" > open it (Scope: {scope})'
 
 
-DONE_LINE = 'Done: run bin/magento cache:flush, then click "I did it".'
+def end_of_post_line(paste):
+    """'See our <a ...>x</a>.' -> '<p>See our <a ...>x</a>.</p>' (one complete paragraph). Pure."""
+    t = (paste or "").strip()
+    return t if t.lower().startswith("<p") else f"<p>{t}</p>"
+
+
+DONE_LINE = 'Done: System > Cache Management > Flush Magento Cache, then click "I did it".'
 
 
 def how_steps(g, posts):
@@ -809,7 +815,12 @@ def how_steps(g, posts):
             steps += [head + open_line("category", s_["post"], scope=scope),
                       "Go to: Content > Description > Show / Hide Editor"]
         else:
-            steps.append(head + open_line("post", s_["post"]))
+            # Blog posts: paste one complete line at the END of the post (Frank's rule: no find-and-insert;
+            # this is the way the Dec 11 blog links were added and verified).
+            steps += [head + open_line("post", s_["post"]),
+                      f"Paste at the very end of the post (HTML view): {end_of_post_line(s_['paste'])}",
+                      "Save."]
+            continue
         steps += [f"Find (Ctrl+F): {s_['find']}",
                   f"Paste right after it (type one space first): {s_['paste'].strip()}",
                   "Save."]

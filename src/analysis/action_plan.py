@@ -360,6 +360,28 @@ def _from_striking(striking, out):
             r.get("asset_type","other"), r.get("query","")))
 
 
+def _modern_steps(steps):
+    """Saved plans keep old step text. Dec 23 2026 (Frank): blog links are pasted as one complete line at the
+    END of the post (no find-and-insert), and the cache is flushed from the admin, not the command line."""
+    import re as _re
+    out, i = [], 0
+    while i < len(steps):
+        x = str(steps[i])
+        nxt = str(steps[i + 1]) if i + 1 < len(steps) else ""
+        prev = out[-1] if out else ""
+        if x.startswith("Find (Ctrl+F):") and nxt.startswith("Paste right after it") and "blog admin" in prev:
+            paste = nxt.split(":", 1)[1].strip()
+            out.append("Paste at the very end of the post (HTML view): " +
+                       (paste if paste.lower().startswith("<p") else f"<p>{paste}</p>"))
+            i += 2
+            continue
+        x = _re.sub(r"Done: run bin/magento cache:flush, then click", "Done: System > Cache Management > "
+                    "Flush Magento Cache, then click", x)
+        out.append(x)
+        i += 1
+    return out
+
+
 def _from_product_demand(out, path=None, max_age_days=45):
     """Pages from scripts/product_demand.py: searches people make for products you
     sell (Google-verified kids/classroom intent, price-checked), grouped by the page
@@ -381,7 +403,7 @@ def _from_product_demand(out, path=None, max_age_days=45):
             continue
         top = dict(s[0], search=g.get("phrase") or s[0]["search"])
         # The card shows only what to do. The searches go in the "why" line.
-        steps = list(g.get("how") or []) or [g.get("step", "")]
+        steps = _modern_steps(list(g.get("how") or []) or [g.get("step", "")])
         name = g.get("page_name") or top["search"]
         if g.get("action") == "retitle":
             # Saved plans keep their old title text; re-suggest it with today's rules
@@ -405,7 +427,7 @@ def _from_product_demand(out, path=None, max_age_days=45):
         out.append(_task(
             "demand", url, title, steps,
             "; ".join(f"\"{x['search']}\" {x['volume']:,}/mo" + (f" (you #{x['you']:.0f})" if x.get("you") else "")
-                      for x in s[:3]) + f". About ${g.get('value', 0):,.0f}/mo profit at #3.",
+                      for x in s[:3]) + f". Up to ${g.get('value', 0):,.0f}/mo profit IF this page reaches Google #3 (a ceiling, not a forecast).",
             g.get("value", 0), sum(x["volume"] for x in s),
             {"type": "query_position", "url": url, "query": top["search"]},
             {"position": top.get("you")}, "category" if g.get("kind") == "category" else "product",

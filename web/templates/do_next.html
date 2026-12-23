@@ -480,7 +480,9 @@ function activeCard(t, pos, total){
     const domId='dv-'+dnKeyId(t.dedup_key);
     const cached=DN_DELIV[t.dedup_key];
     const isExternal=(cat==='winnable'||cat==='striking')&&_leverIsExternal(t);
-    const val = t.expected_value>0 ? `worth ~$${Math.round(t.expected_value).toLocaleString()}/mo`
+    const val = t.expected_value>0 ? (cat==='demand'
+          ? `up to ~$${Math.round(t.expected_value).toLocaleString()}/mo if it reaches Google #3`
+          : `worth ~$${Math.round(t.expected_value).toLocaleString()}/mo`)
         : (t.reach? `~${(t.reach).toLocaleString()} Google views up for grabs` : '');
 
     // The ONE "do it" block — plain, self-contained.

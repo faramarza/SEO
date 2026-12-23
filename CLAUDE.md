@@ -63,6 +63,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Start Here FIXED: blog link jobs now say "Paste at the very end of the post (HTML view): <p>...</p>"
+  (no Find/paste-after, Frank's rule; old saved plans are rewritten on read), cache flush via admin not bin/magento,
+  and demand-task dollars read "up to $X/mo if it reaches Google #3" (a ceiling: volume x 10% CTR x conv x price x
+  margin), not "worth". Flagged, not changed: toy-chest links from Montessori-activity posts are a weak topical fit.
 - 2026-12-23 Grow Sales FIXED (Frank reviews Governor page by page: "my eyes on the site"): every GA4 query now starts
   no earlier than Dec 11 2026 (ga4_client.clean_start, env GA4_CLEAN_FROM; self-expiring after 28 days); funnel pulled
   fresh and shown with its window and a Magento check (GA4 buyers vs Magento orders, same days); stale cookie text and
