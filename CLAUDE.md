@@ -67,6 +67,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 MISTAKE: Claude told Frank to have Kishan add product schema (copied from the seocrawl.ai report's generic
+  advice, unchecked). Live check: product pages already carry full Product schema (Offer, AggregateRating, 26 Reviews,
+  Brand, shipping details, return policy, BreadcrumbList, FAQPage). Also CANCELLED 'Kishan to remove the units-in-stock
+  line': Frank keeps it; since the vendor-file-is-the-whole-truth fix (Dec 21) the quantities come from real files
+  (no CfK 2000 placeholders), so the line is accurate. Do not raise either again.
 - 2026-12-23 AUTOPILOT FIRST RUN (00:05): refresh ok (money report: 37 orders, $2,638.69, $779.46 profit before ads),
   Montessori Mirrors skipped (CMS block), 8 links added on /montessori-toys.html (verified live). Fixes after it: links
   from shopping pages go only to articles about things we sell (it had linked 'Is Montessori Schooling Bad', quotes,
