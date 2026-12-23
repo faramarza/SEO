@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 FIRST REAL Paid Search read (Nov 22-Dec 21): spend $1,041, Magento 151 orders / $10,946 (9.5% of sales,
+  $7/order); Ads claims 77 conversions (~half of orders: tracking still undercounts, so Ads ROAS is understated).
+  Name Trains PMAX-Real $829, ROAS 5.37 (Ads); Montessori PMAX $200, ROAS 4.0; Carpets _PMAX spent only $11 in 30 days
+  on a $10/day budget (barely serving: cause unknown, check in January before the rebuild). All campaigns PMax, so no
+  search-term data.
 - 2026-12-23 Paid Search page REBUILT on real data (Frank: fix): Google Ads API directly (campaigns 30d, search terms),
   Magento orders (spend per order, tracking-gap warning), Search Console (organic #1-2 overlap, keyword ideas with junk
   filtered). GA4 and the dead Ads-Sheet export removed. src/analysis/paid_live.py, /api/paid-search v2. Read-only.
