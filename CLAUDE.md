@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Click Yield FIXED: data was from Sep 18 (page now warns when >14 days old: Refresh from GSC first);
+  /blog/post/ duplicate addresses listed as separate pages and as link sources (even for themselves): merged;
+  retitles that drop the page's own words ('Montessori Toys for Independence' -> 'Best Toys for Building
+  Independence') no longer suggested, and its Apply-to-Magento button goes with it; quoted queries ('"dog dna star
+  stool" puzzle') ignored. Real 1-year-old category URL: /montessori-toys-for-1-year-olds.html (pos 17.5).
 - 2026-12-23 Opportunities queue (Setup > Opportunities) FIXED: Est. Value used one 3% purchase rate for every page, so
   blog posts (dance games $152, busy board $71...) ranked like money pages. Blog clicks now valued at 0.3%
   (profit_model.blog_purchase_rate; ESTIMATE from ~5-7 organic purchases/mo vs ~1,000 organic clicks/mo, re-measure in

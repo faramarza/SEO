@@ -248,6 +248,9 @@ function cyRender(cy){
     return;
   }
   gen.textContent = cy.generated_at ? `Generated ${cy.generated_at.replace('T',' ')} · last ${cy.days} days` : '';
+  if(cy.generated_at && (Date.now()-new Date(cy.generated_at))/864e5 > 14){
+    gen.textContent += ` · ⚠️ ${Math.round((Date.now()-new Date(cy.generated_at))/864e5)} days old: positions have moved since. Click Refresh from GSC before acting.`;
+    gen.style.color = '#b45309'; }
   el.innerHTML = cyTiles(cy) + cyWinnable(cy);
 }
 

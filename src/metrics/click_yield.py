@@ -118,6 +118,8 @@ def _is_junk_query(query: str, self_forms: set) -> bool:
         return True
     if _OPERATOR_RE.search(ql) or _URLISH_RE.search(ql):
         return True
+    if '"' in ql or "\u201c" in ql:   # Dec 23 2026: '"dog dna star stool" puzzle' was offered as a new title
+        return True
     return any(f in ql for f in self_forms)
 
 
@@ -160,6 +162,13 @@ def _title_rewrite(query: str, current_title: str) -> Optional[str]:
     # force a rewrite, and "problem-solving" == "problem solving").
     if cur and not (_tokens(q) - _tokens(cur)):
         return None
+    # Dec 23 2026: "Montessori Toys for Independence" was to become "Best Toys for Building Independence",
+    # throwing away "Montessori", the word the page is about. Never suggest a title that drops any
+    # of the current title's own key words (brand tail after | or - ignored); links are the fix then.
+    if cur:
+        core = re.split(r"\s+[|\-\u2013]\s+", cur)[0]
+        if _tokens(core) - _tokens(q):
+            return None
     natural = _title_case(q)
     if len(natural) <= MAX_TITLE:
         return natural
@@ -229,6 +238,22 @@ def compute_click_yield(config: dict, days: int = 90, max_winnable: Optional[int
                        if p.get("clicks", 0) == 0 and p.get("impressions", 0) >= RANKING_MIN_IMPR]
     barely = [u for u, p in pages.items()
               if p.get("clicks", 0) == 0 and 1 <= p.get("impressions", 0) < RANKING_MIN_IMPR]
+
+    # Dec 23 2026: /blog/post/<x> is an old address that 301s to /blog/<x>. Merge them so the same post is not
+    # listed twice and never suggested as a link source for itself.
+    def _canon(u):
+        return re.sub(r"/blog/post/", "/blog/", u or "")
+    merged = {}
+    for u, p in pages.items():
+        cu = _canon(u)
+        if cu not in merged:
+            merged[cu] = {**p, "queries": list(p.get("queries", []))}
+        else:
+            m = merged[cu]
+            m["clicks"] = m.get("clicks", 0) + p.get("clicks", 0)
+            m["impressions"] = m.get("impressions", 0) + p.get("impressions", 0)
+            m["queries"] += p.get("queries", [])
+    pages = merged
 
     # topical-overlap index for internal-link sourcing (crawl-free)
     src_index = {u: set().union(*[_tokens(q["query"]) for q in p.get("queries", [])] or [set()])
