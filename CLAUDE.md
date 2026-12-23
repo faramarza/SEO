@@ -63,6 +63,10 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 ROOT CAUSE FIXED (Frank: why did the tool even suggest the toy-chest links?): find_link_sources treated
+  "box" as "chest" (a sensory box matched) and one matching sentence was enough. Now the product must be named for
+  real (own word or real phrase like toy box/toy chest) and a blog post must be ABOUT it (named in the title or 2+
+  times). Category pages exempt. Takes effect when scripts/product_demand.py next rebuilds the plan.
 - 2026-12-23 Start Here FIXED: blog link jobs now say "Paste at the very end of the post (HTML view): <p>...</p>"
   (no Find/paste-after, Frank's rule; old saved plans are rewritten on read), cache flush via admin not bin/magento,
   and demand-task dollars read "up to $X/mo if it reaches Google #3" (a ceiling: volume x 10% CTR x conv x price x

@@ -37,7 +37,8 @@ def test_plan_feeds_governor(tmp_path):
 def test_how_steps_are_concrete():
     from scripts.product_demand import how_steps, suggest_title, find_link_sources
     posts = [{"name": "Circle Time Activities", "url_key": "circle-time",
-              "content": "<p>A good classroom rug defines the space for circle time with young children.</p>"},
+              "content": "<p>A good classroom rug defines the space for circle time with young children.</p>"
+                         "<p>Seating rugs give every child a spot.</p>"},   # Dec 23: post must name the product 2+ times
              {"name": "Already Links", "url_key": "x",
               "content": '<p>See our <a href="/classroom-rugs.html">classroom rugs</a> for circle time.</p>'}]
     src = find_link_sources(posts, "/classroom-rugs.html", "classroom rug")
@@ -103,3 +104,15 @@ def test_saved_retitle_cards_get_todays_title(tmp_path):
     out = []
     _from_product_demand(out, p)
     assert out[0]["steps"][1].endswith("Replace the text with: Montessori Educational Toy for Kids")
+
+
+def test_link_sources_need_a_post_about_the_product():
+    # Dec 23 2026: toy-chest links were proposed in Montessori-activity posts ("the box" = a sensory box)
+    from scripts.product_demand import find_link_sources
+    posts = [{"name": "Six Activities to Aid Your Child's Sensory Skills Development",
+              "content": "<p>Let them feel the textures of things in the box.</p>"},
+             {"name": "Montessori activities by Age", "content": "<p>Rotate items weekly to maintain curiosity, keep toys in a basket.</p>"},
+             {"name": "How to Organize a Playroom",
+              "content": "<p>A wooden toy chest keeps blocks off the floor.</p><p>Pick a toy chest with a safety hinge.</p>"}]
+    src = find_link_sources(posts, "/personalized-toy-chest.html", "wooden toy chest")
+    assert [s["post"] for s in src] == ["How to Organize a Playroom"]

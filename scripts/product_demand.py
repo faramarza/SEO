@@ -655,6 +655,19 @@ def paragraph_spots(html):
     return out
 
 
+# Real product phrases per product word. A bare synonym is not enough ("box" alone is often a sensory
+# box or a shipping box, not a toy chest).
+PRODUCT_PHRASES = {"chest": r"(?:toy|storage|wooden|personali[sz]ed)\s+(?:chests?|box(?:es)?)|\bchests?\b",
+                   "rug": r"\brugs?\b|\bcarpets?\b"}
+
+
+def product_rx(head):
+    """Regex that finds the product itself in text (singular or plural). Pure."""
+    key = SYN.get(head, plural_key(head))
+    pat = PRODUCT_PHRASES.get(key) or rf"\b{re.escape(head)}(?:s|es)?\b"
+    return re.compile(pat, re.I)
+
+
 def find_link_sources(posts, page_url, search, n=3, anchors=None):
     """Blog posts and category descriptions with a paragraph that talks about the
     product and has no link yet: where to put the link and what to paste.
@@ -664,16 +677,27 @@ def find_link_sources(posts, page_url, search, n=3, anchors=None):
     # share a word like "playroom".
     hk = head_kind(search)
     must = {SYN.get(hk, plural_key(hk))} if hk else set()
+    # Dec 23 2026 (Frank): toy-chest links were suggested in Montessori-activity posts because "box"
+    # (a sensory box) counted as "chest" and one matching sentence was enough. Now the product must be
+    # named for real (its own word, or a real product phrase), and the post must be about it: named in
+    # the post title or at least twice in the post.
+    prod_rx = product_rx(hk) if hk else None
     out = []
     for p in posts:
         html = p.get("content") or ""
         if page_url and page_url in html:
             continue   # already links to the page
+        if prod_rx is not None and p.get("kind", "post") == "post":   # category pages are product pages already
+            plain = re.sub(r"<[^>]+>", " ", html)
+            if not (prod_rx.search(p.get("name") or "") or len(prod_rx.findall(plain)) >= 2):
+                continue   # the post is not about this product
         best = None
         for text, find in paragraph_spots(html):
             st = norm_tokens(text)
             if must and not (must & st):
                 continue
+            if prod_rx is not None and not prod_rx.search(text):
+                continue   # a loose synonym ("box") is not the product
             hits = sum(1 for w in words if w in st)
             if hits and (best is None or hits > best[0]):
                 best = (hits, find)
