@@ -699,6 +699,12 @@ def _coverage_for_family(fam: dict) -> dict:
     spokes_total = lh.get("spokes_total", 0)
     both = min(lh.get("spokes_linking_to_hub", 0), lh.get("hub_links_to_spokes", 0))
     link = round((both / spokes_total) * 25) if spokes_total else 0
+    # Dec 23 2026: a category reaches its products through its product grid, so (as in the interlink plan) a
+    # category hub is judged on its articles and sub-categories, not on hand links to hundreds of products.
+    sp = [x for x in fam.get("spokes", []) if x.get("asset_type") != "product"]
+    if hub and hub.get("asset_type") == "category" and fam.get("spokes") is not None:
+        ok = sum(1 for x in sp if x.get("links_to_hub") and x.get("linked_from_hub"))
+        link = round(ok / len(sp) * 25) if sp else 25
 
     # Orphan-free.
     orphans = len(lh.get("orphan_spokes", []))
@@ -737,6 +743,40 @@ def _keyword_family(keyword: str, matchers: list):
     return best if best_score >= 0.5 else None
 
 
+_KW_SYN = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "newborn": "infant",
+           "olds": "old", "preschooler": "preschool", "preschoolers": "preschool", "toddlers": "toddler"}
+_KW_STOP = {"for", "the", "a", "an", "of", "and", "to", "in", "at", "with", "best", "kid", "kids", "child", "children",
+            "guide", "complete"}
+
+
+def _kw_sig(text: str) -> frozenset:
+    """Intent signature of a search or page name: lower words, numbers spelled the same way, light synonyms,
+    stop words out, singular. 'montessori toys for one year olds' == 'montessori toys for 1 year old'."""
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", (text or "").lower()):
+        w = _KW_SYN.get(w, w)
+        if w in _KW_STOP:
+            continue
+        out.add(_singular(w))
+    return frozenset(out)
+
+
+def _existing_page_for(keyword: str, pages: list):
+    """A page whose own name/URL already holds every word of the search (it targets it), or None."""
+    sig = _kw_sig(keyword)
+    if not sig:
+        return None
+    best = None
+    for p in pages:
+        pm = p.get("page_metadata", {}) or {}
+        have = _kw_sig(_slug_phrase(p.get("url", "")) + " " + (pm.get("h1") or pm.get("title") or ""))
+        if sig <= have:
+            imp = _impr(p)
+            if best is None or imp > best[1]:
+                best = (p, imp)
+    return best[0] if best else None
+
+
 def build_topic_plan(results: list, product_families: list,
                      gap_articles: list = None, ramp: list = None) -> dict:
     """Phase 3: per-family coverage scorecard + the topic gaps to close + a ramped
@@ -753,6 +793,8 @@ def build_topic_plan(results: list, product_families: list,
     cmap = build_cluster_map(results, product_families)
     matchers = _family_matchers(product_families)
     gap_articles = gap_articles or []
+    live_pages = [r for r in (results or []) if r.get("url") and not _nontopical(r.get("url", ""))
+                  and not _STALE_URL.search(r.get("url", ""))]
 
     # Map each content-gap article onto a family (by its primary keyword).
     by_family_articles: dict = defaultdict(list)
@@ -785,10 +827,22 @@ def build_topic_plan(results: list, product_families: list,
         # Dedup by signature and cap so a single family doesn't swamp the plan.
         seen_sig = set()
         for a in sorted(arts, key=lambda x: -(x.get("total_volume") or 0)):
-            sig = frozenset(_sing_set(_distinctive(a.get("primary_keyword", ""))))
+            sig = _kw_sig(a.get("primary_keyword", ""))
             if not sig or sig in seen_sig:
                 continue
             seen_sig.add(sig)
+            # Dec 23 2026: "Write Montessori toys for 1 year old" was proposed while the category
+            # /montessori-toys-for-1-year-old exists; a new post would compete with our own page. Point at it.
+            have = _existing_page_for(a.get("primary_keyword", ""), live_pages)
+            if have:
+                pm = have.get("page_metadata", {}) or {}
+                gaps.append({"type": "existing", "priority": "normal",
+                             "primary_keyword": a.get("primary_keyword"), "volume": a.get("total_volume"),
+                             "url": have.get("url"),
+                             "what": f"Already covered by your page “{(pm.get('h1') or pm.get('title') or have.get('url'))}”"
+                                     f" ({have.get('url')}). Don't write a new article for “{a.get('primary_keyword')}”;"
+                                     f" a second page would compete with it."})
+                continue
             gaps.append({
                 "type": "article", "priority": "normal",
                 "primary_keyword": a.get("primary_keyword"),

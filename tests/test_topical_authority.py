@@ -213,7 +213,9 @@ def test_topic_gaps_use_real_articles_and_flag_thin():
     s = _store()
     # One real content-gap article for name trains, one unmappable.
     gap_articles = [
-        {"primary_keyword": "name train letter recognition", "title": "Do Name Trains Teach Letters?",
+        {"primary_keyword": "name train letter recognition", "title": "Letter Recognition With Name Trains",
+         "total_volume": 300, "word_count_target": 1200, "outline": [], "supporting_keywords": []},
+        {"primary_keyword": "name train birthday gift", "title": "Do Name Trains Teach Letters?",
          "total_volume": 400, "word_count_target": 1200, "outline": ["Intro", "How"],
          "supporting_keywords": ["name train benefits"]},
         {"primary_keyword": "montessori floor bed", "title": "Floor Bed Guide",
@@ -225,6 +227,10 @@ def test_topic_gaps_use_real_articles_and_flag_thin():
     # The mappable article attaches to name trains as a concrete article gap.
     nt_articles = [g for g in fams["name trains"]["gaps"] if g["type"] == "article"]
     assert any("Name Trains" in (g.get("title") or "") for g in nt_articles)
+    # Dec 23 2026: a search an existing page already targets is NOT a new article (it would compete with it).
+    assert not any(g.get("primary_keyword") == "name train letter recognition" for g in nt_articles)
+    assert any(g["type"] == "existing" and g["primary_keyword"] == "name train letter recognition"
+               for g in fams["name trains"]["gaps"])
 
     # Step stools (no pillar? it has a category hub) is thin on depth → a research
     # pointer appears (no fabricated article title).
