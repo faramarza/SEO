@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Money This Week SEO grading FIXED: link changes are graded on the page they point to (#1b and #6 were
+  graded on the linking page / had none); "newly showing" counts as WORKED only inside the top 20 (#5 at #25.9 was
+  WORKED); grades re-run under GRADE_VERSION 2. Learning: prior 3 each side and no ranking effect below 5 grades per
+  kind (3 holiday-season grades had halved "products added" and "links"). Awin export is 29 days old: upload a fresh
+  one before approving. Profit and ads-vs-orders sections checked: Magento/Ads based, fine.
 - 2026-12-23 Governor FILE OWNERSHIP: Discard failed with PermissionError on data/page_drafts/*.json: the web app (systemd
   seo, non-root User) can't write files that root-run jobs created (cron/weekly_drafts, scripts run by hand as root).
   Fix now: sudo chown -R $(systemctl show seo -p User --value): /var/www/seo/data (repeat after root runs). January:

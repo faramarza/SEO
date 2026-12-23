@@ -33,7 +33,21 @@ def test_grade_verdicts():
 
 def test_due_and_alerts():
     entries = [{"id": "1", "check": "2026-12-22"}, {"id": "2", "check": "2026-12-01"}, {"id": "3", "check": "2026-11-01"}]
-    assert [x["id"] for x in sc.due_entries(entries, {"3": {}}, date(2026, 12, 2))] == ["2"]
+    assert [x["id"] for x in sc.due_entries(entries, {"3": {"v": sc.GRADE_VERSION}}, date(2026, 12, 2))] == ["2"]
+    # graded under an older rule -> graded again
+    assert [x["id"] for x in sc.due_entries(entries, {"3": {}}, date(2026, 12, 2))] == ["2", "3"]
+
+
+def test_link_change_graded_on_its_target_and_page3_not_worked():
+    log = ("| # | Date | Page | Change | Target | Base | Check |\n|---|---|---|---|---|---|---|\n"
+           "| 1b | 2026-11-10 | /nursery-decor.html | link \"personalized name puzzles\" -> /wooden-name-puzzles.html "
+           "| (supports #1) | | 2026-12-22 |\n")
+    e = sc.parse_change_log(log)[0]
+    assert e["pages"] == ["/wooden-name-puzzles.html"]
+    row = lambda p, q, pos, imp, c: {"page": p, "query": q, "position": pos, "impressions": imp, "clicks": c}
+    e2 = {"pages": ["/kids-tables.html"], "queries": ["classroom tables"]}
+    assert sc.grade(e2, [], [row("/kids-tables.html", "classroom tables", 25.9, 50, 0)])["verdict"] == "UNCLEAR"
+    assert sc.grade(e2, [], [row("/kids-tables.html", "classroom tables", 12.0, 50, 1)])["verdict"] == "WORKED"
     rep = {"ads": {"spend": 100.0, "profit_before_ads": 60.0, "net": -40.0, "roas": 2.4}}
     assert "pause" in sc.ads_alert(rep)
     assert sc.ads_alert({"ads": {"spend": 100.0, "profit_before_ads": 200, "net": 100, "roas": 5}}) is None

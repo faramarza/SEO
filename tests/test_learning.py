@@ -19,10 +19,13 @@ def test_rates_start_neutral_and_move_with_evidence():
     grades.update({f"r{i}": {"verdict": "DID NOT WORK", "type": "retitle"} for i in range(6)})
     grades["x"] = {"verdict": "NO DATA", "type": "retitle"}
     r = L.rates(grades)
-    assert r["intro_faq"]["rate"] == round(7 / 8, 3) and r["intro_faq"]["factor"] == 1.5
+    # Dec 23 2026: stronger prior (3 each side), factor only from 5 grades on
+    assert r["intro_faq"]["rate"] == round(9 / 12, 3) and r["intro_faq"]["factor"] == 1.5
     assert r["retitle"]["graded"] == 6 and r["retitle"]["factor"] == 0.5
     one = L.rates({"a": {"verdict": "WORKED", "type": "links"}})["links"]
-    assert one["factor"] < 1.5   # one lucky result can't swing it all the way
+    assert one["factor"] == 1.0   # one result changes nothing
+    three_fails = L.rates({str(i): {"verdict": "DID NOT WORK", "type": "assortment"} for i in range(3)})["assortment"]
+    assert three_fails["factor"] == 1.0   # the Dec 23 case: 3 holiday-season grades no longer halve a type
 
 
 def test_start_here_ranking_uses_what_was_learned(monkeypatch):

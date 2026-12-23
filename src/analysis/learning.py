@@ -5,9 +5,10 @@ intro_faq, retitle, links, new_page, assortment (products added or restocked).
 For each type Governor keeps a success rate that starts neutral (50%) and moves with
 every grade, so one lucky result can't swing it:
 
-    rate = (worked + 0.5 x unclear + 1) / (graded + 2)
+    rate = (worked + 0.5 x unclear + 3) / (graded + 6)
 
-and turns it into a ranking factor between 0.5 and 1.5 (rate / 0.5). Start Here
+and turns it into a ranking factor between 0.5 and 1.5 (rate / 0.5), but only once a type has at least
+MIN_GRADED results (Dec 23 2026: 3 grades taken during the Christmas rush had already halved "products added"). Start Here
 multiplies each task's score by the factor for its type, and Page Content does the
 same when choosing pages. With no grades every factor is 1.0: nothing changes until
 there is evidence.
@@ -24,6 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES = ("intro_faq", "retitle", "links", "new_page", "assortment", "other")
+PRIOR = 3          # pseudo-results on each side: one surprise can't swing a factor
+MIN_GRADED = 5     # below this many grades a type keeps factor 1.0
 
 
 def classify(change: str) -> str:
@@ -54,8 +57,9 @@ def rates(grades: dict) -> dict:
         out[k]["worked" if v == "WORKED" else "not" if v == "DID NOT WORK" else "unclear"] += 1
     for k, r in out.items():
         n = r["worked"] + r["not"] + r["unclear"]
-        rate = (r["worked"] + 0.5 * r["unclear"] + 1) / (n + 2)
-        r.update(graded=n, rate=round(rate, 3), factor=round(min(1.5, max(0.5, rate / 0.5)), 2))
+        rate = (r["worked"] + 0.5 * r["unclear"] + PRIOR) / (n + 2 * PRIOR)
+        factor = round(min(1.5, max(0.5, rate / 0.5)), 2) if n >= MIN_GRADED else 1.0
+        r.update(graded=n, rate=round(rate, 3), factor=factor)
     return out
 
 

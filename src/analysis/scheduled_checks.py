@@ -29,6 +29,11 @@ def parse_change_log(text: str) -> list:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[1]) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[6]):
             continue
         pages = re.findall(r"/[a-z0-9][a-z0-9/_-]*\.html", cells[2])
+        # Dec 23 2026: a LINK change helps the page it points to, not the page it sits on (#1b nursery-decor ->
+        # wooden-name-puzzles was graded on nursery-decor and called a failure). Grade the "-> /x.html" targets.
+        targets = re.findall(r"(?:->|\u2192)\s*(/[a-z0-9][a-z0-9/_-]*\.html)", cells[3])
+        if targets and re.search(r"\blinks?\b", cells[3], re.I) and not re.search(r"meta title", cells[3], re.I):
+            pages = list(dict.fromkeys(targets))
         queries = []
         for part in re.split(r";", cells[4]):
             part = re.sub(r"\([^)]*\)", "", part).strip().lower()
@@ -60,8 +65,10 @@ def grade(entry: dict, before_rows: list, after_rows: list, days: int = 28) -> d
     if not a["impressions"] and not b["impressions"]:
         return {"verdict": "NO DATA", "why": "Google showed these pages for none of the target searches", "before": b, "after": a}
     if b["position"] is None:
-        verdict = "WORKED" if a["position"] else "UNCLEAR"
-        why = f"newly showing at #{a['position']}" if a["position"] else "no position before or after"
+        # Dec 23 2026: "newly showing at #25.9" was called WORKED; page 3 brings no clicks.
+        verdict = "WORKED" if a["position"] and a["position"] <= 20 else "UNCLEAR"
+        why = (f"newly showing at #{a['position']}" + ("" if a["position"] <= 20 else " (still past page 2)")
+               if a["position"] else "no position before or after")
     elif a["position"] is None:
         verdict, why = "DID NOT WORK", f"was #{b['position']}, no longer showing"
     else:
@@ -77,9 +84,13 @@ def grade(entry: dict, before_rows: list, after_rows: list, days: int = 28) -> d
     return {"verdict": verdict, "why": why, "before": b, "after": a}
 
 
+GRADE_VERSION = 2   # Dec 23 2026: links graded on their target, page-3 'newly showing' no longer WORKED
+
+
 def due_entries(entries: list, graded: dict, today: date) -> list:
-    """Change log entries whose check date has passed and that are not graded yet. Pure."""
-    return [e for e in entries if e["id"] not in graded
+    """Change log entries whose check date has passed and that are not graded yet (or were graded under an
+    older grading rule). Pure."""
+    return [e for e in entries if (e["id"] not in graded or (graded[e["id"]].get("v") or 1) < GRADE_VERSION)
             and datetime.strptime(e["check"], "%Y-%m-%d").date() <= today]
 
 

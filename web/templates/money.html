@@ -55,7 +55,7 @@ function render(r){
       ${r.monthly.map(m=>`<tr><td>${e(m.month)}</td><td>${$(m.ad_spend)}</td><td>${m.orders}</td><td>${$(m.revenue)}</td><td>${m.sales_per_ad_dollar==null?'-':'$'+m.sales_per_ad_dollar}</td></tr>`).join('')}</table>
       <div class="mw-sub" style="margin-top:6px">From Google Ads and your Magento orders, not GA4, so it can't go blind when tracking breaks. In 2025 and 2026, orders rose and fell with ad spend: judge the budget by this table.</div>`
      :'<div class="mw-sub">Monthly table unavailable (see notes).</div>'}
-    <details style="margin-top:8px"><summary class="mw-sub">This week by GA4 (unreliable while tracking is broken)</summary>${ads}</details></div>
+    <details style="margin-top:8px"><summary class="mw-sub">This week by GA4 (usable since Dec 11; still counts fewer orders than Magento)</summary>${ads}</details></div>
   <div class="mw-card"><div class="mw-h">3. Awin: what to do with pending commissions</div>
     ${aw?`<table class="mw-t"><tr><th>Do</th><th>Order</th><th>Awin ID</th><th>Publisher</th><th>Sale</th><th>Commission</th><th>Why</th></tr>${aw}</table>
      <div class="mw-sub" style="margin-top:6px">Do it in Awin: Commission > Validate Pending Transactions, tick Approve or Decline, click Apply. Awin export from ${e(r.awin_file_date||'-')}.</div>`
@@ -72,7 +72,7 @@ function render(r){
       ${Object.entries(r.learned).map(([k,v])=>`<tr><td>${e({intro_faq:'Intro + FAQ',retitle:'New title',links:'Internal links',new_page:'New page',assortment:'Products added',other:'Other'}[k]||k)}</td>
         <td>${v.worked}</td><td>${v.not}</td><td>${v.unclear}</td><td>${Math.round(v.rate*100)}%</td>
         <td class="${v.factor>1?'mw-good':v.factor<1?'mw-bad':''}">${v.factor>1?'ranked higher':v.factor<1?'ranked lower':'no change'} (x${v.factor})</td></tr>`).join('')}</table>
-      <div class="mw-sub" style="margin-top:6px">Starts neutral and moves with each graded change, so one result can't swing it. Start Here and Page Content use these to decide what comes first.</div>`
+      <div class="mw-sub" style="margin-top:6px">Starts neutral and changes the ranking only after 5 graded changes of a kind, so a few results (or the Christmas rush) can't swing it. Start Here and Page Content use these to decide what comes first.</div>`
      :'<div class="mw-sub">Nothing learned yet: the first results are graded Dec 21 to 26.</div>'}</div>
   ${(r.notes||[]).length?`<div class="mw-card"><div class="mw-h">Notes</div>${r.notes.map(n=>`<div class="mw-sub">• ${e(n)}</div>`).join('')}</div>`:''}`;
 }

@@ -61,7 +61,7 @@ def grade_seo(today, gsc_rows):
         from src.analysis.learning import classify
         res = sc.grade_with_control(e, before, after, e.get("control")) if e.get("control") else sc.grade(e, before, after)
         g = dict(res, id=e["id"], pages=e["pages"], change=e["change"], type=e.get("type") or classify(e["change"]),
-                 graded=today.isoformat())
+                 graded=today.isoformat(), v=sc.GRADE_VERSION)
         graded[e["id"]] = g
         new.append(g)
     GRADES.write_text(json.dumps(graded, indent=1))
