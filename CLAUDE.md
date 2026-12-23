@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Opportunities queue (Setup > Opportunities) FIXED: Est. Value used one 3% purchase rate for every page, so
+  blog posts (dance games $152, busy board $71...) ranked like money pages. Blog clicks now valued at 0.3%
+  (profit_model.blog_purchase_rate; ESTIMATE from ~5-7 organic purchases/mo vs ~1,000 organic clicks/mo, re-measure in
+  Jan from clean GA4 landing data). Takes effect on the next Run Evaluation. 'Rev' column relabeled 'GA4 Rev*'
+  (undercounts; name-trains showed $164/28d). AI Est. column dates from July: stale.
 - 2026-12-23 Coverage & cadence FIXED (Topic Map tab 3): it scheduled "Write Montessori toys for 1 year old" and "...for
   newborn" as new articles although categories for those searches exist (a post would compete with our own page), and
   listed "one year olds"/"1 year old" and "preschool"/"preschoolers" as separate articles. Now a search an existing page

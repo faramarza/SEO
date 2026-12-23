@@ -89,6 +89,11 @@ class WorkflowConfig:
     # Organic click → purchase conversion rate. Used to monetize incremental
     # clicks consistently across all evaluators (was an inconsistent 0.1/0.5/2x).
     conv_rate: float = 0.03
+    # Dec 23 2026: blog readers rarely buy. Organic search sent ~900-1,100 clicks/month (mostly to blog posts)
+    # but GA4 showed only ~5-7 organic purchases/month (Sep-Oct 2026), so organic converts well under 1% and
+    # blog posts lower still. Valuing a blog click like a product click (3%) put blog posts above money pages.
+    # ESTIMATE from those numbers, not a per-page measurement; re-measure from clean GA4 landing data in Jan.
+    blog_conv_rate: float = 0.003
 
     # Governance — lane-aware confidence thresholds
     # EXPLORATION (additive, reversible): lower bar
@@ -138,6 +143,7 @@ class WorkflowConfig:
             aov=data.get("profit_model", {}).get("aov", 53.19),
             margin=data.get("profit_model", {}).get("gross_margin_low", 0.27),
             conv_rate=data.get("profit_model", {}).get("site_avg_purchase_rate", 0.03),
+            blog_conv_rate=data.get("profit_model", {}).get("blog_purchase_rate", 0.003),
             exploration_confidence_threshold=data.get("governance", {}).get("exploration_confidence_threshold", 0.55),
             preservation_confidence_threshold=data.get("governance", {}).get("preservation_confidence_threshold", 0.75),
             min_confidence_threshold=data.get("governance", {}).get("min_confidence_threshold", 0.55),
@@ -944,6 +950,8 @@ class FullEvaluationWorkflow:
 
         Returns best recommendation after applying learning rules.
         """
+        self._ev_rate = (self.config.blog_conv_rate if asset.asset_type == AssetType.BLOG
+                         else self.config.conv_rate)
         # FIRST: Run constraint detection (new paradigm)
         constraint_result = self.constraint_detector.evaluate(asset, self._assets)
 
@@ -1652,7 +1660,8 @@ class FullEvaluationWorkflow:
         Every candidate that adds/protects clicks uses this so the Est. Value
         column is comparable across action types.
         """
-        return max(0.0, incremental_clicks) * self.config.conv_rate * self.config.aov * self.config.margin
+        rate = getattr(self, "_ev_rate", self.config.conv_rate)
+        return max(0.0, incremental_clicks) * rate * self.config.aov * self.config.margin
 
     def _ev_from_conversions(self, incremental_conversions: float) -> float:
         """Monetize incremental monthly conversions (already click-independent).
