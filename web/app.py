@@ -16578,7 +16578,10 @@ def api_interlink_apply():
             applied.add(tu)
     store[cid]["applied_targets"] = sorted(applied)
     store[cid]["applied_source"] = source_url
-    _il_writes_save(store)
+    try:
+        _il_writes_save(store)
+    except OSError as e:
+        print(f"[Interlink] could not save the revert record for {source_url}: {e}")
     added = li.added_pairs(current, family, links)
     # CONFIRM by reading the saved description straight back from Magento (the
     # database, not the cached storefront) — definitive proof the write stuck,
@@ -16608,7 +16611,17 @@ def api_interlink_revert():
     store = _il_writes_load()
     rec = store.get(cid)
     if not rec:
-        return jsonify({"error": "Nothing to revert — no Governor edit recorded for this page."}), 400
+        # Dec 23 2026: the saved original was missing (its file could not be written), so Undo said "nothing to
+        # revert" while the links were live. Governor's links always sit in their own marked block: remove it.
+        from src.analysis import link_insert as li
+        current = cat.get("description") or ""
+        if li.MARK_START not in current:
+            return jsonify({"error": "Nothing to revert: no Governor links on this page."}), 400
+        try:
+            cat["_write_desc"](li.strip_block(current))
+        except MagentoError as e:
+            return jsonify({"error": f"Magento write failed: {e}"}), 502
+        return jsonify({"success": True, "page_name": cat.get("name", ""), "stripped": True})
     try:
         cat["_write_desc"](rec["original_description"])
     except MagentoError as e:
