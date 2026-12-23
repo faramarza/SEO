@@ -174,6 +174,11 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+    # Frank's rule (Dec 23 2026): nothing about orders, order numbers or money is ever sent automatically. This script
+    # only sends when a person runs it by hand in a terminal; from cron or any background job it refuses.
+    if not sys.stdin.isatty():
+        sys.exit("Refused: order and money communications are sent by hand only (run this in a terminal).")
     try:
         main()
     except Exception as e:

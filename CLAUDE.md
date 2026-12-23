@@ -48,6 +48,10 @@
 - Do not headline anything worth under $100-150/month.
 
 ## How to work (Frank's rule, Dec 10 2026)
+- NO AUTOMATED ORDER OR MONEY COMMUNICATION (Frank, Dec 23 2026). Governor never sends anything about orders, order
+  numbers, refunds or money to anyone (vendors, customers): those are manual. dropship_emails.py and past_buyers.py
+  refuse to run without a terminal (cron/background). ALLOWED automatically: emailing businesses for links and for
+  promotion (outreach, school postcards), with nothing about orders in them.
 - NO ASSUMPTIONS PRESENTED AS FACT (Frank, Dec 17 2026). Before saying who ranks, why, what sells, what a vendor
   does, or how a feature behaves: pull the data (Governor scripts, Search Console, DataForSEO, the live site, the
   code). If the data is not in hand, say "I don't know yet" and get it, or label it clearly as a guess. Never build
