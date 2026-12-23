@@ -63,6 +63,15 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 AUTOPILOT BUILT (Frank: Governor should do SEO/AI-search work itself, no approval, learn from mistakes;
+  never prices/stock). src/analysis/autopilot.py + web _run_autopilot (daily, inside the auto-review tick, after 6am)
+  + page /autopilot (log, per-worker switches, Run now, Undo). Workers: titles = SEO Loop switched to auto (1/day,
+  5/week, 28-day verify, auto-revert); content = 1 category intro+FAQ/week, published only if validate() changed
+  nothing and no new page; links = 1 category page/day, links to articles/sub-categories only. Shared rule: no page
+  changed twice in 21 days. Learning: every change logged in governor_changes.json, graded at 6 weeks, DID NOT WORK
+  auto-undone; a kind with factor <0.75 after 5+ grades is paused. Refresh: scheduled_checks + money_report daily,
+  product_demand + Click Yield weekly, run by the web app user (ends the root-owned-files problem). Kill switch:
+  GOVERNOR_AUTOPILOT=off in .env. Cannot: blog posts (REST refuses), llms.txt/schema in the theme (Kishan).
 - 2026-12-23 Click Yield FIXED: data was from Sep 18 (page now warns when >14 days old: Refresh from GSC first);
   /blog/post/ duplicate addresses listed as separate pages and as link sources (even for themselves): merged;
   retitles that drop the page's own words ('Montessori Toys for Independence' -> 'Best Toys for Building

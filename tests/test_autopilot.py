@@ -1,0 +1,48 @@
+"""Autopilot decisions (Dec 23 2026)."""
+from datetime import date
+
+from src.analysis import autopilot as ap
+
+
+def test_recently_changed_covers_all_workers():
+    ch = [{"date": "2026-12-20", "pages": ["/a.html"], "source_page": "/cat.html"},
+          {"date": "2026-10-01", "pages": ["/old.html"]}]
+    loop = [{"url": "https://alphabet-trains.com/t.html", "status": "applied", "applied_at": "2026-12-15T06:00"}]
+    r = ap.recently_changed(ch, loop, date(2026, 12, 23))
+    assert {"/a.html", "/cat.html", "/t.html"} <= r and "/old.html" not in r
+
+
+def test_link_job_only_category_sources_and_non_product_targets():
+    groups = [{"source_url": "https://x.com/blog/p", "source_type": "blog", "links": [{"target_url": "/c.html", "target_type": "category"}]},
+              {"source_url": "https://x.com/cat.html", "source_type": "category",
+               "links": [{"target_url": "/p.html", "target_type": "product", "anchor": "p"},
+                         {"target_url": "/blog/g", "target_type": "blog", "anchor": "g"}]}]
+    job = ap.pick_link_job(groups, set())
+    assert job["source_url"].endswith("/cat.html") and [l["target_url"] for l in job["links"]] == ["/blog/g"]
+    assert ap.pick_link_job(groups, {"/cat.html"}) is None
+
+
+def test_undo_only_auto_changes_that_failed():
+    ch = [{"id": "G1", "auto": True, "undo": {"endpoint": "/x"}}, {"id": "G2", "auto": True, "undo": {"endpoint": "/x"}},
+          {"id": "G3", "undo": {"endpoint": "/x"}}]
+    grades = {"G1": {"verdict": "DID NOT WORK"}, "G2": {"verdict": "WORKED"}, "G3": {"verdict": "DID NOT WORK"}}
+    assert [c["id"] for c in ap.due_undos(ch, grades)] == ["G1"]
+
+
+def test_content_published_only_when_untouched():
+    assert ap.content_ok({"page": "/kids-chairs.html", "fixes": []})[0]
+    assert not ap.content_ok({"page": "/x.html", "fixes": ["moved out a product"]})[0]
+    assert not ap.content_ok({"page": "/x.html", "create": True, "fixes": []})[0]
+
+
+def test_pause_needs_enough_grades():
+    grades = {str(i): {"verdict": "DID NOT WORK", "type": "links"} for i in range(5)}
+    assert ap.paused_kinds({"links": 0.6, "retitle": 0.6}, grades) == {"links"}
+
+
+def test_autopilot_runs_with_everything_off(monkeypatch, tmp_path):
+    import web.app as app_mod
+    monkeypatch.setattr(ap, "STATE_PATH", tmp_path / "ap.json")
+    monkeypatch.setenv("GOVERNOR_AUTOPILOT", "off")
+    app_mod._run_autopilot(date(2026, 12, 23))     # kill switch: returns without touching anything
+    assert not (tmp_path / "ap.json").exists()

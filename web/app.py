@@ -600,6 +600,11 @@ def _run_autoreview_scheduler():
                 _process_outreach_followups()
                 # SEO loop daily tick: verify due experiments; auto mode also
                 # proposes/applies within its caps. No-op unless enabled.
+                # Autopilot first (it switches the SEO Loop on/off), then the Loop's own daily tick.
+                try:
+                    _run_autopilot()
+                except Exception as _ae:
+                    print(f"[Autopilot] Error: {_ae}")
                 try:
                     _process_seo_loop()
                 except Exception as _le:
@@ -17994,6 +17999,210 @@ def api_duplication_threshold():
     store.setdefault("settings", {})["threshold"] = max(3.0, min(90.0, thr))
     dup.save_store(store)
     return jsonify({"success": True, "threshold": store["settings"]["threshold"]})
+
+
+# ============================================================
+# AUTOPILOT (Dec 23 2026, Frank): SEO / AI-search work done by Governor itself, no approval.
+# Never prices, stock, product status, ads or customer email. See src/analysis/autopilot.py.
+# ============================================================
+
+def _ap_internal(method, url, payload=None):
+    with app.test_client() as c:
+        r = c.open(url, method=method, json=payload, headers={"X-Internal-Token": _INTERNAL_TOKEN})
+        try:
+            return r.get_json() or {}
+        except Exception:
+            return {"error": f"HTTP {r.status_code}"}
+
+
+def _ap_script(name, timeout=3600):
+    import subprocess
+    import sys as _sys
+    root = Path(__file__).parent.parent
+    r = subprocess.run([_sys.executable, str(root / "scripts" / name)], cwd=str(root),
+                       capture_output=True, text=True, timeout=timeout)
+    tail = (r.stdout or r.stderr or "").strip().splitlines()[-1:] or [""]
+    return r.returncode == 0, tail[0][:200]
+
+
+def _ap_mark_change(page, auto_undo):
+    """Tag the newest governor_changes entry for `page` as an autopilot change with its undo."""
+    log = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+    for e in reversed(log):
+        if page in (e.get("pages") or []) and not e.get("auto"):
+            e.update(auto=True, undo=auto_undo)
+            break
+    _GOV_CHANGES.write_text(json.dumps(log, indent=1))
+
+
+def _run_autopilot(today=None):
+    """One daily autopilot pass. Safe to call any time: every worker has its own cap and due date."""
+    from src.analysis import autopilot as ap
+    from src.analysis import seo_loop as sl
+    from src.analysis.learning import factors as _factors
+    from datetime import timedelta
+    if os.environ.get("GOVERNOR_AUTOPILOT", "on").lower() in ("off", "0", "false", "no"):
+        return
+    st = ap.load_state()
+    if not st.get("enabled", True):
+        return
+    today = today or datetime.now().date()
+    W = st.setdefault("workers", {"titles": True, "content": True, "links": True})
+    done = []
+
+    # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
+    for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
+                        ("product_demand", "product_demand.py")):
+        if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
+            try:
+                ok, tail = _ap_script(script, timeout=5400)
+                ap.log(st, "refresh", f"{script}: {'ok' if ok else 'FAILED'} {tail}", ok)
+            except Exception as e:
+                ap.log(st, "refresh", f"{script} failed: {e}", False)
+            st.setdefault("last_run", {})[key] = today.isoformat()
+    if ap.is_due(st, "click_yield", ap.REFRESH_EVERY["click_yield"], today) and not _cy_job["running"]:
+        _cy_job.update({"running": True, "phase": "autopilot", "note": ""})
+        threading.Thread(target=_cy_refresh_job, args=(90,), daemon=True).start()
+        st.setdefault("last_run", {})["click_yield"] = today.isoformat()
+        ap.log(st, "refresh", "Click Yield refresh started")
+
+    changes = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+    try:
+        grades = json.loads((DATA_PATH / "seo_grades.json").read_text())
+    except Exception:
+        grades = {}
+
+    # 2) LEARN: undo what the grades say did not work; pause kinds of change that keep failing.
+    for c in ap.due_undos(changes, grades):
+        res = _ap_internal("POST", c["undo"]["endpoint"], c["undo"].get("payload"))
+        ok = bool(res.get("success"))
+        c["undone"] = today.isoformat() if ok else None
+        ap.log(st, "learn", f"Undid {c.get('change', '')[:80]} on {', '.join(c.get('pages') or [])}: graded DID NOT WORK"
+               + ("" if ok else f" (undo failed: {res.get('error')})"), ok)
+    _GOV_CHANGES.write_text(json.dumps(changes, indent=1))
+    paused = ap.paused_kinds(_factors(), grades)
+    if paused:
+        ap.log(st, "learn", "Paused (evidence says they hurt here): " + ", ".join(sorted(paused)))
+
+    loop = sl.load_state()
+    recent = ap.recently_changed(changes, loop.get("experiments"), today)
+
+    # 3) TITLES: hand the title/meta work to the SEO Loop in auto mode (its own caps, verify and revert).
+    lset = loop.setdefault("settings", {})
+    want = bool(W.get("titles")) and "retitle" not in paused
+    if lset.get("enabled") != want or (want and lset.get("mode") != "auto"):
+        lset.update(enabled=want, mode="auto" if want else lset.get("mode", "shadow"))
+        sl.save_state(loop)
+        ap.log(st, "titles", f"SEO Loop {'on (auto)' if want else 'off'}")
+
+    # 4) CONTENT: one category intro + FAQ a week, published only if it passed every check untouched.
+    if W.get("content") and "intro_faq" not in paused and ap.is_due(st, "content", ap.CONTENT_EVERY_DAYS, today):
+        st.setdefault("last_run", {})["content"] = today.isoformat()
+        try:
+            drafts = page_content_generate_next(limit=1)
+        except Exception as e:
+            drafts = [{"error": str(e)}]
+        for d in drafts:
+            ok, why = ap.content_ok(d)
+            if ok and ap._path(d.get("page")) in recent:
+                ok, why = False, "page changed in the last 3 weeks"
+            if not ok:
+                ap.log(st, "content", f"Draft for {d.get('page') or d.get('key')} left for review: {why}", False)
+                continue
+            res = _ap_internal("POST", "/api/page-content/approve", {"id": d["id"]})
+            if res.get("success"):
+                undo = {"endpoint": "/api/page-content/undo", "payload": {"id": d["id"]}}
+                _ap_mark_change(d["page"], undo)
+                ap.log(st, "content", f"Published intro + FAQ on {d['page']} ({d.get('search')})", True, undo)
+                done.append(f"intro + FAQ on {d['page']}")
+                recent.add(ap._path(d["page"]))
+            else:
+                ap.log(st, "content", f"Publishing {d['page']} failed: {res.get('error')}", False)
+
+    # 5) LINKS: one category page a day gets links to its articles / sub-categories.
+    if W.get("links") and "links" not in paused and ap.is_due(st, "links", 1, today):
+        st.setdefault("last_run", {})["links"] = today.isoformat()
+        try:
+            plan = _ta_interlink_plan()
+            plan = _subtract_applied_interlinks(plan) if plan.get("groups") else plan
+        except Exception as e:
+            plan = {"groups": []}
+            ap.log(st, "links", f"Link plan failed: {e}", False)
+        for _ in range(ap.LINK_PAGES_PER_DAY):
+            job = ap.pick_link_job(plan.get("groups"), recent)
+            if not job:
+                break
+            links = [{"url": l["target_url"], "target_url": l["target_url"], "anchor": l["anchor"]} for l in job["links"]]
+            res = _ap_internal("POST", "/api/interlink/apply",
+                               {"source_url": job["source_url"], "family": job.get("family", ""), "links": links})
+            src = ap._path(job["source_url"])
+            recent.add(src)
+            if res.get("success") and not res.get("no_change"):
+                undo = {"endpoint": "/api/interlink/revert", "payload": {"source_url": job["source_url"]}}
+                log_ = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+                log_.append({"id": f"G{len(log_) + 1}", "date": today.isoformat(),
+                             "check": (today + timedelta(days=42)).isoformat(),
+                             "pages": [ap._path(l["target_url"]) for l in job["links"]], "source_page": src,
+                             "queries": [], "type": "links", "auto": True, "undo": undo,
+                             "change": f"links from {src} -> " + ", ".join(ap._path(l["target_url"]) for l in job["links"])})
+                _GOV_CHANGES.write_text(json.dumps(log_, indent=1))
+                ap.log(st, "links", f"Added {res.get('added_count', len(links))} link(s) on {src}", True, undo)
+                done.append(f"links on {src}")
+            else:
+                ap.log(st, "links", f"No links written on {src}: {res.get('error') or 'nothing new'}", False)
+            plan["groups"] = [g for g in plan.get("groups", []) if ap._path(g.get("source_url")) != src]
+
+    st.setdefault("last_run", {})["autopilot"] = datetime.now().isoformat(timespec="minutes")
+    ap.save_state(st)
+    if done:
+        _save_notification({"type": "autopilot", "severity": "info",
+                            "message": "Governor autopilot today: " + "; ".join(done) + ". Undo any of it on the Autopilot page."})
+
+
+@app.route("/autopilot")
+def autopilot_page():
+    return render_template("autopilot.html")
+
+
+@app.route("/api/autopilot")
+def api_autopilot():
+    from src.analysis import autopilot as ap
+    from src.analysis import seo_loop as sl
+    st = ap.load_state()
+    loop = sl.load_state()
+    return jsonify({"state": st, "env_off": os.environ.get("GOVERNOR_AUTOPILOT", "on").lower() in ("off", "0", "false", "no"),
+                    "loop": {"settings": loop.get("settings"),
+                             "experiments": [{k: e.get(k) for k in ("id", "url", "status", "check_at", "applied_at")}
+                                             for e in (loop.get("experiments") or [])[-20:]]}})
+
+
+@app.route("/api/autopilot/settings", methods=["POST"])
+def api_autopilot_settings():
+    from src.analysis import autopilot as ap
+    b = request.get_json(silent=True) or {}
+    st = ap.load_state()
+    if "enabled" in b:
+        st["enabled"] = bool(b["enabled"])
+    for k in ("titles", "content", "links"):
+        if k in (b.get("workers") or {}):
+            st.setdefault("workers", {})[k] = bool(b["workers"][k])
+    ap.save_state(st)
+    return jsonify({"success": True, "state": st})
+
+
+@app.route("/api/autopilot/undo", methods=["POST"])
+def api_autopilot_undo():
+    b = request.get_json(silent=True) or {}
+    u = b.get("undo") or {}
+    if u.get("endpoint") not in ("/api/page-content/undo", "/api/interlink/revert"):
+        return jsonify({"error": "Not an autopilot undo."}), 400
+    return jsonify(_ap_internal("POST", u["endpoint"], u.get("payload")))
+
+
+@app.route("/api/autopilot/run", methods=["POST"])
+def api_autopilot_run():
+    threading.Thread(target=_run_autopilot, daemon=True).start()
+    return jsonify({"success": True})
 
 
 # ============================================================
