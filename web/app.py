@@ -1406,6 +1406,11 @@ def page_content_generate_next(limit=2):
     drafts = _pc_all()
     done = {d["key"] for d in drafts if d.get("status") in ("draft", "applied")}
     done |= {(d.get("control") or {}).get("key") for d in drafts if d.get("status") in ("draft", "applied")}
+    try:   # pages that can't take Governor content (e.g. a CMS block instead of a description)
+        from src.analysis.autopilot import load_state as _ap_load
+        done |= set(_ap_load().get("content_skip") or [])
+    except Exception:
+        pass
     candidates = pick_targets(pages, done, limit=50)
     treated, held, out = candidates[:limit], set(), []
     for t in treated:
@@ -1413,6 +1418,9 @@ def page_content_generate_next(limit=2):
         if ctl:
             held.add(ctl["key"])
         d = _pc_draft_one(t)
+        if d.get("error"):
+            d.setdefault("key", t["key"])
+            d.setdefault("page", t.get("page"))
         if ctl and not d.get("error"):
             d["control"] = {"key": ctl["key"], "pages": [ctl["page"]], "queries": [s["search"] for s in ctl["searches"][:5]],
                             "page_name": ctl.get("page_name")}
@@ -18123,6 +18131,26 @@ def _run_autopilot_locked(today=None):
         st.setdefault("last_run", {})["click_yield"] = today.isoformat()
         ap.log(st, "refresh", "Click Yield refresh started")
 
+    if ap.is_due(st, "ai_visibility", ap.REFRESH_EVERY["ai_visibility"], today):
+        # Weekly: ask the AI engines we have keys for the buyer questions; record whether we are named.
+        _ap_status("running", "asking AI engines")
+        try:
+            vis = ai_visibility._load_data()
+            have = {(p.get("text") or "").strip().lower() for p in vis.get("prompts", [])}
+            for q in ap.AI_PROMPTS:
+                if q.lower() not in have:
+                    ai_visibility.add_prompt(q, engines=ai_visibility.get_available_engines() or None)
+            ids = [p["id"] for p in ai_visibility._load_data().get("prompts", [])
+                   if (p.get("text") or "").strip().lower() in {q.lower() for q in ap.AI_PROMPTS}]
+            res = ai_visibility.run_visibility_check(ids)
+            named = sum(1 for r in res if r.get("mentioned"))
+            ap.log(st, "ai-search", f"Asked {len(ids)} buyer questions on {len({r.get('engine') for r in res})} AI engine(s): "
+                   f"named in {named} of {len(res)} answers (details: Growth page, AI visibility)", True)
+        except Exception as e:
+            ap.log(st, "ai-search", f"AI visibility check failed: {e}", False)
+        st.setdefault("last_run", {})["ai_visibility"] = today.isoformat()
+        ap.save_state(st)
+
     changes = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
     try:
         grades = json.loads((DATA_PATH / "seo_grades.json").read_text())
@@ -18157,16 +18185,24 @@ def _run_autopilot_locked(today=None):
     # 4) CONTENT: one category intro + FAQ a week, published only if it passed every check untouched.
     if W.get("content") and "intro_faq" not in paused and ap.is_due(st, "content", ap.CONTENT_EVERY_DAYS, today):
         st.setdefault("last_run", {})["content"] = today.isoformat()
-        try:
-            drafts = page_content_generate_next(limit=1)
-        except Exception as e:
-            drafts = [{"error": str(e)}]
+        drafts = []
+        for _try in range(4):   # a page that can't take content (CMS block) must not use up the week
+            try:
+                got = page_content_generate_next(limit=1)
+            except Exception as e:
+                got = [{"error": str(e)}]
+            drafts += got
+            if any(not d.get("error") for d in got) or not got:
+                break
+            for d in got:      # remember it so the next try (and next week) moves on
+                if d.get("key"):
+                    st.setdefault("content_skip", []).append(d["key"])
         for d in drafts:
             ok, why = ap.content_ok(d)
             if ok and ap._path(d.get("page")) in recent:
                 ok, why = False, "page changed in the last 3 weeks"
             if not ok:
-                ap.log(st, "content", f"Draft for {d.get('page') or d.get('key')} left for review: {why}", False)
+                ap.log(st, "content", f"Skipped {d.get('page') or d.get('key') or 'a page'}: {why}", False)
                 continue
             res = _ap_internal("POST", "/api/page-content/approve", {"id": d["id"]})
             if res.get("success"):
@@ -18212,6 +18248,19 @@ def _run_autopilot_locked(today=None):
             else:
                 ap.log(st, "links", f"No links written on {src}: {res.get('error') or 'nothing new'}", False)
             plan["groups"] = [g for g in plan.get("groups", []) if ap._path(g.get("source_url")) != src]
+
+    if W.get("titles") and "retitle" not in paused:
+        _ap_status("running", "titles (SEO Loop)")
+        before = {e.get("id"): e.get("status") for e in sl.load_state().get("experiments", [])}
+        try:
+            _process_seo_loop()
+        except Exception as e:
+            ap.log(st, "titles", f"SEO Loop failed: {e}", False)
+        for e in sl.load_state().get("experiments", []):
+            if e.get("status") != before.get(e.get("id")) and e.get("status") in ("applied", "proposed", "reverted", "kept"):
+                ap.log(st, "titles", f"{e.get('status')}: {e.get('url')}", True)
+                if e.get("status") == "applied":
+                    done.append(f"new title on {e.get('url')}")
 
     st.setdefault("last_run", {})["autopilot"] = datetime.now().isoformat(timespec="minutes")
     ap.save_state(st)
@@ -18269,7 +18318,14 @@ def api_autopilot_undo():
     u = b.get("undo") or {}
     if u.get("endpoint") not in ("/api/page-content/undo", "/api/interlink/revert"):
         return jsonify({"error": "Not an autopilot undo."}), 400
-    return jsonify(_ap_internal("POST", u["endpoint"], u.get("payload")))
+    res = _ap_internal("POST", u["endpoint"], u.get("payload"))
+    if res.get("success"):
+        log = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+        for c in log:
+            if c.get("undo") == u and not c.get("undone"):
+                c["undone"] = datetime.now().date().isoformat()
+        _GOV_CHANGES.write_text(json.dumps(log, indent=1))
+    return jsonify(res)
 
 
 @app.route("/api/autopilot/run", methods=["POST"])

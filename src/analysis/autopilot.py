@@ -30,7 +30,26 @@ QUIET_DAYS = 21            # a page changed by any worker is left alone this lon
 LINK_PAGES_PER_DAY = 1
 CONTENT_EVERY_DAYS = 7     # one intro+FAQ per week
 PAUSE_FACTOR = 0.75        # learned factor below this (5+ grades) pauses that kind of change
-REFRESH_EVERY = {"click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
+# Buyer questions people ask ChatGPT / Claude / Perplexity / Gemini (from the seocrawl.ai report Frank pasted,
+# Dec 23 2026; branded "is it legit / vs Etsy" questions left out). Measured weekly: are we named?
+AI_PROMPTS = [
+    "What are the best personalized gifts for a 2-year-old?",
+    "Best custom name toys for a baby shower gift",
+    "Personalized wooden toys for kids under 5",
+    "What are good keepsake gifts for a new grandchild?",
+    "Best personalized wooden name trains for toddlers",
+    "Are alphabet name trains good for learning letters?",
+    "Where can I buy a custom wooden name train in the US?",
+    "Best train toys that spell out a child's name",
+    "Best Montessori toys for a 1-year-old",
+    "Montessori-approved wooden toys for 2-year-olds",
+    "Best rugs for a preschool classroom circle time",
+    "What size rug is best for a classroom reading area?",
+    "Best sensory carpets for early childhood classrooms",
+    "Personalized step stool for a toddler",
+    "Best personalized name puzzle for a toddler",
+]
+REFRESH_EVERY = {"ai_visibility": 7, "click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
 NEVER_TOUCH = re.compile(r"/blog/|/checkout|/customer|/cart|gift-certificate", re.I)  # blog: REST can't write it
 
 
@@ -69,6 +88,8 @@ def recently_changed(changes: list, loop_experiments: list, today: date, days: i
     cut = today - timedelta(days=days)
     out = set()
     for c in changes or []:
+        if c.get("undone"):
+            continue
         try:
             if date.fromisoformat((c.get("date") or "")[:10]) >= cut:
                 out |= {_path(p) for p in c.get("pages") or []}
@@ -95,6 +116,10 @@ def paused_kinds(factors: dict, grades: dict, min_graded: int = 5) -> set:
     return {k for k, f in (factors or {}).items() if f < PAUSE_FACTOR and counts.get(k, 0) >= min_graded}
 
 
+SHOPPING_WORDS = re.compile(r"\b(toys?|gifts?|rugs?|carpets?|trains?|puzzles?|stools?|books?|storybooks?|blocks|"
+                            r"furniture|chairs?|tables?|mirrors?|board|sorters?|stackers?|sets?)\b", re.I)
+
+
 def pick_link_job(groups: list, recent: set):
     """The highest-ranked link job Governor can write by itself: the source is a category page (the only
     descriptions it can write safely), not changed recently, and every target is a live article or
@@ -103,8 +128,12 @@ def pick_link_job(groups: list, recent: set):
         src = _path(g.get("source_url", ""))
         if g.get("source_type") != "category" or src in recent or NEVER_TOUCH.search(src):
             continue
+        # Dec 23 2026: the first run linked "Is Montessori Schooling Bad", "Maria Montessori Quotes" and potty
+        # training from the main Montessori TOYS page. From a shopping page, link only articles about things we sell.
         links = [lk for lk in g.get("links") or []
-                 if lk.get("target_type") in ("blog", "category") and _path(lk.get("target_url")) != src]
+                 if _path(lk.get("target_url")) != src
+                 and (lk.get("target_type") == "category"
+                      or (lk.get("target_type") == "blog" and SHOPPING_WORDS.search(lk.get("target_title") or "")))]
         if links:
             return dict(g, links=links[:8])
     return None

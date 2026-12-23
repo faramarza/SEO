@@ -49,7 +49,7 @@ def test_link_change_graded_on_its_target_and_page3_not_worked():
     assert sc.grade(e2, [], [row("/kids-tables.html", "classroom tables", 25.9, 50, 0)])["verdict"] == "UNCLEAR"
     assert sc.grade(e2, [], [row("/kids-tables.html", "classroom tables", 12.0, 50, 1)])["verdict"] == "WORKED"
     rep = {"ads": {"spend": 100.0, "profit_before_ads": 60.0, "net": -40.0, "roas": 2.4}}
-    assert "pause" in sc.ads_alert(rep)
+    assert sc.ads_alert(rep) is None   # Dec 23 2026: GA4-based pause alert disabled
     assert sc.ads_alert({"ads": {"spend": 100.0, "profit_before_ads": 200, "net": 100, "roas": 5}}) is None
     txt, key = sc.awin_alert({"awin": [{"action": "WAIT", "order": "1"}, {"action": "APPROVE", "order": "2",
                                                                            "publisher": "BlueAFF", "commission": "6.40"}]})
@@ -69,7 +69,7 @@ def test_runner_alerts_once_and_grades(monkeypatch, tmp_path):
     run.main(today=date(2026, 12, 23), gsc_rows=rows)
     run.main(today=date(2026, 12, 23), gsc_rows=rows)   # second run: no duplicate alerts
     notes = json.loads((tmp_path / "n.json").read_text())
-    assert [n["type"] for n in notes].count("ads_check") == 1
+    assert [n["type"] for n in notes].count("ads_check") == 0   # alert disabled Dec 23 2026
     assert [n["type"] for n in notes].count("seo_grades") == 1
     grades = json.loads((tmp_path / "g.json").read_text())
     assert grades["8"]["verdict"] == "WORKED"

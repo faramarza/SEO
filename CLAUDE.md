@@ -67,6 +67,14 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 AUTOPILOT FIRST RUN (00:05): refresh ok (money report: 37 orders, $2,638.69, $779.46 profit before ads),
+  Montessori Mirrors skipped (CMS block), 8 links added on /montessori-toys.html (verified live). Fixes after it: links
+  from shopping pages go only to articles about things we sell (it had linked 'Is Montessori Schooling Bad', quotes,
+  potty training); Undo on the page marks the change undone and frees the page; content tries up to 4 pages and
+  remembers ones that can't take content; Run now also runs the SEO Loop; one run at a time (lock). DISABLED the
+  scheduled_checks 'pause Name Trains PMAX-Real' ads alert: its ROAS splits Magento orders by GA4 source (rule: never
+  cut ads on GA4); it fired ads=alert on this run. Added weekly AI-visibility check (15 buyer questions from the
+  seocrawl.ai report Frank pasted; that report's 22/100 score is its own estimate, not measured).
 - 2026-12-23 Frank: he sends drop-ship VENDOR emails himself. dropship_emails.py cron removed (root crontab now only
   past_buyers as www-data). Last orders the job emailed: 2000010390-2000010404 (data/dropship_sent.json); later orders
   are Frank's. Do not re-enable vendor emails. Root crontab cleaned: SEO jobs moved into Autopilot (money_report line

@@ -96,6 +96,10 @@ def due_entries(entries: list, graded: dict, today: date) -> list:
 
 def ads_alert(report: dict):
     """Alert text when last week's ads ran under the pause rule, else None. Pure."""
+    # Dec 23 2026: DISABLED. The weekly "real ROAS" splits Magento orders by GA4 source (money_report.ads_line), and
+    # GA4 still undercounts; this alert told Frank to pause Name Trains PMAX-Real, his best campaign (Ads ROAS 5.37,
+    # Nov 22-Dec 21). CLAUDE.md: never cut ads on GA4 data. Judge ads monthly on Money This Week section 2.
+    return None
     a = (report or {}).get("ads") or {}
     if not a.get("spend"):
         return None

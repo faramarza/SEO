@@ -16,7 +16,7 @@ def test_link_job_only_category_sources_and_non_product_targets():
     groups = [{"source_url": "https://x.com/blog/p", "source_type": "blog", "links": [{"target_url": "/c.html", "target_type": "category"}]},
               {"source_url": "https://x.com/cat.html", "source_type": "category",
                "links": [{"target_url": "/p.html", "target_type": "product", "anchor": "p"},
-                         {"target_url": "/blog/g", "target_type": "blog", "anchor": "g"}]}]
+                         {"target_url": "/blog/g", "target_type": "blog", "anchor": "g", "target_title": "Best Wooden Toys"}]}]
     job = ap.pick_link_job(groups, set())
     assert job["source_url"].endswith("/cat.html") and [l["target_url"] for l in job["links"]] == ["/blog/g"]
     assert ap.pick_link_job(groups, {"/cat.html"}) is None
@@ -57,3 +57,17 @@ def test_second_run_is_refused_while_one_holds_the_lock(tmp_path, monkeypatch):
         assert app_mod._ap_running() is True
         assert app_mod._run_autopilot(date(2026, 12, 23)) == "busy"
     assert app_mod._ap_running() is False
+
+
+def test_links_from_shopping_pages_only_to_shopping_articles():
+    g = [{"source_url": "https://x.com/montessori-toys.html", "source_type": "category", "links": [
+        {"target_url": "/blog/Montessori-is-bad", "target_type": "blog", "target_title": "Is Real Montessori Schooling Bad"},
+        {"target_url": "/blog/quotes", "target_type": "blog", "target_title": "Maria Montessori Quotes"},
+        {"target_url": "/blog/busy", "target_type": "blog", "target_title": "What Is a Montessori Busy Board?"},
+        {"target_url": "/blog/9m", "target_type": "blog", "target_title": "Best Montessori Toys for 9 Months Old Baby"}]}]
+    assert [l["target_url"] for l in ap.pick_link_job(g, set())["links"]] == ["/blog/busy", "/blog/9m"]
+
+
+def test_undone_change_frees_the_page():
+    ch = [{"date": "2026-12-23", "pages": ["/a.html"], "source_page": "/cat.html", "undone": "2026-12-23"}]
+    assert ap.recently_changed(ch, [], date(2026, 12, 23)) == set()
