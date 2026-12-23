@@ -509,8 +509,6 @@ def _leak_low_add_to_cart(results: list, account: dict, profile: dict = None,
             steps = [
                 f"Watch 5 recordings of visitors on {r.get('url','this page')} who didn't add "
                 "to cart — do they start personalizing and give up, or leave in seconds?",
-                "If they bail at personalization: don't force the full custom form before "
-                "add-to-cart. Let them add first and personalize after, or cut required fields.",
                 "Make the price, FREE shipping and the Add-to-Cart button visible without "
                 "scrolling — on mobile especially.",
                 "Show a photo of a finished item with a real name, plus 2–3 reviews, so a hesitant parent trusts it enough to add.",
@@ -530,7 +528,7 @@ def _leak_low_add_to_cart(results: list, account: dict, profile: dict = None,
             "dollars": dollars,
             "title": f"Views but few add-to-carts: {_label(r)}",
             "what": (f"{int(views)} product views, only {int(carts)} added to cart "
-                     f"({atc*100:.1f}%). Healthy is ~{int(TARGET_ATC*100)}%+."),
+                     f"({atc*100:.1f}%). A common rule of thumb is ~{int(TARGET_ATC*100)}%+ (not your data)."),
             "why": ("People SEE this product but don't want it enough to add it — the leak is "
                     "before the cart, not at checkout. Either the traffic isn't a fit, or the "
                     "page/personalization isn't convincing them to commit."),
@@ -1526,33 +1524,8 @@ def build_daily_plan(leaks_bundle: dict, state: dict = None,
             "done": f"leak:{top['id']}" in done_today,
         })
 
-    # Slot 2 — rotating pillar by weekday.
-    wk = dict(_WEEKLY[today.weekday()])
-    items.append({
-        "id": f"weekly:{today.weekday()}",
-        "slot": 2,
-        "category": wk["category"],
-        "title": wk["title"],
-        "minutes": wk["minutes"],
-        "why": wk["why"],
-        "how": wk["how"],
-        "dollars": None,
-        "done": f"weekly:{today.weekday()}" in done_today,
-    })
-
-    # Slot 3 — 10-minute momentum task.
-    mo = _MOMENTUM[today.toordinal() % len(_MOMENTUM)]
-    items.append({
-        "id": f"momentum:{today.toordinal() % len(_MOMENTUM)}",
-        "slot": 3,
-        "category": "momentum",
-        "title": mo["title"],
-        "minutes": mo["minutes"],
-        "why": mo["why"],
-        "how": mo["how"],
-        "dollars": None,
-        "done": f"momentum:{today.toordinal() % len(_MOMENTUM)}" in done_today,
-    })
+    # Dec 23 2026 (Frank: only data-backed actions): the rotating weekday task and the 10-minute
+    # momentum tip were generic advice, not this store's numbers, so they are no longer added.
 
     done_count = sum(1 for i in items if i["done"])
     return {

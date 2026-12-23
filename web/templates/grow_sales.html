@@ -330,6 +330,8 @@ function gsLoadLanding(refresh){
 function gsSeason(){
   const m=new Date().getMonth(); // 0=Jan
   if(m===9) return '<div class="gs-note" style="background:#fffbeb;border-color:#fde68a;color:#92400e;">🎁 <b>Peak season is starting.</b> For a personalized-gift store, Oct–Dec is most of your year. Ship the checkout + product-page fixes below NOW, before traffic ramps — a fix in October compounds across the whole holiday run.</div>';
+  const dd=new Date().getDate();
+  if(m===11&&dd>20) return '<div class="gs-note">🎄 Christmas shipping is closed. Gift certificates still sell until the 25th; January is for fixing pages and setting up next year.</div>';
   if(m===10||m===11) return '<div class="gs-note" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">🎁 <b>You\'re in peak gift season.</b> Every conversion fix matters 3–4× more this month. Prioritise the checkout and your proven converters; don\'t start slow-burn content now.</div>';
   if(m===0) return '<div class="gs-note">📉 Post-holiday lull — a good window to fix pages and set up for next year, not to expect volume.</div>';
   return '';
@@ -352,7 +354,8 @@ function gsChannels(ch){
        '<td class="num">'+Number(r.buyers).toLocaleString()+'</td></tr>';
   });
   h+='</tbody></table>';
-  h+='<p class="gs-foot">Live from GA4 (last 28 days, by people), refreshed daily.</p>';
+  const gw=(GS_DATA&&GS_DATA.ga4_check&&GS_DATA.ga4_check.start)?(GS_DATA.ga4_check.start+' to '+GS_DATA.ga4_check.end):'last 28 days';
+  h+='<p class="gs-foot">Live from GA4 ('+gsEsc(gw)+', by people, no data from before Dec 11), refreshed daily.</p>';
   return h;
 }
 
@@ -376,7 +379,12 @@ function gsFunnel(F){
   });
   h+='</div>';
   h+='<p class="gs-foot">“Reached a product” = viewed a product page, clicked a product in a carousel/list, <i>or</i> added to cart — so your homepage product carousels count, not just product-detail pages.</p>';
-  h+='<p class="gs-foot">These counts only include visitors who accepted cookies (GA4 fires after consent), so the real people-count is a little higher — but the drop-off <i>rates</i> between steps hold.</p>';
+  const gc=(GS_DATA&&GS_DATA.ga4_check)||{};
+  if(gc.start){
+    h+='<p class="gs-foot"><b>Window: '+gsEsc(gc.start)+' to '+gsEsc(gc.end)+' ('+gc.days+' days).</b> GA4 data from before Dec 11 is left out: the cookie banner hid most visitors until then.'+
+      (gc.magento_orders!=null?' <b>Check against Magento:</b> GA4 saw '+gc.ga4_buyers+' buyers, Magento had '+gc.magento_orders+' orders in the same days'+
+        (gc.magento_orders?' (GA4 caught '+Math.round(100*gc.ga4_buyers/gc.magento_orders)+'%)':'')+'. Trust the step-to-step rates more than the counts.':'')+'</p>';
+  }
   return h;
 }
 

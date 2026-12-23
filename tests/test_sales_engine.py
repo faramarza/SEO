@@ -695,7 +695,7 @@ def test_min_carts_threshold_suppresses_noise():
 def test_daily_plan_three_items_top_is_biggest_leak():
     b = build_sales_leaks(_eval(), {}, None)
     plan = build_daily_plan(b, {"fixed": {}, "days": {}}, date(2026, 10, 19))
-    assert len(plan["items"]) == 3
+    assert len(plan["items"]) == 1      # Dec 23 2026: only the data-backed item, no generic tips
     assert plan["items"][0]["slot"] == 1
     assert plan["items"][0]["leak_id"] == "checkout_abandonment"
     assert plan["items"][0]["dollars"] == 3600
@@ -708,14 +708,10 @@ def test_marking_top_leak_fixed_promotes_next():
     assert plan["items"][0]["leak_id"] != "checkout_abandonment"
 
 
-def test_daily_plan_second_slot_rotates_by_weekday():
+def test_daily_plan_has_no_generic_tips():
     b = build_sales_leaks(_eval(), {}, None)
-    titles = set()
-    monday = date(2026, 10, 19)  # Monday
-    for i in range(7):
-        plan = build_daily_plan(b, {"fixed": {}, "days": {}}, monday + timedelta(days=i))
-        titles.add(plan["items"][1]["title"])
-    assert len(titles) == 7  # a different pillar task each day of the week
+    plan = build_daily_plan(b, {"fixed": {}, "days": {}}, date(2026, 10, 19))
+    assert all(i["slot"] == 1 for i in plan["items"])
 
 
 def test_done_count_and_streak():
@@ -735,7 +731,7 @@ def test_done_count_and_streak():
     plan = build_daily_plan(b, state, date(2026, 10, 20))
     assert plan["streak"] == 4
     assert plan["done_count"] == 1
-    assert plan["all_done"] is False
+    assert plan["all_done"] is True     # the single data-backed item is done
 
 
 def test_tiny_leak_is_not_headlined():

@@ -10,6 +10,18 @@ from typing import Any, Optional
 from ..models.page_asset import GA4Metrics
 
 
+
+# GA4 numbers before this date are NOT usable (CLAUDE.md: the opt-in cookie banner from Oct 26 2026 hid most
+# visitors until it was removed Dec 11 2026). Every GA4 window here starts no earlier than this, so pages show
+# fewer days instead of broken ones. Once 28+ days have passed it has no effect. Override: GA4_CLEAN_FROM.
+def clean_start(start):
+    import os
+    try:
+        floor = date.fromisoformat(os.environ.get("GA4_CLEAN_FROM", "2026-12-11"))
+    except ValueError:
+        floor = date(2026, 12, 11)
+    return max(start, floor)
+
 class GA4Client:
     """
     Client for Google Analytics 4 Data API.
@@ -29,6 +41,7 @@ class GA4Client:
         property_id: str,
         credentials_path: Optional[str] = None,
     ):
+        self.last_window = None
         """
         Initialize GA4 client.
 
@@ -122,7 +135,8 @@ class GA4Client:
             )
 
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
 
             request = RunReportRequest(
                 property=f"properties/{self.property_id}",
@@ -209,7 +223,8 @@ class GA4Client:
             )
 
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
 
             request = RunReportRequest(
                 property=f"properties/{self.property_id}",
@@ -286,7 +301,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Dimension, Metric, OrderBy,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             request = RunReportRequest(
                 property=f"properties/{self.property_id}",
                 date_ranges=[DateRange(start_date=start_date.isoformat(),
@@ -333,7 +349,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Metric,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             request = RunReportRequest(
                 property=f"properties/{self.property_id}",
                 date_ranges=[DateRange(start_date=start_date.isoformat(),
@@ -378,7 +395,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Metric, Filter, FilterExpression,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             req = RunReportRequest(
                 property=f"properties/{self.property_id}",
                 date_ranges=[DateRange(start_date=start_date.isoformat(),
@@ -420,7 +438,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Dimension, Metric, Filter, FilterExpression,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             req = RunReportRequest(
                 property=f"properties/{self.property_id}",
                 date_ranges=[DateRange(start_date=start_date.isoformat(),
@@ -460,7 +479,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Dimension, Metric, Filter, FilterExpression,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             dr = [DateRange(start_date=start_date.isoformat(), end_date=end_date.isoformat())]
             chan = Dimension(name="sessionDefaultChannelGroup")
             prop = f"properties/{self.property_id}"
@@ -503,7 +523,8 @@ class GA4Client:
                 RunReportRequest, DateRange, Dimension, Metric, Filter, FilterExpression,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             events = ["view_item", "view_item_list", "select_item",
                       "add_to_cart", "begin_checkout", "purchase"]
             req = RunReportRequest(
@@ -576,7 +597,8 @@ class GA4Client:
                 FilterExpression, OrderBy,
             )
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
             # "Reached a product" = viewed a detail page, clicked a product in a
             # list/carousel, or added to cart — the same engagement set as the
             # headline funnel, so carousel-driven stores aren't undercounted.
@@ -636,7 +658,8 @@ class GA4Client:
             )
 
             end_date = date.today() - timedelta(days=1)
-            start_date = end_date - timedelta(days=days)
+            start_date = clean_start(end_date - timedelta(days=days))
+            self.last_window = (start_date, end_date)
 
             dimensions = [Dimension(name="landingPage")]
 

@@ -63,6 +63,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Grow Sales FIXED (Frank reviews Governor page by page: "my eyes on the site"): every GA4 query now starts
+  no earlier than Dec 11 2026 (ga4_client.clean_start, env GA4_CLEAN_FROM; self-expiring after 28 days); funnel pulled
+  fresh and shown with its window and a Magento check (GA4 buyers vs Magento orders, same days); stale cookie text and
+  peak-season banner after Dec 20 fixed; generic daily tips (weekday pillar, momentum) removed, only the data-backed
+  item stays; 'don't force the personalization form' step removed (name trains need the name); out-of-stock/disabled
+  products dropped from the Classroom/B2B list. Before: 103 GA4 buyers vs 151 Magento orders.
 - 2026-12-23 FIRST REAL Paid Search read (Nov 22-Dec 21): spend $1,041, Magento 151 orders / $10,946 (9.5% of sales,
   $7/order); Ads claims 77 conversions (~half of orders: tracking still undercounts, so Ads ROAS is understated).
   Name Trains PMAX-Real $829, ROAS 5.37 (Ads); Montessori PMAX $200, ROAS 4.0; Carpets _PMAX spent only $11 in 30 days

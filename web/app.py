@@ -9410,6 +9410,63 @@ def _grow_sales_channels(config):
     return data
 
 
+def _grow_sales_fresh_funnel(config):
+    """{funnel, start, end, days, ga4_buyers, magento_orders} for the clean GA4 window, cached per day.
+    Read-only. Missing pieces are simply left out."""
+    from datetime import date as _date, timedelta as _td
+    cache = DATA_PATH / "grow_sales_funnel.json"
+    today = _date.today().isoformat()
+    try:
+        c = json.loads(cache.read_text())
+        if c.get("date") == today:
+            return c.get("data") or {}
+    except Exception:
+        pass
+    out = {}
+    try:
+        g = (config.get("data_sources", {}) or {}).get("ga4", {}) or {}
+        ga4 = GA4Client(property_id=g.get("property_id", ""), credentials_path=g.get("credentials_path") or None)
+        f = ga4.get_funnel_counts(days=28) or {}
+        if f and ga4.last_window:
+            st, en = ga4.last_window
+            out = {"funnel": f, "start": st.isoformat(), "end": en.isoformat(), "days": (en - st).days + 1,
+                   "ga4_buyers": int((f.get("purchase") or {}).get("users") or 0)}
+            try:
+                from src.data_sources.magento_client import MagentoClient
+                r = MagentoClient().order_revenue(st.isoformat(), (en + _td(days=1)).isoformat())
+                out["magento_orders"] = int(r.get("count") or 0)
+                out["magento_revenue"] = round(float(r.get("revenue") or 0), 2)
+            except Exception as e:
+                out["magento_error"] = str(e)[:150]
+    except Exception as e:
+        out = {"error": str(e)[:150]}
+    try:
+        cache.write_text(json.dumps({"date": today, "data": out}))
+    except OSError:
+        pass
+    return dict(out)
+
+
+def _sellable_only(items):
+    """Drop products that are switched off or out of stock in Magento (Dec 23 2026: the discontinued
+    rug 4558 was still listed). Unknown products are kept."""
+    try:
+        from src.data_sources.magento_client import MagentoClient
+        mc = MagentoClient()
+        keep = []
+        for it in items:
+            url = (it.get("where") or [None])[0] or it.get("url")
+            p = mc.find_product_by_url(url) if url else None
+            if p and p.get("sku"):
+                st = mc.get_stock([p["sku"]]).get(p["sku"]) or {}
+                if st.get("in_stock") is False:
+                    continue
+            keep.append(it)
+        return keep
+    except Exception:
+        return items
+
+
 def _grow_sales_payload():
     """Assemble the full Grow Sales view from persisted data. Never fabricates:
     with no evaluation yet it returns readiness only so the page can say what to
@@ -9430,7 +9487,13 @@ def _grow_sales_payload():
         config = load_config()
     except Exception:
         config = {}
+    # Dec 23 2026: the funnel is pulled fresh with a clean GA4 window (no data from before Dec 11, when the
+    # cookie banner hid most visitors) and checked against Magento's real orders for the same days.
+    ga4_check = _grow_sales_fresh_funnel(config)
+    if ga4_check.get("funnel"):
+        eval_data = dict(eval_data, ga4_funnel=ga4_check.pop("funnel"))
     bundle = build_sales_leaks(eval_data, config, reviews)
+    bundle["b2b"] = _sellable_only(bundle.get("b2b") or [])
     state = _load_sales_plan()
     # Annotate which leaks the operator has marked fixed so the board can grey
     # them out and offer Undo (the daily plan already skips fixed leaks).
@@ -9454,6 +9517,7 @@ def _grow_sales_payload():
         "plan": plan,
         "readiness": readiness,
         "channels": _grow_sales_channels(config),
+        "ga4_check": ga4_check,
     }
 
 
@@ -9626,10 +9690,13 @@ def api_grow_sales_landing_leaks():
         return jsonify(cached)
 
     ga4_cfg = (config.get("data_sources", {}) or {}).get("ga4", {}) or {}
+    _lw_days = 28
     try:
         ga4 = GA4Client(property_id=ga4_cfg.get("property_id", ""),
                         credentials_path=ga4_cfg.get("credentials_path") or None)
         funnel = ga4.get_landing_page_funnel(days=28)
+        if ga4.last_window:   # clean GA4 window may be shorter than 28 days (no data before Dec 11 2026)
+            _lw_days = (ga4.last_window[1] - ga4.last_window[0]).days + 1
     except Exception as e:
         return jsonify({"error": str(e), "leaks": []}), 200
     if not funnel:
@@ -9660,7 +9727,7 @@ def api_grow_sales_landing_leaks():
     floor = float((config.get("grow_sales", {}) or {}).get("materiality_floor_monthly", 50))
     leaks = landing_leaks(funnel, config, site_purchase_rate=site_rate,
                           aov=(float(aov) if aov else None), margin=margin,
-                          window_days=28, min_monthly_value=floor)
+                          window_days=_lw_days, min_monthly_value=floor)
     base = _site_base_url(config)
 
     # Read the top leaking pages and judge them the way a human would — does the
