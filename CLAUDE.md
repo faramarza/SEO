@@ -63,6 +63,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Governor FILE OWNERSHIP: Discard failed with PermissionError on data/page_drafts/*.json: the web app (systemd
+  seo, non-root User) can't write files that root-run jobs created (cron/weekly_drafts, scripts run by hand as root).
+  Fix now: sudo chown -R $(systemctl show seo -p User --value): /var/www/seo/data (repeat after root runs). January:
+  run cron jobs and manual scripts as the seo user (sudo -u <user>). API errors now return JSON with the real reason
+  (was "Unexpected token '<'").
 - 2026-12-23 Page Content FIXED: the 'New page Personalized Baby Gifts' draft (Dec 7) would have created /baby-gifts.html
   next to the existing /personalized-baby-gifts.html and listed name trains + coloring books under "Gifts for Ages 3+"
   on a BABY page. Now: a new-page target is redirected to an existing active category whose name/url holds the search

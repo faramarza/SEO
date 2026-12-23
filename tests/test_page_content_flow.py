@@ -132,3 +132,14 @@ def test_existing_category_found_for_new_page():
             return default
     assert app_mod._pc_existing_category(MC(), {"searches": [{"search": "baby gifts"}]}) == "/personalized-baby-gifts.html"
     assert app_mod._pc_existing_category(MC(), {"searches": [{"search": "kids chairs"}]}) is None
+
+
+def test_api_errors_come_back_as_json(client, monkeypatch):
+    # Dec 23 2026: a PermissionError showed up as "Unexpected token '<'" in the browser
+    import web.app as app_mod
+    c, _ = client
+    monkeypatch.setattr(app_mod, "_pc_path", lambda i: (_ for _ in ()).throw(PermissionError("Permission denied: x.json")))
+    r = c.post("/api/page-content/edit", json={"id": "abc"})
+    if r.status_code in (302, 401):
+        pytest.skip("login wall")
+    assert r.status_code == 500 and "PermissionError" in r.get_json()["error"] and "chown" in r.get_json()["error"]

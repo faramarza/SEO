@@ -161,6 +161,25 @@ def _require_login():
     return redirect(url_for("login", next=p))
 
 
+@app.errorhandler(Exception)
+def _api_error_as_json(e):
+    """Dec 23 2026: a server error on an /api/ call came back as an HTML page, which the browser showed as
+    "Unexpected token '<' ... is not valid JSON". API calls now get the real reason as JSON."""
+    from werkzeug.exceptions import HTTPException
+    if isinstance(e, HTTPException):
+        if (request.path or "").startswith("/api/"):
+            return jsonify({"error": f"{e.code} {e.name}: {e.description}"}), e.code
+        return e
+    app.logger.exception("Unhandled error on %s", request.path)
+    if (request.path or "").startswith("/api/"):
+        hint = ""
+        if isinstance(e, PermissionError):
+            hint = (" The web app is not allowed to change a file written by root. On Governor run: "
+                    "sudo chown -R $(systemctl show seo -p User --value): /var/www/seo/data")
+        return jsonify({"error": f"{type(e).__name__}: {e}.{hint}"}), 500
+    raise e
+
+
 @app.after_request
 def _no_cache_html(resp):
     """Pages carry their JS inline, so a cached page runs STALE code against new
