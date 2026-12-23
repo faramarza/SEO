@@ -1557,8 +1557,9 @@ def api_money():
             out["seo_grades"] = sorted(grades.values(), key=lambda x: x.get("graded", ""), reverse=True)
             from src.analysis.learning import rates
             out["learned"] = {k: v for k, v in rates(grades).items() if v["graded"]}
-        except Exception:
-            pass
+        except Exception as e:   # Dec 23 2026: an unreadable grades file used to look like "nothing graded yet"
+            out.setdefault("notes", []).append(f"SEO grades file unreadable ({type(e).__name__}: {str(e)[:120]}); "
+                                                "it is rebuilt by the next daily check.")
     return jsonify(out)
 
 

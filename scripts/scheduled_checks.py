@@ -53,6 +53,8 @@ def grade_seo(today, gsc_rows):
     entries = sc.parse_change_log((ROOT / "docs" / "seo_change_log.md").read_text())
     entries += _load(DATA / "governor_changes.json", [])    # Page Content approvals
     graded = _load(GRADES, {})
+    if not isinstance(graded, dict):
+        graded = {}
     new = []
     for e in sc.due_entries(entries, graded, today):
         changed = datetime.strptime(e["date"], "%Y-%m-%d").date()
@@ -64,7 +66,9 @@ def grade_seo(today, gsc_rows):
                  graded=today.isoformat(), v=sc.GRADE_VERSION)
         graded[e["id"]] = g
         new.append(g)
-    GRADES.write_text(json.dumps(graded, indent=1))
+    tmp = GRADES.with_suffix(".tmp")            # atomic: two runs at once can no longer leave half a file
+    tmp.write_text(json.dumps(graded, indent=1))
+    tmp.replace(GRADES)
     return new
 
 
