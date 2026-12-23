@@ -755,9 +755,10 @@ def _kw_sig(text: str) -> frozenset:
     out = set()
     for w in re.findall(r"[a-z0-9]+", (text or "").lower()):
         w = _KW_SYN.get(w, w)
+        w = _KW_SYN.get(_singular(w), _singular(w))     # "newborns" -> newborn -> infant
         if w in _KW_STOP:
             continue
-        out.add(_singular(w))
+        out.add(w)
     return frozenset(out)
 
 
@@ -770,7 +771,9 @@ def _existing_page_for(keyword: str, pages: list):
     for p in pages:
         pm = p.get("page_metadata", {}) or {}
         have = _kw_sig(_slug_phrase(p.get("url", "")) + " " + (pm.get("h1") or pm.get("title") or ""))
-        if sig <= have:
+        nums = {w for w in sig if w.isdigit()}
+        # "best montessori toys for 3 4 year olds": a page for either age counts (3 Year Olds / 4 Year Olds pages)
+        if sig <= have or (len(nums) >= 2 and (sig - nums) <= have and nums & have):
             imp = _impr(p)
             if best is None or imp > best[1]:
                 best = (p, imp)

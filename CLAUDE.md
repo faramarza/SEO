@@ -68,7 +68,9 @@
   listed "one year olds"/"1 year old" and "preschool"/"preschoolers" as separate articles. Now a search an existing page
   already names is shown as "Already covered by your page X" and never scheduled; same-intent searches merge (numbers,
   plurals, newborn=infant). Link-health score for category hubs ignores products (same rule as the interlink plan).
-  Reminder: blog visitors rarely buy; money pages first.
+  Reminder: blog visitors rarely buy; money pages first. Content Studio (same list): "newborns" slipped through (plural before synonym, fixed),
+  "3 4 year olds" now matches the 3- or 4-year-old category. Old Oct 13 draft "Montessori toys for 1 year old" competes
+  with the category: Frank to delete it.
 - 2026-12-23 Interlink plan FIXED (Topic Map tab 2): it asked for 634 hand-pasted links, ~300 of them rug products in the
   classroom-rugs description, plus links to discontinued pages, /blog/post/ duplicates and old product URLs that now
   301 to a category (montessori-spellmaster-toy -> name-trains). Now: no category->product or product->category jobs
