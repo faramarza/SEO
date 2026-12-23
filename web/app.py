@@ -10493,7 +10493,7 @@ def api_action_plan():
         _families = load_config().get("business_context", {}).get("product_families", []) or []
         _interlinks = build_interlink_plan(results, _families) if _families else None
         if _interlinks:
-            _interlinks = _subtract_applied_interlinks(_interlinks)  # drop links already added
+            _interlinks = _drop_moved_targets(_subtract_applied_interlinks(_interlinks))  # + drop moved pages
             _interlinks = _vet_interlink_plan(_interlinks)           # AI relevance + clean anchors
     except Exception:
         _interlinks = None
@@ -10831,7 +10831,7 @@ def _compose_weekly_digest():
         _families = load_config().get("business_context", {}).get("product_families", []) or []
         _interlinks = build_interlink_plan(results, _families) if _families else None
         if _interlinks:
-            _interlinks = _subtract_applied_interlinks(_interlinks)  # drop links already added
+            _interlinks = _drop_moved_targets(_subtract_applied_interlinks(_interlinks))  # + drop moved pages
             _interlinks = _vet_interlink_plan(_interlinks)           # AI relevance + clean anchors
     except Exception:
         _interlinks = None
@@ -14445,6 +14445,63 @@ def api_topical_authority():
     return jsonify(_ta_cluster_map())
 
 
+def _drop_moved_targets(plan):
+    """Dec 23 2026: the link plan pointed at old product URLs that now 301 to a category (e.g.
+    /montessori-spellmaster-toy.html -> /name-trains.html). Drop every job whose source or target no longer
+    answers 200 on the live site. Status cached 7 days in data/url_status.json."""
+    import urllib.request as _ur
+    from concurrent.futures import ThreadPoolExecutor
+    if not plan or not plan.get("groups"):
+        return plan
+    cache_f = DATA_PATH / "url_status.json"
+    try:
+        cache = json.loads(cache_f.read_text())
+    except Exception:
+        cache = {}
+    now = datetime.now().timestamp()
+    urls = {g["source_url"] for g in plan["groups"]} | {l["target_url"] for g in plan["groups"] for l in g["links"]}
+    todo = [u for u in urls if u not in cache or now - cache[u].get("t", 0) > 7 * 86400]
+
+    class _NoRedirect(_ur.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    opener = _ur.build_opener(_NoRedirect)
+
+    def _status(u):
+        full = u if u.startswith("http") else "https://alphabet-trains.com" + u
+        try:
+            return u, opener.open(_ur.Request(full, method="HEAD", headers={"User-Agent": "Mozilla/5.0"}), timeout=10).status
+        except _ur.HTTPError as e:
+            return u, e.code
+        except Exception:
+            return u, None          # network trouble: unknown, keep the job
+    if todo:
+        with ThreadPoolExecutor(8) as ex:
+            for u, st in ex.map(_status, todo[:300]):
+                if st is not None:
+                    cache[u] = {"s": st, "t": now}
+        try:
+            cache_f.write_text(json.dumps(cache))
+        except Exception:
+            pass
+    bad = {u for u in urls if (cache.get(u) or {}).get("s") not in (None, 200)}
+    if not bad:
+        return plan
+    groups = []
+    for g in plan["groups"]:
+        if g["source_url"] in bad:
+            continue
+        g["links"] = [l for l in g["links"] if l["target_url"] not in bad]
+        g["link_count"] = len(g["links"])
+        if g["links"]:
+            groups.append(g)
+    plan["groups"] = groups
+    t = plan.setdefault("totals", {})
+    t["links_total"], t["sources_total"] = sum(g["link_count"] for g in groups), len(groups)
+    plan.setdefault("skipped", {})["moved_urls"] = sorted(bad)
+    return plan
+
+
 def _ta_interlink_plan():
     """Phase-2 interlink plan: the cluster map's link gaps turned into concrete
     'add a link A → B' jobs, grouped by source page. Pure read."""
@@ -14460,7 +14517,7 @@ def _ta_interlink_plan():
     if not families:
         return {"available": False,
                 "reason": "No product families configured (Setup → business_context)."}
-    plan = build_interlink_plan(results, families)
+    plan = _drop_moved_targets(build_interlink_plan(results, families))
     plan["updated_at"] = datetime.now().isoformat(timespec="seconds")
     return plan
 

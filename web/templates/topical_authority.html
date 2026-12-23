@@ -279,6 +279,13 @@ async function taLinksLoad(){
       </div>
       <button class="pb-task-btn" onclick="taSend(this)">📋 Send plan to Task Board</button>
     </div>
+    ${(()=>{ const k=d.skipped||{}, op=k.orphan_products||[]; const bits=[];
+      if(k.product_hub_links) bits.push(`${k.product_hub_links} category-to-product links (a category shows its products in its own grid)`);
+      if(k.product_up_links) bits.push(`${k.product_up_links} product-to-category links (one description at a time is the wrong tool)`);
+      if(k.stale_urls||(k.moved_urls||[]).length) bits.push(`${(k.stale_urls||0)+(k.moved_urls||[]).length} links to discontinued, duplicate or redirected pages`);
+      return (bits.length?`<p style="font-size:12px;margin:8px 0 0;">Left out on purpose: ${bits.join('; ')}.</p>`:'')
+        + (op.length?`<details style="margin-top:6px;font-size:12px;"><summary>${op.length} product(s) no page links to: add each to its category in Magento (Catalog &gt; Products &gt; open the product &gt; Categories), not a hand-written link</summary>
+           <ul style="margin:6px 0 0 18px;">${op.slice(0,40).map(o=>`<li><a href="${escHtml(o.url)}" target="_blank">${escHtml(o.title||o.url)}</a> (${escHtml(o.family)}, ${o.impressions||0} impr.)</li>`).join('')}</ul></details>`:''); })()}
     <p style="font-size:12px;color:var(--text-muted);margin:8px 0 0;">Anchors are suggestions grounded in the real page titles — edit them to read naturally in context. Links belong in the page body, not nav/footer. The next evaluation verifies each one went live.</p>
   </div>`;
   el.innerHTML = head + groups.map(renderJob).join('');

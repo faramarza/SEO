@@ -166,24 +166,13 @@ def test_interlink_plan_grouped_by_source_and_prioritized():
     assert s["hub_nt"] not in groups
     assert s["prod_nt"] not in groups
 
-    # Step-stools: hub must link down to the product (orphan fix) AND the product
-    # must link up to the hub. Both appear as jobs.
-    hub_ss = groups.get(s["hub_ss"])
-    prod_ss = groups.get(s["prod_ss"])
-    assert hub_ss is not None and prod_ss is not None
-    # Hub→spoke here fixes an orphan → that job is top-priority (first group).
-    assert plan["groups"][0]["source_url"] == s["hub_ss"]
-    hub_link = hub_ss["links"][0]
-    assert hub_link["target_url"] == s["prod_ss"]
-    assert hub_link["direction"] == "hub_to_spoke"
-    assert hub_link["fixes_orphan"] is True
-    # Spoke→hub job carries an editable anchor grounded in the hub's title.
-    up = prod_ss["links"][0]
-    assert up["target_url"] == s["hub_ss"]
-    assert up["direction"] == "spoke_to_hub"
-    assert up["anchor"]
-
-    assert plan["totals"]["orphans_fixed"] >= 1
+    # Dec 23 2026: a category hub is NOT asked to hand-link its products (its product grid does that) and
+    # products are not asked to link up one description at a time. The orphan product is reported instead,
+    # as "put it in its category".
+    assert s["prod_ss"] not in groups
+    if s["hub_ss"] in groups:
+        assert all(l["target_type"] != "product" for l in groups[s["hub_ss"]]["links"])
+    assert any(o["url"] == s["prod_ss"] for o in plan["skipped"]["orphan_products"])
     assert plan["totals"]["links_total"] == sum(g["link_count"] for g in plan["groups"])
 
 
@@ -362,3 +351,9 @@ def test_interlink_excludes_near_duplicate_of_hub():
             targets.append(_norm_url(l["target_url"]))
         targets.append(_norm_url(g["source_url"]))
     assert _norm_url(f"{base}/name-train.html") not in targets   # near-dup never linked
+
+
+def test_anchor_cut_at_comma_not_mid_phrase():
+    from src.analysis.topical_authority import _anchor_for
+    a = _anchor_for("Natural Wood Montessori Toys, No Batteries or Plastic, Shop by Age", "montessori toys")
+    assert a == "Natural Wood Montessori Toys"

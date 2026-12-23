@@ -153,7 +153,8 @@ FAMILY_RULES = {
 NOT_IN_FAMILY = {"personalized baby books": {"rug", "carpet", "display", "carousel", "shelf", "drop", "browser"},
                  "kids furniture": {"dollhouse"},
                  "classroom rugs": {"playroom"},
-                 "personalized name puzzles": {"stool"}}   # name puzzle STOOLS belong with step stools
+                 "personalized name puzzles": {"stool"},
+                 "personalized step stools": {"teacher", "rolling"}}   # name puzzle STOOLS belong with step stools
 
 
 def _raw_words(page: dict) -> set:
@@ -500,6 +501,8 @@ def _anchor_for(title: str, family: str) -> str:
     # Still too long → truncate at a word boundary near 55 chars (no ellipsis), so
     # the anchor is a real, descriptive phrase — NOT the generic family term
     # repeated across every link (duplicate exact-match anchors read as spam).
+    if len(t) > 60 and "," in t and len(t.split(",")[0].strip()) >= 12:
+        t = t.split(",")[0].strip()      # "Natural Wood Montessori Toys, No Batteries..." -> lead phrase
     if len(t) > 60:
         acc = ""
         for w in t.split():
@@ -507,9 +510,14 @@ def _anchor_for(title: str, family: str) -> str:
                 break
             acc = (acc + " " + w).strip()
         t = acc  # may be "" if the very first word already exceeds the limit
+    t = t.rstrip(" ,;.-&")
     if 2 <= len(t) <= 60:
         return t
     return (family or "").strip().lower()
+
+
+_STALE_URL = re.compile(r"discontinued|/blog/post/", re.I)
+MAX_LINKS_PER_PAGE = 8
 
 
 def build_interlink_plan(results: list, product_families: list) -> dict:
@@ -548,6 +556,7 @@ def build_interlink_plan(results: list, product_families: list) -> dict:
             "direction": direction,
             "reason": reason,
             "fixes_orphan": fixes_orphan,
+            "_demand": demand if direction == "hub_to_spoke" else 0,
         })
         # Priority: orphan fix (3) > link to a page with real demand (2) > basic (1).
         prio = 3 if fixes_orphan else (2 if demand >= 100 else 1)
@@ -556,14 +565,28 @@ def build_interlink_plan(results: list, product_families: list) -> dict:
 
     orphans_fixed = set()
     families_touched = set()
+    skipped = {"product_hub_links": 0, "product_up_links": 0, "stale_urls": 0, "orphan_products": []}
+    titles_seen: dict = defaultdict(int)
+    for fam in cmap["families"]:
+        for pg in ([fam.get("hub")] if fam.get("hub") else []) + list(fam.get("spokes", [])):
+            titles_seen[(pg.get("title") or "").strip().lower()] += 1
     for fam in cmap["families"]:
         hub = fam.get("hub")
         if not hub:
             continue  # no pillar → that's a Phase-1 flag, not an interlink task
         family = fam["family"]
         hub_sig = _singular_slug(hub.get("url", ""))
+        hub_is_category = hub.get("asset_type") == "category"
         orphan_urls = {u for u in (fam["link_health"].get("orphan_spokes") or [])}
         for s in fam.get("spokes", []):
+            # Dec 23 2026 (Frank's review): the plan asked for 634 hand-pasted links, incl. ~300 rug links in
+            # the classroom-rugs description, links to discontinued pages, /blog/post/ duplicates and old
+            # product URLs that now 301 to a category (their crawled title is the category's).
+            title = (s.get("title") or "").strip().lower()
+            if (_STALE_URL.search(s.get("url", "")) or title == (hub.get("title") or "").strip().lower()
+                    or titles_seen.get(title, 0) > 1 and s.get("asset_type") == "category"):
+                skipped["stale_urls"] += 1
+                continue
             # Never link the hub to itself or to a NEAR-DUPLICATE of the hub
             # (e.g. /name-train vs /name-trains) — that's a pointless self-ish link
             # and a sign those two pages should be consolidated, not cross-linked.
@@ -572,14 +595,26 @@ def build_interlink_plan(results: list, product_families: list) -> dict:
                 continue
             is_orphan = s["url"] in orphan_urls or s.get("inlinks", 0) == 0
             # Spoke should link UP to its pillar — concentrates authority on the hub.
-            if not s.get("links_to_hub"):
+            is_product = s.get("asset_type") == "product"
+            if not s.get("links_to_hub") and is_product:
+                # One product description at a time is the wrong tool: products reach their category through
+                # the category grid / breadcrumbs, and a sitewide line is done by import (as for rugs).
+                skipped["product_up_links"] += 1
+            elif not s.get("links_to_hub"):
                 _add(s, hub, "spoke_to_hub",
                      f"Link this {s['asset_type']} up to its pillar page so authority "
                      f"concentrates on the “{family}” hub (and readers can reach it).",
                      False, family, hub.get("impressions", 0))
                 families_touched.add(family)
             # Hub should link DOWN to the spoke — distributes authority + fixes orphans.
-            if not s.get("linked_from_hub"):
+            if not s.get("linked_from_hub") and is_product and hub_is_category:
+                # A category shows its products in its own grid; the fix for an orphan product is putting it
+                # in the category, not a hand-written link in the description.
+                skipped["product_hub_links"] += 1
+                if is_orphan:
+                    skipped["orphan_products"].append({"url": s["url"], "title": s.get("title"),
+                                                       "family": family, "impressions": s.get("impressions", 0)})
+            elif not s.get("linked_from_hub"):
                 reason = (f"Link the hub down to this {s['asset_type']}."
                           + (" It's an orphan — no internal links point to it today, so "
                              "search barely sees it." if is_orphan else
@@ -592,9 +627,13 @@ def build_interlink_plan(results: list, product_families: list) -> dict:
 
     # Sort links within a group: orphan fixes first, then by target demand.
     for g in groups.values():
-        g["links"].sort(key=lambda l: (not l["fixes_orphan"]), reverse=False)
+        g["links"].sort(key=lambda l: (not l["fixes_orphan"], -(l.get("_demand") or 0)))
         g["link_count"] = len(g["links"])
 
+    for g in groups.values():   # at most MAX_LINKS_PER_PAGE per page: a wall of links helps no one
+        g["links_left_out"] = max(0, len(g["links"]) - MAX_LINKS_PER_PAGE)
+        g["links"] = g["links"][:MAX_LINKS_PER_PAGE]
+        g["link_count"] = len(g["links"])
     ordered = sorted(groups.values(), key=lambda g: (-g["_prio"], -g["_demand"],
                                                       -g["link_count"]))
     for g in ordered:
@@ -604,6 +643,8 @@ def build_interlink_plan(results: list, product_families: list) -> dict:
     return {
         "available": cmap.get("available", True),
         "groups": ordered,
+        "skipped": dict(skipped, orphan_products=sorted(skipped["orphan_products"],
+                                                         key=lambda x: -(x["impressions"] or 0))),
         "totals": {
             "links_total": sum(g["link_count"] for g in ordered),
             "sources_total": len(ordered),

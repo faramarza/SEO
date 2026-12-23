@@ -63,6 +63,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-23 Interlink plan FIXED (Topic Map tab 2): it asked for 634 hand-pasted links, ~300 of them rug products in the
+  classroom-rugs description, plus links to discontinued pages, /blog/post/ duplicates and old product URLs that now
+  301 to a category (montessori-spellmaster-toy -> name-trains). Now: no category->product or product->category jobs
+  (orphan products listed as 'add to its category'), max 8 links per page, redirected/non-200 pages dropped (live
+  check, cached 7 days in data/url_status.json, also for Start Here), anchors cut at a comma, teacher rolling stool
+  out of step stools.
 - 2026-12-23 Topic Map FIXED: families were matched by one shared word (wooden train sets + train rugs + a Spanish
   name book under name trains; book rugs/displays under baby books; 500-piece photo puzzles + coat rack under baby
   gifts; playroom rugs + tables under classroom rugs; dollhouse furniture under kids furniture). Now explicit required
