@@ -158,7 +158,7 @@ def main():
         if c.get("hash") != h or "pairs" not in c:
             if new >= args.max_new:
                 stats["waiting"] += 1
-                rows.append({"id": p.get("id") if id_field == "entity_id" else sku, "pairs": [x for x in (c.get("pairs") or []) if mq.safety_ok(x)],
+                rows.append({"id": p.get("id") if id_field == "entity_id" else sku, "pairs": [x for x in (c.get("pairs") or []) if mq.cached_ok(x, f)],
                              "popularity_rank": ranks.get(sku)})
                 continue
             maker_txt, maker_url, flag = (None, None, None) if args.no_maker else maker_page(brand, sku, f["name"])
@@ -184,7 +184,7 @@ def main():
         stats["too_little_info"] += c.get("status") == "too little information"
         stats["maker_used"] += bool(c.get("maker_url"))
         stats["dropped"] += len(c.get("dropped") or [])
-        rows.append({"id": p.get("id") if id_field == "entity_id" else sku, "pairs": [x for x in (c.get("pairs") or []) if mq.safety_ok(x)],
+        rows.append({"id": p.get("id") if id_field == "entity_id" else sku, "pairs": [x for x in (c.get("pairs") or []) if mq.cached_ok(x, f)],
                      "popularity_rank": ranks.get(sku)})
     CACHE.write_text(json.dumps(cache, indent=1))
     PAA_CACHE.write_text(json.dumps(paa, indent=1))

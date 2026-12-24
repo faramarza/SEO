@@ -55,3 +55,8 @@ def test_safety_answers_never_pass_even_if_the_maker_says_so():
                                  {"q": "What finish does it have?", "a": "It has non-toxic finishes."},
                                  {"q": "Where is it made?", "a": "It is made in Vermont."}], f)
     assert [p["q"] for p in kept] == ["Where is it made?"] and len(dropped) == 2
+
+
+def test_compatibility_needs_the_facts_to_say_so():
+    kept, dropped = mq.validate([{"q": "Does it work with train tracks?", "a": "Yes, it is compatible with most wooden train tracks."}], F)
+    assert kept == [] and "compatibility" in dropped[0]

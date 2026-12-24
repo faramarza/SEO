@@ -124,6 +124,9 @@ def validate(pairs: list, f: dict) -> tuple[list, list]:
             why = "safety claim (kept to the maker's own wording on the product page)"
         elif TIME_WORDS.search(q + " " + a):
             why = "time, price, shipping or stock words"
+        elif re.search(r"\b(compatible|works with|fits (most|all|standard))\b", a, re.I) and \
+                not re.search(r"\bcompatib", source, re.I):
+            why = "compatibility claim not in the product facts"
         elif CLAIMS.search(a) and not CLAIMS.search(source):
             why = "claim not in the product facts"
         elif _numbers(a) - src_nums:
@@ -191,3 +194,15 @@ def extract_prompt(text: str, ptype: str) -> tuple[str, str]:
             "times). Return ONLY JSON.",
             f"Product type: {ptype}\n\nPasted text:\n{text[:20000]}\n\n"
             'Return {"questions": ["...", "..."]} with at most 12 short questions.')
+
+
+def cached_ok(pair: dict, f: dict) -> bool:
+    """Re-check a pair saved by an older version against rules added since (safety Dec 24, compatibility Dec 24).
+    Without the maker page in hand, a compatibility claim stays only if our own facts say compatible."""
+    if not safety_ok(pair):
+        return False
+    a = pair.get("a") or ""
+    if re.search(r"\b(compatible|works with|fits (most|all|standard))\b", a, re.I):
+        src = " ".join([f.get("name", ""), f.get("description", ""), f.get("short", ""), f.get("maker_page", "")])
+        return bool(re.search(r"\bcompatib", src, re.I))
+    return True

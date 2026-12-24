@@ -18452,7 +18452,8 @@ def api_merchant_qa():
         for sku, c in list(cache.items())[:400]:
             if c.get("pairs") and len(sample) < 3:
                 from src.analysis.merchant_qa import safety_ok
-                safe = [x for x in c["pairs"] if safety_ok(x)]   # same filter as the feed itself
+                safe = [x for x in c["pairs"] if safety_ok(x) and not
+                        re.search(r"\b(compatible|works with)\b", x.get("a") or "", re.I)]   # same rules as the feed
                 if safe:
                     sample.append({"sku": sku, "name": c.get("name"), "pairs": safe[:3], "maker_url": c.get("maker_url")})
         stats["too_little"] = [{"sku": k, "name": v.get("name")} for k, v in cache.items()
