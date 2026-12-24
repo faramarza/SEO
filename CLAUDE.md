@@ -66,7 +66,33 @@
 - This file is the learning log. Before advising on ads, SEO, tracking or sales, re-read it. After every
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
+## Engineering standard (adopted by Frank, Dec 24 2026; source: "Engineering & architecture principles")
+- Before building: state the objective, acceptance checks and non-goals; read the code, tests, docs/adr and this file;
+  reuse what works, no rewrites. Simplest design that meets the need; plain code for anything deterministic, AI only
+  where it adds value, and code (not the AI) decides what reaches the store.
+- Decisions that shape code live in docs/adr/ (read before touching what they cover; change by a new record).
+  The dated learning log stays in THIS file (Frank's choice).
+- Who may act: docs/adr/0005. Governor alone: titles/meta, category intro+FAQ, internal links, Merchant Q&A feed (all
+  with Undo and grading). Frank: prices, stock, products on/off, ads, new pages, deploys, anything sent to people.
+  Outreach to businesses: Governor drafts, Frank sends from his email.
+- Definition of done: acceptance checks PASS on Governor, not just unit tests. Report every check as PASS, FAIL,
+  BLOCKED or NOT TESTED; a passing mock is not a live integration; never weaken a test or hide an error to pass.
+  New code logs or surfaces errors (no new bare `except: pass`); fix old ones only where code is touched.
+- Every material change (store writes, money, deploy, data rules) ends with a short record to Frank: objective, what
+  was inspected, change, evidence (PASS/FAIL/BLOCKED/NOT TESTED), risks, deploy + rollback, approval needed.
+- Release: push to main (Frank's choice); GitHub runs the tests on every push (.github/workflows/tests.yml);
+  Frank deploys with `scripts/deploy.sh` (tests, restart, smoke check, automatic rollback). Use an independent review
+  (code-review skill) for risky changes: anything that writes to the store or touches money.
+- Not adopted (low value): mass lint fixes (2,073 warnings), splitting web/app.py, performance benchmarking.
+  OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
+
 ## Decisions and lessons (newest first)
+- 2026-12-24 ENGINEERING STANDARD ADOPTED (Frank approved the plan): rules section above, docs/adr/0001-0006, scripts/
+  deploy.sh (release gate with automatic rollback), GitHub Actions tests on push, pytest.ini (tests/ only; the live
+  connection check is NOT TESTED in CI), hourly checkout alarm (no order for longer than 1.5x the 95th-percentile gap
+  of the last 30 days, at least 12h; bell, critical). Frank's choices: Autopilot authorization as decided Dec 23;
+  outreach stays drafts that Frank sends; CLAUDE.md stays the learning log; push to main. Merchant feed error alarm
+  BLOCKED (no Merchant Center API access yet).
 - 2026-12-24 Frank pasted Amazon reviews of the 6-letter name train (4.7 stars, 99 ratings). Buyer themes: ages 1-4,
   birthdays/christenings/Christmas, toy AND shelf decoration, magnets connect cars, letter colors, made in Vermont;
   complaints: wheels came off after months (1), uneven paint (1, Dec 11 2026) -> worth telling Maple Landmark.

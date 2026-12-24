@@ -138,3 +138,22 @@ def grade_with_control(entry: dict, before: list, after: list, control: dict, da
     verdict = "WORKED" if net >= 2 else "DID NOT WORK" if net <= -2 else "UNCLEAR"
     return dict(t, verdict=verdict, why=f"{t['why']}; control {control['pages'][0]} moved {gain_c:+.1f}, "
                 f"net effect {net:+.1f} places", control_before=cb, control_after=ca)
+
+
+def order_gap_alert(order_times: list, now, min_hours: float = 12.0):
+    """Hourly checkout alarm (engineering standard, Dec 24 2026): alert when the time since the last order is longer
+    than 1.5x the 95th percentile of the gaps between orders in the recent window (and at least min_hours). A long
+    silence usually means checkout, payment or the site is broken. Returns (message, key) or (None, None). Pure."""
+    ts = sorted(order_times)
+    if len(ts) < 10:
+        return None, None
+    gaps = sorted((b - a).total_seconds() / 3600 for a, b in zip(ts, ts[1:]))
+    p95 = gaps[min(len(gaps) - 1, int(0.95 * len(gaps)))]
+    limit = max(min_hours, 1.5 * p95)
+    since = (now - ts[-1]).total_seconds() / 3600
+    if since <= limit:
+        return None, None
+    return (f"No order for {since:.0f} hours (last one {ts[-1]:%b %d %H:%M}); in the last {len(ts)} orders a gap this "
+            f"long almost never happened (95% of gaps were under {p95:.0f} hours). Check that checkout and payment work: "
+            f"place a test order or open the cart. This can be normal on holidays.",
+            ts[-1].isoformat())

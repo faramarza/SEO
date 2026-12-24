@@ -73,3 +73,14 @@ def test_runner_alerts_once_and_grades(monkeypatch, tmp_path):
     assert [n["type"] for n in notes].count("seo_grades") == 1
     grades = json.loads((tmp_path / "g.json").read_text())
     assert grades["8"]["verdict"] == "WORKED"
+
+
+def test_order_gap_alarm():
+    from datetime import datetime, timedelta
+    base = datetime(2026, 12, 1, 8)
+    times = [base + timedelta(hours=6 * i) for i in range(40)]          # an order every 6 hours
+    last = times[-1]
+    assert sc.order_gap_alert(times, last + timedelta(hours=8)) == (None, None)
+    msg, key = sc.order_gap_alert(times, last + timedelta(hours=20))
+    assert "No order for 20 hours" in msg and key == last.isoformat()
+    assert sc.order_gap_alert(times[:5], last + timedelta(days=3)) == (None, None)   # too little history

@@ -577,6 +577,43 @@ def _process_outreach_followups():
         print(f"[OutreachFollowup] Error: {e}")
 
 
+def _hourly_order_gap_check():
+    """Checkout alarm, once an hour across all workers (marker file): no order for an unusually long time."""
+    from datetime import datetime as _dt, timedelta as _td
+    from src.analysis.scheduled_checks import order_gap_alert
+    marker = DATA_PATH / ".order_gap_hour"
+    hour = _dt.now().strftime("%Y-%m-%d %H")
+    try:
+        if marker.read_text() == hour:
+            return
+    except OSError:
+        pass
+    marker.write_text(hour)
+    from src.data_sources.magento_client import MagentoClient
+    mc = MagentoClient()
+    if not mc.configured:
+        return
+    start = (_dt.now() - _td(days=30)).date().isoformat()
+    end = (_dt.now() + _td(days=1)).date().isoformat()
+    times, page = [], 1
+    while page <= 10:
+        data = mc._req("GET", mc._orders_date_query(start, end, exclude_canceled=True, page_size=100,
+                                                     current_page=page)) or {}
+        for o in data.get("items") or []:
+            try:
+                times.append(_dt.fromisoformat((o.get("created_at") or "").replace(" ", "T")))
+            except ValueError:
+                pass
+        if not data.get("items") or page * 100 >= int(data.get("total_count") or 0):
+            break
+        page += 1
+    # Magento stores created_at in UTC; compare in UTC
+    msg, key = order_gap_alert(times, _dt.utcnow())
+    if msg:
+        from scripts.scheduled_checks import notify
+        notify("order_gap", key, msg, severity="critical")
+
+
 def _run_autoreview_scheduler():
     """Daily hands-off Action Plan check-back: once a day (after AUTO_REVIEW_HOUR),
     re-measure every adopted task whose review date has arrived and record the
@@ -584,6 +621,10 @@ def _run_autoreview_scheduler():
     or systemd timer is needed — it ships with the app."""
     from datetime import datetime
     while True:
+        try:
+            _hourly_order_gap_check()
+        except Exception as _oe:
+            print(f"[OrderGap] check failed: {_oe}")
         try:
             now = datetime.now()
             if now.hour >= AUTO_REVIEW_HOUR and _claim_daily_autoreview():

@@ -1,0 +1,14 @@
+# Runs the unit and contract tests on every push and pull request (engineering standard, Dec 24 2026).
+# Live integrations (Magento, Google, Klaviyo) are not tested here: they are reported NOT TESTED.
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
