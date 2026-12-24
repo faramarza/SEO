@@ -41,7 +41,8 @@ async function load(){
           ? `<b class="ap-bad">Running now: ${e(AP.status.phase)}</b> <span class="ap-sub">(started ${e(AP.status.at)}; this page updates itself)</span>`
           : `<button class="ap-btn" onclick="runNow(this)">Run now</button>`}
        <span class="ap-sub">Last finished run: ${e((st.last_run||{}).autopilot||'not yet')}</span>`;
-  if((AP.status||{}).state==='running') setTimeout(load,15000);
+  if((AP.status||{}).state==='running'){ window._apWasRunning=true; setTimeout(load,15000); }
+  else if(window._apWasRunning){ window._apWasRunning=false; loadOutreach(); loadMQA(); }   // run just finished: refresh every section
   const rows=(st.log||[]).slice().reverse();
   document.getElementById('ap-log').innerHTML = rows.length ? rows.map((r,i)=>`<div class="ap-row">
      <div style="min-width:120px;color:#6b7280;">${e(r.at)}</div>

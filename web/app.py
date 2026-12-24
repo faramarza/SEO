@@ -18446,7 +18446,10 @@ def api_merchant_qa():
         cache = json.loads((DATA_PATH / "merchant_qa.json").read_text())
         for sku, c in list(cache.items())[:400]:
             if c.get("pairs") and len(sample) < 3:
-                sample.append({"sku": sku, "name": c.get("name"), "pairs": c["pairs"][:3], "maker_url": c.get("maker_url")})
+                from src.analysis.merchant_qa import safety_ok
+                safe = [x for x in c["pairs"] if safety_ok(x)]   # same filter as the feed itself
+                if safe:
+                    sample.append({"sku": sku, "name": c.get("name"), "pairs": safe[:3], "maker_url": c.get("maker_url")})
         stats["too_little"] = [{"sku": k, "name": v.get("name")} for k, v in cache.items()
                                if v.get("status") == "too little information"][:60]
     except Exception:
