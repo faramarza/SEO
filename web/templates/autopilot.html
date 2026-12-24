@@ -72,10 +72,17 @@ async function loadMQA(){
      <li>Merchant Center: open Products, click any product, and note its <b>ID</b>. If it is the same as the product's SKU in Magento, nothing to change. If it is a number like 1234 (Magento's internal ID), tell Claude: the feed switches to that.</li>
      <li>Settings, Data sources, Supplemental sources, Add supplemental source, Add product data from a file, enter the feed address above, fetch daily.</li>
      <li>Link it to your main product data source and save. Merchant Center then shows how many products matched.</li></ol></details>
+   <details style="margin-top:6px;"><summary class="ap-sub"><b>Add shopper questions</b> (paste reviews or customer questions, e.g. from Amazon)</summary>
+     <p class="ap-sub">Governor keeps only the questions buyers raise, never the reviews or names, and uses them to choose the Q&amp;A. Answers still come only from your product facts and the maker's page.</p>
+     <input id="sq-type" placeholder="Product type, e.g. name train, classroom rug, step stool" style="width:100%;padding:6px;margin:4px 0;">
+     <textarea id="sq-text" rows="6" placeholder="Paste reviews or questions here" style="width:100%;padding:6px;"></textarea>
+     <button class="ap-btn" onclick="sqSave(this)">Save questions</button> <span id="sq-out" class="ap-sub"></span></details>
    ${flags?`<p class="ap-bad" style="margin-top:8px;"><b>Size disagrees with the maker's page (not used, please check):</b></p><ul class="ap-sub">${flags}</ul>`:''}
    ${sample?`<details style="margin-top:6px;"><summary class="ap-sub">Examples</summary>${sample}</details>`:''}
    ${little?`<details style="margin-top:6px;"><summary class="ap-sub">Too little information (better descriptions would let these get Q&amp;A)</summary><ul class="ap-sub">${little}</ul></details>`:''}`;
 }
+async function sqSave(b){ b.disabled=true; const r=await post('/api/shopper-input',{type:document.getElementById('sq-type').value,text:document.getElementById('sq-text').value});
+  b.disabled=false; document.getElementById('sq-out').innerHTML = r.error? e(r.error) : `Saved ${r.questions.length} questions for "${e(r.type)}": ${r.questions.map(e).join(' / ')}`; }
 loadMQA();
 </script>
 {% endblock %}

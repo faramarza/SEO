@@ -132,6 +132,14 @@ def main():
     except Exception:
         orders = {}
     ranks = mq.popularity_ranks(orders)
+    manual = {}
+    for fp in (ROOT / "config" / "shopper_questions_seed.json",          # seed: Frank's Dec 24 Amazon paste
+               ROOT / "data" / "shopper_questions_manual.json"):       # added on the Autopilot page
+        try:
+            for k, v in json.loads(fp.read_text()).items():
+                manual[k] = list(dict.fromkeys((manual.get(k) or []) + v))
+        except Exception:
+            pass
     try:
         paa = json.loads(PAA_CACHE.read_text())
     except Exception:
@@ -162,7 +170,8 @@ def main():
                 c = {"hash": h, "pairs": [], "status": "too little information", "at": datetime.now().isoformat()[:16]}
             else:
                 try:
-                    s, u = mq.prompt(f, shopper_questions(mq.product_type(f["name"]), paa))
+                    pt = mq.product_type(f["name"])
+                    s, u = mq.prompt(f, mq.manual_questions(pt, manual) + shopper_questions(pt, paa))
                     pairs, dropped = mq.validate(parse_pairs(llm(s, u, cfg)), f)
                 except Exception as e:
                     pairs, dropped = c.get("pairs") or [], [f"AI failed: {str(e)[:80]}"]

@@ -67,6 +67,11 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 Frank pasted Amazon reviews of the 6-letter name train (4.7 stars, 99 ratings). Buyer themes: ages 1-4,
+  birthdays/christenings/Christmas, toy AND shelf decoration, magnets connect cars, letter colors, made in Vermont;
+  complaints: wheels came off after months (1), uneven paint (1, Dec 11 2026) -> worth telling Maple Landmark.
+  Questions saved in config/shopper_questions_seed.json; paste box on the Autopilot page adds more per product type
+  (POST /api/shopper-input keeps questions only, no review text or names; data/shopper_questions_manual.json).
 - 2026-12-24 BUILT Merchant Center supplemental feed (Frank: all products, not just the top 32): scripts/
   merchant_qa_feed.py + src/analysis/merchant_qa.py, weekly in Autopilot, served at http://173.255.241.200/feeds/
   merchant_qa.tsv (login-exempt), status + setup on the Autopilot page. question_and_answer from our product data +

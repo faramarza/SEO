@@ -41,3 +41,9 @@ def test_product_type_and_shopper_questions_in_prompt():
     assert mq.product_type("Carpets for Kids Seating Circles Rug 7ft 6in x 12ft") == "seating circles rug"
     _s, u = mq.prompt(F, ["What size rug for 30 kids?"])
     assert "What size rug for 30 kids?" in u and "answer ONLY from the product facts" in u
+
+
+def test_manual_questions_match_by_type_words():
+    store = {"name train": ["Can I choose the letter colors?"], "classroom rug": ["How many kids fit?"]}
+    assert mq.manual_questions("alphabet name train", store) == ["Can I choose the letter colors?"]
+    assert mq.manual_questions("step stool", store) == []

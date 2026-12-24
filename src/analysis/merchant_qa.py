@@ -158,3 +158,23 @@ def feed_tsv(rows: list) -> str:
         lines.append(f"{r['id']}\t{tsv_cell(r.get('pairs') or [])}\t"
                      f"{'' if r.get('popularity_rank') is None else r['popularity_rank']}")
     return "\n".join(lines) + "\n"
+
+
+def manual_questions(ptype: str, store: dict) -> list:
+    """Questions Frank supplied (from pasted Amazon reviews or questions) for a product type; a key matches when its
+    words are all in the type ('name train' matches 'alphabet name train')."""
+    words = set((ptype or "").split())
+    out = []
+    for key, qs in (store or {}).items():
+        if set(key.split()) <= words:
+            out += qs
+    return list(dict.fromkeys(out))
+
+
+def extract_prompt(text: str, ptype: str) -> tuple[str, str]:
+    """Turn pasted reviews / customer questions into shopper questions. Names and opinions are not kept."""
+    return ("You read customer reviews and questions and list the QUESTIONS a shopper would want answered before "
+            "buying this kind of product. Questions only, general (no reviewer names, no quotes, no prices or shipping "
+            "times). Return ONLY JSON.",
+            f"Product type: {ptype}\n\nPasted text:\n{text[:20000]}\n\n"
+            'Return {"questions": ["...", "..."]} with at most 12 short questions.')

@@ -18406,6 +18406,39 @@ def api_merchant_qa():
     return jsonify(stats)
 
 
+@app.route("/api/shopper-input", methods=["POST"])
+def api_shopper_input():
+    """Frank pastes reviews or customer questions (e.g. from Amazon) for a product type; Governor keeps only the
+    questions they raise (no reviewer names, no review text) to choose the Q&A it writes. Answers still come only
+    from product facts."""
+    from src.analysis import merchant_qa as mq
+    b = request.get_json(silent=True) or {}
+    ptype = " ".join(re.findall(r"[a-z][a-z\-]+", (b.get("type") or "").lower()))
+    text = (b.get("text") or "").strip()
+    if not ptype or len(text) < 40:
+        return jsonify({"error": "Give the product type (e.g. name train) and paste the reviews or questions."}), 400
+    sys_m, user = mq.extract_prompt(text, ptype)
+    out, err = _llm_complete(sys_m, user, max_tokens=800, temperature=0.2)
+    if err:
+        return jsonify({"error": f"AI failed: {err}"}), 502
+    m = re.search(r"\{.*\}", out or "", re.S)
+    try:
+        qs = [q.strip() for q in (json.loads(m.group(0)).get("questions") or []) if isinstance(q, str) and q.strip()][:12]
+    except Exception:
+        qs = []
+    if not qs:
+        return jsonify({"error": "No questions found in the pasted text."}), 400
+    path = DATA_PATH / "shopper_questions_manual.json"
+    try:
+        store = json.loads(path.read_text())
+    except Exception:
+        store = {}
+    store[ptype] = list(dict.fromkeys((store.get(ptype) or []) + qs))[:30]
+    path.write_text(json.dumps(store, indent=1))
+    return jsonify({"success": True, "type": ptype, "questions": store[ptype],
+                    "note": "Products of this type get new Q&A on the next feed build."})
+
+
 # ============================================================
 # RUN SERVER
 # ============================================================
