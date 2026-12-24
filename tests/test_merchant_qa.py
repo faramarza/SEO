@@ -1,0 +1,36 @@
+"""Merchant Center Q&A feed (Dec 24 2026)."""
+from src.analysis import merchant_qa as mq
+
+F = {"name": "Carpets for Kids Seating Circles Rug 7ft 6in x 12ft", "short": "",
+     "description": "Seats 30 children on colored circles. Made in the USA from nylon. " * 3,
+     "attributes": {"rug dimensions": "7ft 6in x 12ft"}}
+
+
+def test_gate_blocks_invented_numbers_prices_shipping_and_claims():
+    pairs = [{"q": "How many children does it seat?", "a": "It seats 30 children on colored circles."},
+             {"q": "How big is it?", "a": "It is 8ft x 12ft."},                       # 8 not in the facts
+             {"q": "How fast does it ship?", "a": "It ships in 3 business days."},
+             {"q": "Is it safe?", "a": "Yes, it is non-toxic."},
+             {"q": "What does it cost?", "a": "It costs $481."}]
+    kept, dropped = mq.validate(pairs, F)
+    assert [p["q"] for p in kept] == ["How many children does it seat?"] and len(dropped) == 4
+
+
+def test_maker_page_numbers_count_as_facts():
+    f = dict(F, maker_page="Item 3802 weighs 45 lbs.")
+    kept, _ = mq.validate([{"q": "How heavy is it?", "a": "It weighs 45 lbs."}], f)
+    assert kept
+
+
+def test_tsv_format_and_popularity():
+    cell = mq.tsv_cell([{"q": 'Is it "soft"?', "a": "Yes: plush, nylon."}])
+    assert cell == '"Is it ""soft""?":"Yes: plush, nylon."'
+    r = mq.popularity_ranks({"a": 10, "b": 1, "c": 0})
+    assert r == {"b": 50.0, "a": 100.0}
+    tsv = mq.feed_tsv([{"id": "a", "pairs": [{"q": "Q?", "a": "A."}], "popularity_rank": 100.0},
+                       {"id": "c", "pairs": [], "popularity_rank": None}])
+    assert tsv.splitlines() == ["id\tquestion_and_answer\tpopularity_rank", 'a\t"Q?":"A."\t100.0']
+
+
+def test_too_little_information():
+    assert not mq.enough_facts({"name": "Mystery Box", "description": "A box.", "short": "", "attributes": {}})

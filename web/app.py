@@ -137,7 +137,7 @@ else:
 
 # Paths reachable without a login (the login form itself, its POST, static assets,
 # and the lightweight job-status poll used before some pages authenticate).
-_AUTH_EXEMPT_PREFIXES = ("/login", "/logout", "/static/", "/favicon")
+_AUTH_EXEMPT_PREFIXES = ("/login", "/logout", "/static/", "/favicon", "/feeds/")   # feeds: public product Q&A
 
 
 @app.before_request
@@ -18119,7 +18119,7 @@ def _run_autopilot_locked(today=None):
 
     # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
     for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
-                        ("profit_view", "profit_view.py")):
+                        ("profit_view", "profit_view.py"), ("merchant_qa", "merchant_qa_feed.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18372,6 +18372,38 @@ def api_profit_view_build():
             print(f"[ProfitView] {e}")
     threading.Thread(target=_job, daemon=True).start()
     return jsonify({"success": True})
+
+
+@app.route("/feeds/merchant_qa.tsv")
+def feed_merchant_qa():
+    """Merchant Center supplemental feed (question_and_answer, popularity_rank). Public product facts only; Merchant
+    Center fetches it on its schedule."""
+    from flask import Response
+    f = DATA_PATH / "feeds" / "merchant_qa.tsv"
+    if not f.exists():
+        return Response("id\tquestion_and_answer\tpopularity_rank\n", mimetype="text/tab-separated-values")
+    return Response(f.read_text(), mimetype="text/tab-separated-values")
+
+
+@app.route("/api/merchant-qa")
+def api_merchant_qa():
+    try:
+        stats = json.loads((DATA_PATH / "merchant_qa_stats.json").read_text())
+    except Exception:
+        stats = {"missing": True}
+    sample = []
+    try:
+        cache = json.loads((DATA_PATH / "merchant_qa.json").read_text())
+        for sku, c in list(cache.items())[:400]:
+            if c.get("pairs") and len(sample) < 3:
+                sample.append({"sku": sku, "name": c.get("name"), "pairs": c["pairs"][:3], "maker_url": c.get("maker_url")})
+        stats["too_little"] = [{"sku": k, "name": v.get("name")} for k, v in cache.items()
+                               if v.get("status") == "too little information"][:60]
+    except Exception:
+        pass
+    stats["sample"] = sample
+    stats["feed_url"] = request.host_url.rstrip("/") + "/feeds/merchant_qa.tsv"
+    return jsonify(stats)
 
 
 # ============================================================

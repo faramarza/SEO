@@ -126,5 +126,6 @@
       "advertisable_max_break_even": 5.0
     },
     "lookback_days": 30
-  }
+  },
+  "merchant_feed": {"id_field": "sku", "_note": "What Merchant Center shows as Item ID for your products: sku or entity_id. Frank to confirm (Dec 24 2026)."}
 }

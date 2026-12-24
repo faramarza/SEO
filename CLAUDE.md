@@ -67,6 +67,15 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 BUILT Merchant Center supplemental feed (Frank: all products, not just the top 32): scripts/
+  merchant_qa_feed.py + src/analysis/merchant_qa.py, weekly in Autopilot, served at http://173.255.241.200/feeds/
+  merchant_qa.tsv (login-exempt), status + setup on the Autopilot page. question_and_answer from our product data +
+  the MAKER's page found by exact item number (Guidecraft, Maple Landmark, CfK; Whitney site returns 403); never
+  Amazon/resellers (seller-written, wrong sizes; 4558 lesson). Code gate: numbers must be in the facts; no prices,
+  dates, shipping, stock, unprovable claims; maker page with a different size is flagged, not used. popularity_rank
+  from 12-month orders. OPEN: Merchant Center item ID = sku or entity_id? (config merchant_feed.id_field, default
+  sku, unverified). Amazon REVIEWS: not used (automated reading is blocked by Amazon and against its terms; other
+  sites' reviews can't be shown as ours); fine as question ideas only if Frank pastes them.
 - 2026-12-24 RESEARCH (SEO + AI search, Dec 2026) vs Governor. Verified: Google ended FAQ rich results May 7 2026
   (Search Central updates) -> rich_results no longer flags FAQPage/HowTo as gaps (visible Q&A still helps AI answers).
   Merchant Center 'conversational attributes' (May 2026; question_and_answer etc., support.google.com/merchants
