@@ -87,6 +87,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 Q&A FEED FIRST LIVE RUN: 298 of 1,175 products got Q&A (875 wait, 150 AI calls per weekly run), maker
+  pages used for 56. Problem: answers said 'Is this toy safe? Yes...' and 'non-toxic finishes' (the maker page uses
+  those words). Fixed: no safety wording at all in AI-written Q&A (also filtered from cached pairs). FINDING: CfK's
+  page for Alphabet Jungle (9312, ours 8ft 4in x 11ft 8in) lists only 4ft5x5ft10, 5ft10x8ft4, 7ft6x12: our size may be
+  discontinued (CfK cut rugs over 96in to 90in in 2026; same pattern as 4558). Frank to check. AI visibility baseline
+  Dec 23: named in 2 of 60 answers (15 questions x 4 engines). No Autopilot run on Dec 24 (test run likely claimed
+  the day marker): Frank to click Run now.
 - 2026-12-24 MISTAKE (deploy.sh first run): tests ran INSIDE the live Governor folder with the real .env and data, and
   starting the app in a test starts its background schedulers (autopilot daily claim, hourly Magento check), so a
   test run could act on live systems; also data/.order_gap_hour (runtime marker) got committed, and 8 endpoint tests

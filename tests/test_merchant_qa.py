@@ -47,3 +47,11 @@ def test_manual_questions_match_by_type_words():
     store = {"name train": ["Can I choose the letter colors?"], "classroom rug": ["How many kids fit?"]}
     assert mq.manual_questions("alphabet name train", store) == ["Can I choose the letter colors?"]
     assert mq.manual_questions("step stool", store) == []
+
+
+def test_safety_answers_never_pass_even_if_the_maker_says_so():
+    f = dict(F, maker_page="Child-safe, non-toxic finishes. Made in Vermont.")
+    kept, dropped = mq.validate([{"q": "Is this toy safe for children?", "a": "Yes, it has child-safe finishes."},
+                                 {"q": "What finish does it have?", "a": "It has non-toxic finishes."},
+                                 {"q": "Where is it made?", "a": "It is made in Vermont."}], f)
+    assert [p["q"] for p in kept] == ["Where is it made?"] and len(dropped) == 2

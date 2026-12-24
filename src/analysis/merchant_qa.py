@@ -79,7 +79,7 @@ def product_type(name: str) -> str:
 
 def prompt(f: dict, shopper_questions: list | None = None) -> tuple[str, str]:
     system = ("You write product FAQ pairs for Google Merchant Center's question_and_answer attribute, used by "
-              "Google AI Mode. Use ONLY the facts given. Never invent materials, ages, sizes, safety claims, "
+              "Google AI Mode. Use ONLY the facts given. Never invent materials, ages, sizes or certifications, and never write about safety at all, "
               "certifications or uses. Never mention prices, discounts, dates, shipping, delivery or lead times, "
               "or stock. No keyword lists, no marketing superlatives. Return ONLY JSON.")
     user = (f"PRODUCT FACTS (the only source you may use):\n{json.dumps(f, ensure_ascii=False)[:7000]}\n\n"
@@ -91,6 +91,17 @@ def prompt(f: dict, shopper_questions: list | None = None) -> tuple[str, str]:
             'Return JSON: {"pairs": [{"q": "...", "a": "..."}]}. If the facts answer nothing useful, return '
             '{"pairs": []}.')
     return system, user
+
+
+# Dec 24 2026 (first live run): answers like "Is this toy safe for children? Yes..." and "non-toxic finishes" came
+# through because the maker's page uses those words. A Q&A "yes, it's safe" is a safety assurance in our name;
+# safety stays on the maker's own wording on the product page, never in AI-written answers.
+SAFETY = re.compile(r"\b(safe|safety|safely|non-?toxic|toxic|child-?safe|bpa|lead[- ]free|phthalate|choking|"
+                    r"hazard|certified|astm|cpsia|en ?71)\b", re.I)
+
+
+def safety_ok(p: dict) -> bool:
+    return not SAFETY.search((p.get("q") or "") + " " + (p.get("a") or ""))
 
 
 def _numbers(s: str) -> set:
@@ -109,6 +120,8 @@ def validate(pairs: list, f: dict) -> tuple[list, list]:
             why = "empty"
         elif len(q) > MAX_CHARS or len(a) > MAX_CHARS:
             why = "too long"
+        elif not safety_ok({"q": q, "a": a}):
+            why = "safety claim (kept to the maker's own wording on the product page)"
         elif TIME_WORDS.search(q + " " + a):
             why = "time, price, shipping or stock words"
         elif CLAIMS.search(a) and not CLAIMS.search(source):
