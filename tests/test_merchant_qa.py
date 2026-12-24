@@ -34,3 +34,10 @@ def test_tsv_format_and_popularity():
 
 def test_too_little_information():
     assert not mq.enough_facts({"name": "Mystery Box", "description": "A box.", "short": "", "attributes": {}})
+
+
+def test_product_type_and_shopper_questions_in_prompt():
+    assert mq.product_type("Maple Landmark's 5 Letter Alphabet Name Train") == "alphabet name train"
+    assert mq.product_type("Carpets for Kids Seating Circles Rug 7ft 6in x 12ft") == "seating circles rug"
+    _s, u = mq.prompt(F, ["What size rug for 30 kids?"])
+    assert "What size rug for 30 kids?" in u and "answer ONLY from the product facts" in u

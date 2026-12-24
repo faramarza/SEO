@@ -63,13 +63,30 @@ def enough_facts(f: dict) -> bool:
     return words + len((f.get("maker_page") or "").split()) // 2 >= 40
 
 
-def prompt(f: dict) -> tuple[str, str]:
+BRAND_WORDS = re.compile(r"\b(maple landmark'?s?|guidecraft|carpets? for kids|whitney (brothers|plus)|tag toys|"
+                         r"kidsoft|kidply|kidplush|iseeme|hollow woodworks|cubby hole|personalized|custom)\b", re.I)
+
+
+def product_type(name: str) -> str:
+    """What kind of thing it is, for looking up the questions shoppers ask: brand, sizes, numbers and colors out.
+    'Maple Landmark's 5 Letter Alphabet Name Train' -> 'alphabet name train'."""
+    t = BRAND_WORDS.sub(" ", name or "")
+    t = re.sub(r"\d+\s*(ft|in|'|\")?|\bx\b|letters?\b|\b(rectangle|oval|round|set of|pieces?|piece)\b", " ", t, flags=re.I)
+    t = re.sub(r"\b(red|blue|green|tan|gray|grey|brown|nature|primary|pink|natural|orange|yellow)\b", " ", t, flags=re.I)
+    words = re.findall(r"[a-z][a-z\-]+", t.lower())
+    return " ".join(words[-4:])
+
+
+def prompt(f: dict, shopper_questions: list | None = None) -> tuple[str, str]:
     system = ("You write product FAQ pairs for Google Merchant Center's question_and_answer attribute, used by "
               "Google AI Mode. Use ONLY the facts given. Never invent materials, ages, sizes, safety claims, "
               "certifications or uses. Never mention prices, discounts, dates, shipping, delivery or lead times, "
               "or stock. No keyword lists, no marketing superlatives. Return ONLY JSON.")
     user = (f"PRODUCT FACTS (the only source you may use):\n{json.dumps(f, ensure_ascii=False)[:7000]}\n\n"
-            f"Write {MAX_PAIRS} or fewer questions a parent or teacher would ask before buying this product, each "
+            + (("QUESTIONS SHOPPERS ASK ABOUT THIS KIND OF PRODUCT (from Google's 'People also ask'; use them to choose "
+                 "and word your questions, but answer ONLY from the product facts, and skip any the facts can't "
+                 "answer):\n- " + "\n- ".join(shopper_questions[:12]) + "\n\n") if shopper_questions else "")
+            + f"Write {MAX_PAIRS} or fewer questions a parent or teacher would ask before buying this product, each "
             "answered in 1-2 plain sentences, ONLY where the facts above answer it. Do not just restate the title. "
             'Return JSON: {"pairs": [{"q": "...", "a": "..."}]}. If the facts answer nothing useful, return '
             '{"pairs": []}.')

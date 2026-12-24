@@ -87,6 +87,31 @@ def maker_page(brand, sku, name):
     return text[max(0, i - 1500): i + 2500], url, None
 
 
+PAA_CACHE = ROOT / "data" / "shopper_questions.json"
+
+
+def shopper_questions(ptype, cache):
+    """Google 'People also ask' questions for a product type, cached 30 days (one search per type)."""
+    from datetime import date as _d
+    c = cache.get(ptype)
+    if c and (_d.today() - _d.fromisoformat(c["at"])).days < 30:
+        return c["questions"]
+    key = os.environ.get("SERPER_API_KEY")
+    if not key or not ptype:
+        return []
+    qs = []
+    try:
+        for q in (ptype, f"best {ptype}"):
+            r = httpx.post("https://google.serper.dev/search", timeout=30, headers={"X-API-KEY": key},
+                           json={"q": q, "gl": "us"})
+            qs += [x.get("question", "") for x in r.json().get("peopleAlsoAsk", []) if x.get("question")]
+    except Exception:
+        return c["questions"] if c else []
+    qs = list(dict.fromkeys(qs))[:12]
+    cache[ptype] = {"at": _d.today().isoformat(), "questions": qs}
+    return qs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-new", type=int, default=150, help="AI calls per run (new or changed products)")
@@ -107,6 +132,10 @@ def main():
     except Exception:
         orders = {}
     ranks = mq.popularity_ranks(orders)
+    try:
+        paa = json.loads(PAA_CACHE.read_text())
+    except Exception:
+        paa = {}
     products = [p for p in mc.iter_all_products(page_size=200, only_visible=True)
                 if p.get("sku") and int(p.get("status") or 0) == 1]
     products.sort(key=lambda p: -orders.get(p["sku"], 0))
@@ -133,7 +162,7 @@ def main():
                 c = {"hash": h, "pairs": [], "status": "too little information", "at": datetime.now().isoformat()[:16]}
             else:
                 try:
-                    s, u = mq.prompt(f)
+                    s, u = mq.prompt(f, shopper_questions(mq.product_type(f["name"]), paa))
                     pairs, dropped = mq.validate(parse_pairs(llm(s, u, cfg)), f)
                 except Exception as e:
                     pairs, dropped = c.get("pairs") or [], [f"AI failed: {str(e)[:80]}"]
@@ -149,6 +178,7 @@ def main():
         rows.append({"id": p.get("id") if id_field == "entity_id" else sku, "pairs": c.get("pairs") or [],
                      "popularity_rank": ranks.get(sku)})
     CACHE.write_text(json.dumps(cache, indent=1))
+    PAA_CACHE.write_text(json.dumps(paa, indent=1))
     FEED.parent.mkdir(parents=True, exist_ok=True)
     tmp = FEED.with_suffix(".tmp")
     tmp.write_text(mq.feed_tsv(rows))

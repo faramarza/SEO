@@ -74,8 +74,9 @@
   Amazon/resellers (seller-written, wrong sizes; 4558 lesson). Code gate: numbers must be in the facts; no prices,
   dates, shipping, stock, unprovable claims; maker page with a different size is flagged, not used. popularity_rank
   from 12-month orders. OPEN: Merchant Center item ID = sku or entity_id? (config merchant_feed.id_field, default
-  sku, unverified). Amazon REVIEWS: not used (automated reading is blocked by Amazon and against its terms; other
-  sites' reviews can't be shown as ours); fine as question ideas only if Frank pastes them.
+  sku, unverified). Frank's point (Dec 24): use what shoppers ASK (e.g. Amazon reviews/questions) to choose the
+  questions, never as our reviews. Amazon blocks automated reading, so Governor uses Google 'People also ask' per
+  product type (Serper, cached 30 days, data/shopper_questions.json) to pick questions; answers still only from facts.
 - 2026-12-24 RESEARCH (SEO + AI search, Dec 2026) vs Governor. Verified: Google ended FAQ rich results May 7 2026
   (Search Central updates) -> rich_results no longer flags FAQPage/HowTo as gaps (visible Q&A still helps AI answers).
   Merchant Center 'conversational attributes' (May 2026; question_and_answer etc., support.google.com/merchants
