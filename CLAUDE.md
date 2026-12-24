@@ -87,6 +87,12 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 Frank approved steps 1 and 3 of 'never wrong silently' (step 2 costs: Frank has given all vendor data;
+  decide later). BUILT: scripts/ads_tracking_check.py (read-only, weekly in Autopilot, data/ads_tracking.json): purchase
+  actions, daily Ads purchases vs Magento orders, which total Ads' value matches (estimate), GA4 order-number coverage.
+  Google Ads does not report order numbers via API, so no exact Ads order match. Data-health gate (docs/adr/0007,
+  src/analysis/data_health.py) on Money This Week: failed input -> ads card says can't advise; warning -> low confidence.
+  Until the check runs once, the ads card shows can't advise. NOT TESTED against the live Ads API yet.
 - 2026-12-24 Frank: notifications pop-up hard to read. BUILT page /notifications (bell now links there): full text,
   date/time, severity color, Unread/All, Done per item, 'Open <page>' link per kind (NOTIFICATION_PAGES in web/app.py).
   _save_notification now stamps timestamp/read when a caller leaves them out.

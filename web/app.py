@@ -18208,7 +18208,8 @@ def _run_autopilot_locked(today=None):
 
     # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
     for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
-                        ("profit_view", "profit_view.py"), ("merchant_qa", "merchant_qa_feed.py")):
+                        ("profit_view", "profit_view.py"), ("ads_tracking", "ads_tracking_check.py"),
+                        ("merchant_qa", "merchant_qa_feed.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18456,12 +18457,40 @@ def api_autopilot_run():
     return jsonify({"success": True})
 
 
+def _data_health():
+    from src.analysis import data_health as dh
+
+    def _j(name):
+        try:
+            return json.loads((DATA_PATH / name).read_text())
+        except (OSError, json.JSONDecodeError):
+            return None
+    mr_ = _j("money_report.json") or {}
+    facts = {"ads_tracking": _j("ads_tracking.json"), "profit_view": _j("profit_view.json"),
+             "awin_file_date": mr_.get("awin_file_date"),
+             "money_report_built": mr_.get("built") or mr_.get("generated_at")}
+    return dh.checks(facts, datetime.now().date()), facts
+
+
+@app.route("/api/data-health")
+def api_data_health():
+    health, facts = _data_health()
+    return jsonify({"checks": health, "ads_tracking": facts.get("ads_tracking")})
+
+
 @app.route("/api/profit-view")
 def api_profit_view():
+    from src.analysis import data_health as dh
     try:
-        return jsonify(json.loads((DATA_PATH / "profit_view.json").read_text()))
+        d = json.loads((DATA_PATH / "profit_view.json").read_text())
     except Exception:
-        return jsonify({"missing": True})
+        d = {"missing": True}
+    health, facts = _data_health()
+    d["health"] = health
+    d["ads_tracking"] = facts.get("ads_tracking")
+    if d.get("budget"):
+        d["budget"] = dh.gate_budget(d["budget"], health)
+    return jsonify(d)
 
 
 @app.route("/api/profit-view/build", methods=["POST"])

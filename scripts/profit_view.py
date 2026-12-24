@@ -73,7 +73,7 @@ def build(today=None):
            "pareto": pv.pareto(results, line_of),
            "repeat": pv.repeat_stats([{"customer": o.get("customer"), "date": o["date"], "status": o["status"],
                                        "line_names": [line_of(i["name"]) for i in o["items"]]} for o in orders]),
-           "notes": notes}
+           "notes": notes, "orders": len(results), "estimated_orders": est}
     out["pareto"]["products"] = out["pareto"]["products"][:150]
     try:
         camps, s, e = campaigns_30d(cfg, today)

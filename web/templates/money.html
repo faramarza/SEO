@@ -87,10 +87,21 @@ async function loadPV(){
   if(!d || d.missing){ el.innerHTML=`<div class="mw-card"><div class="mw-h">Profit view</div>Not built yet. The Autopilot builds it weekly, or <button class="mw-btn" onclick="pvBuild(this)">Build now</button> (a few minutes: it reads 12 months of orders).</div>`; return; }
   const b=d.budget||{}, p=d.pareto||{}, rp=d.repeat||{};
   const camp=(b.campaigns||[]).map(c=>`<tr><td>${e(c.campaign)}</td><td>${$(c.cost)}</td><td>${c.roas??'-'}</td><td>${c.break_even??'-'}<div style="font-size:11px;color:#6b7280;">${e(c.basis||'')}</div></td>
-     <td><b>${e(c.action)}</b></td><td style="font-size:12px;">${e(c.why)}</td></tr>`).join('');
+     <td><b>${e(c.action)}</b>${c.suggested?`<div style="font-size:11px;color:#6b7280;">(would have said: ${e(c.suggested)})</div>`:''}${c.confidence==='low'?'<div style="font-size:11px;color:#b45309;">low confidence</div>':''}</td><td style="font-size:12px;">${e(c.why)}</td></tr>`).join('');
   const prod=(p.products||[]).slice(0,20).map(r=>`<tr><td>${e(r.name)}</td><td>${e(r.line)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td>${$(r.contribution)}</td><td>${r.margin_pct??'-'}%</td><td>${r.cum_share}%</td></tr>`).join('');
   const lose=(p.losers||[]).slice(0,15).map(r=>`<tr><td>${e(r.name)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td class="mw-bad">${$(r.contribution)}</td></tr>`).join('');
+  const LV={ok:'✅',warn:'⚠️',fail:'❌',info:'ℹ️'};
+  const hl=(d.health||[]).map(h=>`<tr><td>${LV[h.level]||''} <b>${e(h.name)}</b></td><td style="font-size:12px;">${e(h.text)}</td></tr>`).join('');
+  const at=d.ads_tracking||{}, dl=at.daily||{}, vb=at.value_basis||{}, g4=at.ga4||{};
+  const atx=at.built?`<div class="mw-sub" style="margin-top:8px;"><b>Ads tracking check</b> (${e((at.window||[]).join(' to '))}):
+     Ads counted ${dl.ads_conversions} purchases vs ${dl.magento_orders} Magento orders from all sources.
+     ${vb.basis?`Ads value per purchase $${vb.ads_value_per_conversion}, closest to Magento's <b>${e(vb.basis)}</b> (estimate).`:''}
+     ${g4.coverage!=null?`Purchase tag reached GA4 for ${g4.seen_by_ga4} of ${g4.orders} orders.`:''}
+     ${(at.action_findings||[]).map(f=>'<br>'+e(f[0])+': '+e(f[1])).join('')}</div>`:'';
   el.innerHTML=`
+  <div class="mw-card"><div class="mw-h">Data health (checked each time this page opens)</div>
+    <div class="mw-sub">Money advice below depends on these. A ❌ means Governor will not advise on what depends on it; a ⚠️ means the advice is shown but marked low confidence.</div>
+    <table class="mw-t">${hl}</table>${atx}</div>
   <div class="mw-card"><div class="mw-h">6. Ads budget card (last 30 days, ${e((b.window||[]).join(' to '))})</div>
     <div class="mw-sub">Google Ads counted <b>${b.ads_conversions??'?'}</b> conversions; Magento had <b>${b.magento_orders??'?'}</b> orders from ALL sources (${b.capture!=null?Math.round(b.capture*100)+'%':'?'}). Orders from free search, email, direct visits and repeat buyers should not count in Ads, so this gap is not all missing tracking; how much is missing is not yet checked (Google Ads: Goals, Conversions, your purchase action, Diagnostics).
       Rule: Ads ROAS at least 1.2 x break-even: raise 20%. Under break-even while Ads counts under 70% of all orders: check tracking first. Under break-even with tracking working: cut 20%. Otherwise hold. <b>Suggestions only: you change budgets.</b>
