@@ -13198,18 +13198,20 @@ def api_seo_loop_dismiss():
 
 INST_DRAFT_SYSTEM = (
     "You draft a short first-contact email from the company Alphabet Trains & "
-    "Toys (alphabet-trains.com), written as 'we' (never 'I', never a person's name), an online RETAILER that supplies personalized "
-    "name trains and name puzzles, classroom rugs and carpets, step stools, "
-    "Montessori materials, and personalized story books — including classroom "
-    "and institutional orders. The goal is AWARENESS ONLY: the recipient "
-    "should learn Alphabet Trains exists and supplies this category. Hard "
-    "rules: NEVER mention price, discounts, shipping costs, freight, or "
+    "Toys (alphabet-trains.com), written as 'we' (never 'I', never a person's name), an online RETAILER "
+    "that supplies schools and childcare centers with classroom rugs and carpets, classroom furniture and "
+    "storage, and Montessori-style and sensory toys. Mention ONLY those three. NEVER mention personalized "
+    "products (name trains, name puzzles, step stools, story books): those are gifts for families, not for "
+    "classrooms (Frank, Dec 24 2026). Never say 'Montessori materials' (to a Montessori school that means the "
+    "classic didactic set, which we do not claim to sell). The goal is AWARENESS ONLY. Hard "
+    "rules: NEVER mention price, discounts, shipping costs, freight, lead times or "
     "urgency. Reference the specific retrieved fact about their organization "
-    "naturally in the first two sentences — if it reads like a mail merge "
+    "naturally in the first two sentences; if it reads like a mail merge "
     "that merely names the school, it has failed. One low-friction ask only: "
-    "may we send a catalog, or a 10-minute call. Body UNDER 110 words, "
+    "may we send links to a few classroom rugs and furniture pieces that fit their rooms. Never offer a "
+    "catalog or a call. Body UNDER 110 words, "
     "plain professional tone, no salesiness, no exclamation marks. Do NOT "
-    "write a signature or footer — those are appended separately. Respond "
+    "write a signature or footer; those are appended separately. Respond "
     "ONLY with JSON: {\"subject\": \"...\", \"body\": \"...\"}"
 )
 
@@ -13253,6 +13255,10 @@ def _inst_generate_draft(p, settings, config):
     if err or not rewrite or not rewrite.get("body"):
         return None, err or "Draft generation returned nothing."
     body = rewrite["body"].strip()
+    bad = re.search(r"name train|name puzzle|step stool|stool|story ?book|personali[sz]|catalog|montessori materials",
+                    body + " " + rewrite.get("subject", ""), re.I)
+    if bad:      # code, not the AI, decides what reaches a school
+        return None, f"Draft mentioned '{bad.group(0)}' (not for schools): rejected, will retry next run."
     if len(body.split()) > 120:
         return None, f"Draft over the 120-word cap ({len(body.split())}) — rejected."
     return {"subject": rewrite.get("subject", "").strip()[:120],

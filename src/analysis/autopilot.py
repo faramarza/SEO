@@ -207,7 +207,7 @@ def followups_due(inst_prospects: list, link_status: dict, today) -> list:
     return due
 
 
-INST_DRAFT_VERSION = 2      # v2 (Dec 24 2026): company voice ("we"), greeting only with a real person's name
+INST_DRAFT_VERSION = 3      # v3: classroom products only, link offer; v2 (Dec 24 2026): company voice ("we"), greeting only with a real person's name
 _NOT_NAMES = {"bio", "search", "lead", "head", "director", "teacher", "admin", "administrator", "office", "contact",
               "about", "staff", "our", "the", "meet", "school", "guide", "principal", "welcome", "home", "info",
               "read", "more", "team", "faculty", "founder", "owner", "email", "phone", "call", "click", "view", "dr",

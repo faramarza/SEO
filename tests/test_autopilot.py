@@ -95,3 +95,16 @@ def test_greeting_only_for_real_names():
         assert ap.person_first_name(junk) == ""
     assert ap.person_first_name("Wendie Smith") == "Wendie"
     assert ap.person_first_name("Jeff O'Brien") == "Jeff"
+
+
+def test_school_draft_rejects_personalized_products(monkeypatch):
+    import web.app as app_mod
+    p = {"school": "Sunny Montessori", "org_type": "school", "state": "VA", "email": "info@sunny.org",
+         "contact_confidence": "verified", "evidence": {"fact": "Serves ages 3-6", "url": "https://sunny.org"}}
+    settings = {"mailing_address": "1 Main St\nDanville, CA"}
+    monkeypatch.setattr(app_mod, "_llm_json", lambda *a, **k: ({"subject": "Hi", "body": "We sell name trains and step stools."}, None))
+    d, err = app_mod._inst_generate_draft(p, settings, {})
+    assert d is None and "not for schools" in err
+    monkeypatch.setattr(app_mod, "_llm_json", lambda *a, **k: ({"subject": "Classroom rugs", "body": "We supply classroom rugs and furniture. May we send links?"}, None))
+    d, err = app_mod._inst_generate_draft(p, settings, {})
+    assert err is None and d["version"] == 3 and "Team" in d["body"]

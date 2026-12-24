@@ -87,6 +87,10 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 Frank: schools do NOT buy personalized products (step stools 'no way', name trains at most for spelling).
+  School outreach v3: only classroom rugs/carpets, classroom furniture/storage, Montessori-style and sensory toys; never
+  'Montessori materials'; ask = 'may we send links to a few classroom pieces' (no catalog, none exists as far as known;
+  no call). Code rejects any draft naming name trains, puzzles, stools, story books, personalized, catalog.
 - 2026-12-24 Outreach v2 drafts checked: greetings and company voice OK. OPEN for Frank before sending: all 5 offer
   'May we send a catalog' (is there a catalog?) and list 'Montessori materials' + step stools (to a Montessori school
   'materials' means the classic didactic set; stools ship 12+ weeks). Q&A: 'compatible with most wooden train tracks'
