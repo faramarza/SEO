@@ -87,6 +87,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 ADS TRACKING RE-RUN (Ads time zone America/Los_Angeles): VERDICT OK. No double counting (only Dec 15
+  single day 11.0 vs 10, two-day windows fine); Ads purchases 60.3 vs 77 Magento orders = 78% of ALL orders Dec 11-23.
+  So the Dec 23 line 'Ads ~half of orders, tracking undercounts' does NOT hold for Dec 11+: Ads ROAS is close to real
+  now. 7 orders never reached GA4: Frank says none were entered by hand; cause unknown, the check now profiles them
+  (payment method, store, type). Window edges fixed (orders bucketed by Ads-time-zone day, fetched with a day margin).
 - 2026-12-24 ADS TRACKING CHECK FIRST LIVE RUN (Dec 11-23): ONE purchase action counted, and it is the GA4 IMPORT
   ('Alphabet Trains & Toys- GA4 (web) purchase'): Ads' purchases come from the GA4 tag. Ads 60.3 vs Magento 77 orders
   (78% of ALL orders, Christmas peak). Value per purchase $64.90 vs Magento avg $66.17 products-only / $67.67 grand

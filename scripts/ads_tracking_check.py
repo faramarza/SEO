@@ -68,9 +68,12 @@ def main():
 
     from src.data_sources.magento_client import MagentoClient
     mc = MagentoClient()
-    orders = [o for o in fetch_orders(mc, start.isoformat(), (end + timedelta(days=1)).isoformat())
+    # Magento filters in UTC; fetch a day either side, then keep orders whose day in the Ads time zone is in the window
+    # (first live run: 3 orders landed on Dec 10 Pacific and evening Dec 23 orders were missing).
+    orders = [o for o in fetch_orders(mc, (start - timedelta(days=1)).isoformat(), (end + timedelta(days=2)).isoformat())
               if o["status"] not in ("canceled", "closed")]
     mdays = {}
+    orders = [o for o in orders if start.isoformat() <= at.local_day(o.get("created_at") or o["date"], tz) <= end.isoformat()]
     for o in orders:
         d = mdays.setdefault(at.local_day(o.get("created_at") or o["date"], tz), {"orders": 0, "charged": 0.0, "ex_tax": 0.0, "net": 0.0})
         d["orders"] += 1
