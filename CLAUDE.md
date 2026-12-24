@@ -90,8 +90,8 @@
 - 2026-12-24 BUILT steps 4-7 (Frank: do all four; asked why wait for January): docs/adr/0008. Cross-checks hold
   'raise' when <70% of a line's top products are buyable or lead time is long; SEO Loop skips unbuyable products;
   'This week's decisions' ranked list on Money This Week. Advice log + 28-day grades (data/advice_log.json,
-  advice_grades.json). Spend tests (data/spend_tests.json, Plan a test on Money This Week): earliest start Mon Jan 11
-  2027 because baseline (14 days before) must also be outside Nov 20-Jan 4. Merchant Center + Bing: BLOCKED until
+  advice_grades.json). Spend tests (data/spend_tests.json, Plan a test on Money This Week): earliest start Tue Jan 19
+  2027 (baseline Jan 5-18 and test Jan 19-Feb 1 both outside Nov 20-Jan 4; first result ~Feb 2). Merchant Center + Bing: BLOCKED until
   Frank connects them (config merchant_center, .env BING_WEBMASTER_KEY). All NOT TESTED against live APIs.
 - 2026-12-24 THE 7 ORDERS GA4 NEVER SAW: 321-323 were placed Dec 10 evening Pacific (UTC Dec 11), i.e. while the
   opt-in cookie banner was still up: not tag misses (and outside the window once days are Pacific). 408 (Dec 23 3pm PT)

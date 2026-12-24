@@ -11,10 +11,16 @@ DAYS = 14
 BLACKOUT = ((11, 20), (1, 4))
 
 
+def in_blackout(d: date) -> bool:
+    return (d.month, d.day) >= BLACKOUT[0] or (d.month, d.day) <= BLACKOUT[1]
+
+
 def earliest_start(today: date) -> date:
+    """First day whose 14-day baseline AND 14-day test both sit outside Nov 20-Jan 4: the baseline must be normal
+    weeks too, or the test compares January with Christmas."""
     d = today
-    while (d.month, d.day) >= BLACKOUT[0] or (d.month, d.day) <= BLACKOUT[1] or d.weekday() != 0:
-        d += timedelta(days=1)       # first Monday outside the peak
+    while any(in_blackout(d + timedelta(days=k)) for k in range(-DAYS, DAYS)):
+        d += timedelta(days=1)
     return d
 
 

@@ -42,9 +42,9 @@ def test_advice_log_and_grades():
 
 
 def test_spend_test_never_starts_in_the_peak():
-    assert st.earliest_start(date(2026, 12, 24)) == date(2027, 1, 11)     # first Monday after Jan 4
+    assert st.earliest_start(date(2026, 12, 24)) == date(2027, 1, 19)     # baseline Jan 5-18, test Jan 19-Feb 1
     p = st.plan("NT", "name_trains", 40, 30, date(2026, 12, 24))
-    assert p["budget_test"] == 52 and p["baseline"] == ["2026-12-28", "2027-01-10"]
+    assert p["budget_test"] == 52 and p["baseline"] == ["2027-01-05", "2027-01-18"] and p["test"][1] == "2027-02-01"
     orders = {"2027-01-0%d" % d: 2 for d in range(1, 10)}
     ev = st.evaluate({"baseline": ["2027-01-01", "2027-01-04"], "test": ["2027-01-05", "2027-01-08"]},
                      orders, {k: 20 for k in orders}, {k: 5 for k in orders})
@@ -76,6 +76,6 @@ def test_decisions_and_spend_test_endpoints(tmp_path, monkeypatch):
     d = c.get("/api/decisions").get_json()["decisions"]
     assert d[0]["kind"] == "ads" and d[0]["dollars"] == 160
     r = c.post("/api/spend-test/plan", json={"campaign": "Name Trains PMAX-Real", "change_pct": 30}).get_json()
-    assert r["success"] and r["test"]["budget_test"] == 52 and r["test"]["test"][0] >= "2027-01-05"
+    assert r["success"] and r["test"]["budget_test"] == 52 and r["test"]["test"][0] >= "2027-01-19"
     assert "error" in c.post("/api/spend-test/plan", json={"campaign": "Name Trains PMAX-Real"}).get_json()
     assert c.post("/api/spend-test/cancel", json={"campaign": "Name Trains PMAX-Real"}).get_json()["success"]
