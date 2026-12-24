@@ -157,3 +157,28 @@ def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_
         rows.append({**c, "line": line, "roas": roas, "break_even": be, "basis": basis, "action": act, "why": why,
                      "budget_use_pct": budget_use})
     return {"capture": round(capture, 2) if capture is not None else None, "campaigns": rows, "holiday": holiday}
+
+
+
+def daily_line(results: list, line_of) -> dict:
+    """{line: {date: {orders, profit}}} from order_profit() dicts; an order's profit is split across its lines by
+    revenue share (same rule as pareto). Dates are Magento's (UTC). Pure."""
+    out = {}
+    for r in results:
+        if r.get("basis") in ("canceled", "refunded"):
+            continue
+        lines = r.get("lines") or []
+        tot = sum(l["revenue"] for l in lines) or 1.0
+        seen = set()
+        for l in lines:
+            ln = line_of(l.get("name"))
+            d = out.setdefault(ln, {}).setdefault(r.get("date"), {"orders": 0, "profit": 0.0})
+            d["profit"] += (r.get("contribution") or 0) * l["revenue"] / tot
+            if ln not in seen:
+                d["orders"] += 1
+                seen.add(ln)
+    return out
+
+
+def window_sum(series: dict, start: str, end: str, key=None) -> float:
+    return sum((v[key] if key else v) for d, v in series.items() if start <= d <= end)

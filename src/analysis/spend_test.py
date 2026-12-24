@@ -1,0 +1,49 @@
+"""Step 6 (Dec 24 2026, Frank approved): test an ad budget change instead of reading a ratio.
+
+Plan: the 14 days before the start are the baseline (budget as it is), then 14 days at the new budget. Frank changes
+the budget in Google Ads; Governor confirms the change from the Ads API, then judges on Magento orders and line
+profit minus that campaign's spend. Tests never start inside the gift peak (Nov 20-Jan 4): demand, shipping cutoffs
+and the post-Christmas slump would be measured instead of the ads. Pure."""
+import math
+from datetime import date, timedelta
+
+DAYS = 14
+BLACKOUT = ((11, 20), (1, 4))
+
+
+def earliest_start(today: date) -> date:
+    d = today
+    while (d.month, d.day) >= BLACKOUT[0] or (d.month, d.day) <= BLACKOUT[1] or d.weekday() != 0:
+        d += timedelta(days=1)       # first Monday outside the peak
+    return d
+
+
+def plan(campaign: str, line: str, budget: float, change_pct: float, today: date) -> dict:
+    s = earliest_start(today)
+    return {"campaign": campaign, "line": line, "budget_before": budget,
+            "budget_test": round(budget * (1 + change_pct / 100), 2), "change_pct": change_pct,
+            "baseline": [(s - timedelta(days=DAYS)).isoformat(), (s - timedelta(days=1)).isoformat()],
+            "test": [s.isoformat(), (s + timedelta(days=DAYS - 1)).isoformat()], "status": "planned"}
+
+
+def evaluate(t: dict, orders: dict, profit: dict, spend: dict) -> dict:
+    """orders/profit/spend: {date: number} for the line / campaign. -> verdict with the numbers."""
+    def tot(series, w):
+        d, e, x = date.fromisoformat(w[0]), date.fromisoformat(w[1]), 0.0
+        while d <= e:
+            x += series.get(d.isoformat(), 0)
+            d += timedelta(days=1)
+        return x
+    b, s = t["baseline"], t["test"]
+    ob, ot = tot(orders, b), tot(orders, s)
+    nb, nt = tot(profit, b) - tot(spend, b), tot(profit, s) - tot(spend, s)
+    z = (ot - ob) / math.sqrt(ot + ob) if ot + ob else 0
+    if abs(z) < 2:
+        v = "no clear difference in orders (could be chance)"
+    else:
+        v = "orders rose" if z > 0 else "orders fell"
+    return {"orders_before": ob, "orders_test": ot, "net_before": round(nb, 2), "net_test": round(nt, 2),
+            "spend_before": round(tot(spend, b), 2), "spend_test": round(tot(spend, s), 2),
+            "net_change": round(nt - nb, 2), "orders_verdict": v,
+            "verdict": ("profit after ads went UP" if nt > nb else "profit after ads went DOWN")
+            + f" by ${abs(nt - nb):.0f} over {DAYS} days; {v}"}

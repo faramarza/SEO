@@ -63,6 +63,27 @@ def checks(facts: dict, today: date) -> list:
     out.append({"key": "money_report", "name": "Orders and ad spend (money report)", "affects": ["profit"],
                 "level": "ok" if age is not None and age <= MONEY_REPORT_MAX_DAYS else "warn",
                 "text": f"Built {age} days ago." if age is not None else "Not built yet."})
+    ms = facts.get("merchant_status")
+    if not ms or ms.get("status") == "blocked":
+        out.append({"key": "merchant", "name": "Merchant Center product status", "level": "info", "affects": [],
+                    "text": "BLOCKED: not connected yet (needs your Merchant Center ID and a read-only user added once)."})
+    else:
+        bad = len(ms.get("disapproved") or [])
+        out.append({"key": "merchant", "name": "Merchant Center product status", "affects": [],
+                    "level": "fail" if ms.get("status") == "error" else "warn" if bad else "ok",
+                    "text": ms.get("reason") if ms.get("status") == "error" else
+                    f"{ms.get('products')} products checked {ms.get('built', '')[:10]}: {bad} refused by Google, "
+                    f"{len(ms.get('demoted') or [])} demoted."})
+    bg = facts.get("bing")
+    if not bg or bg.get("status") == "blocked":
+        out.append({"key": "bing", "name": "Bing search (ChatGPT leans on it)", "level": "info", "affects": [],
+                    "text": "BLOCKED: not connected yet (needs a free Bing Webmaster Tools API key once)."})
+    else:
+        out.append({"key": "bing", "name": "Bing search (ChatGPT leans on it)", "affects": [],
+                    "level": "fail" if bg.get("status") == "error" else "ok",
+                    "text": bg.get("reason") if bg.get("status") == "error" else
+                    f"{bg.get('in_index')} pages in Bing's index; {bg.get('clicks')} clicks / {bg.get('impressions')} "
+                    f"impressions (checked {bg.get('built', '')[:10]})."})
     out.append({"key": "ga4", "name": "GA4", "level": "info", "affects": [],
                 "text": "Not used for money decisions (broken Oct 26-Dec 10 2026, plus fake hits). Magento orders are the yardstick."})
     return out

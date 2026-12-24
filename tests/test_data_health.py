@@ -38,7 +38,8 @@ def test_gate_blocks_ads_advice_without_tracking_check():
                    "profit_view": {"built": "2026-12-23", "orders": 813, "estimated_orders": 126},
                    "money_report_built": "2026-12-24"}, T)
     lv = {x["key"]: x["level"] for x in h}
-    assert lv == {"ads_tracking": "fail", "awin": "ok", "profit_view": "warn", "money_report": "ok", "ga4": "info"}
+    assert lv == {"ads_tracking": "fail", "awin": "ok", "profit_view": "warn", "money_report": "ok", "ga4": "info",
+                  "merchant": "info", "bing": "info"}
     g = dh.gate_budget({"campaigns": [{"campaign": "Name Trains", "action": "hold", "why": "x"}]}, h)
     assert g["gated"] and g["campaigns"][0]["action"] == "can't advise" and g["campaigns"][0]["suggested"] == "hold"
 

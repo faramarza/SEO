@@ -127,5 +127,9 @@
     },
     "lookback_days": 30
   },
+  "cross_checks": {"_note": "Step 4 (Dec 24 2026): a 'raise' on the ads card is held when a line's best products cannot be bought or ship slowly. Facts from Frank / CLAUDE.md.",
+                   "long_lead": {"Name puzzle stools": "Cubby Hole stools ship in 12+ weeks (Hollow Woodworks 3-4 weeks)"}},
+  "merchant_center": {"account_id": "", "credentials_path": "", "api_version": "v1",
+                      "_note": "Step 7: Merchant Center ID and a service account that Frank added as a user in Merchant Center (read access). Empty = BLOCKED."},
   "merchant_feed": {"id_field": "sku", "_note": "What Merchant Center shows as Item ID for your products: sku or entity_id. Frank to confirm (Dec 24 2026)."}
 }

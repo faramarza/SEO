@@ -20,6 +20,7 @@ table.mw-t td{padding:6px 8px;border-bottom:1px solid #f1f1f3;}
 .tag.APPROVE{background:#ecfdf5;color:#047857;} .tag.DECLINE{background:#fef2f2;color:#b91c1c;}
 .tag.WAIT{background:#f3f4f6;color:#374151;} .tag.CHECK{background:#fffbeb;color:#92400e;}
 </style>
+<div class="mw" id="dec"></div>
 <div class="mw" id="mw">Loading…</div>
 <div class="mw" id="pv"></div>
 
@@ -87,7 +88,7 @@ async function loadPV(){
   if(!d || d.missing){ el.innerHTML=`<div class="mw-card"><div class="mw-h">Profit view</div>Not built yet. The Autopilot builds it weekly, or <button class="mw-btn" onclick="pvBuild(this)">Build now</button> (a few minutes: it reads 12 months of orders).</div>`; return; }
   const b=d.budget||{}, p=d.pareto||{}, rp=d.repeat||{};
   const camp=(b.campaigns||[]).map(c=>`<tr><td>${e(c.campaign)}</td><td>${$(c.cost)}</td><td>${c.roas??'-'}</td><td>${c.break_even??'-'}<div style="font-size:11px;color:#6b7280;">${e(c.basis||'')}</div></td>
-     <td><b>${e(c.action)}</b>${c.suggested?`<div style="font-size:11px;color:#6b7280;">(would have said: ${e(c.suggested)})</div>`:''}${c.confidence==='low'?'<div style="font-size:11px;color:#b45309;">low confidence</div>':''}</td><td style="font-size:12px;">${e(c.why)}</td></tr>`).join('');
+     <td><b>${e(c.action)}</b>${c.suggested_before_checks?`<div style="font-size:11px;color:#b45309;">cross-check held a ${e(c.suggested_before_checks)}</div>`:''}${c.suggested?`<div style="font-size:11px;color:#6b7280;">(would have said: ${e(c.suggested)})</div>`:''}${c.confidence==='low'?'<div style="font-size:11px;color:#b45309;">low confidence</div>':''}</td><td style="font-size:12px;">${e(c.why)}</td></tr>`).join('');
   const prod=(p.products||[]).slice(0,20).map(r=>`<tr><td>${e(r.name)}</td><td>${e(r.line)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td>${$(r.contribution)}</td><td>${r.margin_pct??'-'}%</td><td>${r.cum_share}%</td></tr>`).join('');
   const lose=(p.losers||[]).slice(0,15).map(r=>`<tr><td>${e(r.name)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td class="mw-bad">${$(r.contribution)}</td></tr>`).join('');
   const LV={ok:'✅',warn:'⚠️',fail:'❌',info:'ℹ️'};
@@ -108,6 +109,15 @@ async function loadPV(){
       Google Ads' conversion value may include shipping and tax, which would make its ROAS look higher than the product margin it is compared with (not yet checked).
       ${b.holiday?'<br><b>These 30 days are the Christmas peak:</b> no raise is suggested on them; the card re-judges on January orders.':''}</div>
     <table class="mw-t"><tr><th>Campaign</th><th>Spend</th><th>Ads ROAS</th><th>Break-even</th><th>Suggest</th><th>Why</th></tr>${camp||'<tr><td colspan=6>No Ads data.</td></tr>'}</table></div>
+  <div class="mw-card"><div class="mw-h">6b. Ad spend tests</div>
+    <div class="mw-sub">Instead of trusting a ratio, test a budget change: 14 days as it is, then 14 days at the new budget, judged on Magento orders and profit after ad spend. You change the budget in Google Ads; Governor confirms it from the Ads API and reports the result (bell). Tests never start between Nov 20 and Jan 4: the gift peak and the January slump would be measured instead of the ads.</div>
+    <table class="mw-t"><tr><th>Campaign</th><th>Daily budget</th><th>Test</th></tr>${(b.campaigns||[]).map(c=>{
+      const t=(d.spend_tests||[]).filter(x=>x.campaign===c.campaign).slice(-1)[0];
+      const open=t&&['planned','running'].includes(t.status);
+      return `<tr><td>${e(c.campaign)}</td><td>${c.budget!=null?'$'+c.budget:'-'}</td><td style="font-size:12px;">${t?`<b>${e(t.status)}</b>: ${e(t.test[0])} to ${e(t.test[1])} at $${t.budget_test}${t.note?'<br>'+e(t.note):''}${t.result?'<br>'+e(t.result.verdict):''}`:''}
+        ${open?`<button class="mw-btn" onclick="stCancel('${e(c.campaign)}')">Cancel</button>`:`<button class="mw-btn" onclick="stPlan('${e(c.campaign)}')">Plan a test</button>`}</td></tr>`;}).join('')}</table>
+    <div class="mw-sub" style="margin-top:8px;"><b>Track record of the ads card</b> (advice graded 28 days later on Magento profit after ad spend; gift-peak weeks shown but not counted):
+      ${Object.keys((d.advice||{}).track_record||{}).length?Object.entries(d.advice.track_record).map(([a,v])=>`${e(a)}: profit rose after ${v.profit_up} of ${v.graded}`).join('; '):'nothing graded yet (first grades about 4 weeks after the first logged advice).'}</div></div>
   <div class="mw-card"><div class="mw-h">7. Which products make the profit (12 months)</div>
     <div class="mw-sub"><b>${p.products_for_80pct}</b> of ${p.products_sold} products sold make 80% of the profit. Profit = what the customer paid minus product cost, vendor fees and shipping, card fee and Awin commission. ${e((d.notes||[]).join(' '))}</div>
     <table class="mw-t"><tr><th>Product</th><th>Line</th><th>Orders</th><th>Paid</th><th>Profit</th><th>Kept</th><th>Running share</th></tr>${prod}</table>
@@ -120,6 +130,23 @@ async function loadPV(){
 }
 async function pvBuild(b){ b.disabled=true; b.textContent='Building… (a few minutes)'; await fetch('/api/profit-view/build',{method:'POST'}); setTimeout(loadPV,60000); }
 loadPV();
+
+// Step 4 (Dec 24 2026): one ranked list of what needs you, every item already checked.
+async function loadDec(){
+  let d; try{ d=await (await fetch('/api/decisions')).json(); }catch(x){ return; }
+  const L=d.decisions||[];
+  document.getElementById('dec').innerHTML=`<div class="mw-card"><div class="mw-h">This week's decisions (${L.length})</div>
+   <div class="mw-sub">Everything that needs you, checked against data health, stock and lead times first. Dollar items first (biggest first). Governor decides none of these.</div>
+   ${L.length?`<table class="mw-t"><tr><th>What</th><th>$ at stake</th><th>Details</th><th></th></tr>${L.map(i=>`<tr><td><b>${e(i.title)}</b>${i.confidence==='low'?'<div style="font-size:11px;color:#b45309;">low confidence</div>':''}</td>
+     <td>${i.dollars?'$'+Math.round(i.dollars)+'<div style="font-size:11px;color:#6b7280;">'+e(i.dollar_note||'')+'</div>':'-'}</td>
+     <td style="font-size:12px;">${e(i.detail||'')}</td><td><a href="${e(i.page||'#')}">Open</a></td></tr>`).join('')}</table>`:'<p class="mw-sub">Nothing needs you this week.</p>'}</div>`;
+}
+loadDec();
+async function stPlan(camp){ const pct=prompt('Change the daily budget by what percent for the 14-day test? (e.g. 30 or -20)','30'); if(pct===null) return;
+  const r=await (await fetch('/api/spend-test/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaign:camp,change_pct:pct})})).json();
+  if(r.error){ alert(r.error); return; } alert(`Planned. On ${r.test.test[0]} set the daily budget of ${camp} to $${r.test.budget_test} in Google Ads; set it back on ${r.test.test[1]}. Governor confirms the change and judges the result.`); loadPV(); }
+async function stCancel(camp){ if(!confirm('Cancel the spend test for '+camp+'?')) return;
+  await fetch('/api/spend-test/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaign:camp})}); loadPV(); }
 
 async function load(){ let r; try{ r=await (await fetch('/api/money')).json(); }catch(x){ r={error:''+x}; } render(r); }
 async function rebuild(b){ b.disabled=true; b.textContent='Building… (about a minute)';

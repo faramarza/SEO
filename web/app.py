@@ -13064,6 +13064,17 @@ def _process_seo_loop():
         # products need the human hand-apply flow.
         nxt = next((e for e in state["experiments"] if e.get("status") == "proposed"
                     and not ((e.get("entity") or {}).get("options_count") or 0)), None)
+        if nxt and (nxt.get("entity") or {}).get("entity_type") == "product" and (nxt["entity"].get("sku")):
+            # Step 4 cross-check (Dec 24 2026): no SEO push for a product nobody can buy right now.
+            from src.analysis.cross_checks import buyable
+            from src.data_sources.magento_client import MagentoClient
+            _mc, sku = MagentoClient(), nxt["entity"]["sku"]
+            ok, why = buyable(_mc.products_status([sku]).get(sku), _mc.get_stock([sku]).get(sku))
+            if ok is False:
+                nxt["status"], nxt["note"] = "dismissed", f"cross-check: product {why}, not worth an SEO change now"
+                sl.save_state(state)
+                print(f"[SEOLoop] skipped {nxt['url']}: product {why}")
+                nxt = None
         if nxt:
             res = _loop_apply(nxt["id"])
             print(f"[SEOLoop] auto-apply {nxt['url']}: "
@@ -18209,7 +18220,8 @@ def _run_autopilot_locked(today=None):
     # 1) REFRESH the data every decision rests on (runs as the web app's user, so no root-owned files).
     for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
                         ("profit_view", "profit_view.py"), ("ads_tracking", "ads_tracking_check.py"),
-                        ("merchant_qa", "merchant_qa_feed.py")):
+                        ("merchant_qa", "merchant_qa_feed.py"), ("merchant_status", "merchant_status.py"),
+                        ("bing", "bing_check.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18467,6 +18479,7 @@ def _data_health():
             return None
     mr_ = _j("money_report.json") or {}
     facts = {"ads_tracking": _j("ads_tracking.json"), "profit_view": _j("profit_view.json"),
+             "merchant_status": _j("merchant_status.json"), "bing": _j("bing.json"),
              "awin_file_date": mr_.get("awin_file_date"),
              "money_report_built": mr_.get("built") or mr_.get("generated_at")}
     return dh.checks(facts, datetime.now().date()), facts
@@ -18491,6 +18504,110 @@ def api_profit_view():
     if d.get("budget"):
         d["budget"] = dh.gate_budget(d["budget"], health)
     return jsonify(d)
+
+
+@app.route("/api/decisions")
+def api_decisions():
+    """Step 4: ONE ranked list of what needs Frank, from every checked source. Dollars at stake first."""
+    from src.analysis import cross_checks as cc
+    pv_ = api_profit_view().get_json()
+    items = []
+    for c in (pv_.get("budget") or {}).get("campaigns") or []:
+        a = c.get("action") or ""
+        if a in ("hold",):
+            continue
+        items.append({"kind": "ads", "title": f"{c.get('campaign')}: {a}", "detail": c.get("why"), "page": "/money",
+                      "dollars": round(0.2 * (c.get("cost") or 0)) if a.startswith(("raise", "cut")) else None,
+                      "confidence": c.get("confidence"), "dollar_note": "monthly ad spend that would change"})
+    for h in pv_.get("health") or []:
+        if h["level"] == "fail":
+            items.append({"kind": "data", "title": f"Data problem: {h['name']}", "detail": h["text"], "page": "/money"})
+    try:
+        mr_ = json.loads((DATA_PATH / "money_report.json").read_text())
+        for x in mr_.get("awin") or []:
+            if x.get("action") in ("APPROVE", "DECLINE"):
+                items.append({"kind": "awin", "title": f"Awin: {x['action'].lower()} order {x.get('order')}",
+                              "detail": f"{x.get('publisher', '')}, commission ${x.get('commission')}",
+                              "dollars": float(x.get("commission") or 0) or None, "page": "/money",
+                              "dollar_note": "commission"})
+    except (OSError, ValueError, TypeError):
+        pass
+    for t in pv_.get("spend_tests") or []:
+        if t.get("note") and t.get("status") == "planned":
+            items.append({"kind": "test", "title": f"Spend test {t['campaign']}: budget not changed", "detail": t["note"],
+                          "page": "/money"})
+    try:
+        from src.analysis import autopilot as ap
+        from src.analysis import institutional as inst
+        from src.analysis.link_prospects import load_link_prospects, load_statuses
+        n = len(ap.outreach_ready(inst.load_store()["prospects"], (load_link_prospects() or {}).get("prospects", []),
+                                  load_statuses()))
+        if n:
+            items.append({"kind": "outreach", "title": f"{n} outreach email(s) ready to send", "page": "/autopilot",
+                          "detail": "Read, edit if you like, send from your email, then click Sent."})
+    except Exception as e:
+        items.append({"kind": "data", "title": "Outreach list unreadable", "detail": str(e)[:200], "page": "/autopilot"})
+    try:
+        flags = json.loads((DATA_PATH / "merchant_qa_stats.json").read_text()).get("maker_flags") or []
+        if flags:
+            items.append({"kind": "vendor", "title": f"{len(flags)} rug size(s) disagree with the maker's page",
+                          "detail": "; ".join(flags[:3]), "page": "/autopilot"})
+    except (OSError, ValueError):
+        pass
+    try:
+        ms = json.loads((DATA_PATH / "merchant_status.json").read_text())
+        if ms.get("disapproved"):
+            items.append({"kind": "merchant", "title": f"Google refuses {len(ms['disapproved'])} product(s) in Merchant Center",
+                          "detail": "; ".join(f"{p['title']}: {(p['issues'] or [''])[0]}" for p in ms["disapproved"][:3]),
+                          "page": "/money"})
+    except (OSError, ValueError):
+        pass
+    return jsonify({"decisions": cc.rank_decisions(items)})
+
+
+@app.route("/api/spend-test/plan", methods=["POST"])
+def api_spend_test_plan():
+    """Step 6: plan a budget test. Governor never changes budgets: Frank sets the test budget in Google Ads on the
+    start date and the weekly run confirms it from the Ads API."""
+    from src.analysis import spend_test as stt
+    b = request.get_json(silent=True) or {}
+    pv_ = api_profit_view().get_json()
+    row = next((c for c in (pv_.get("budget") or {}).get("campaigns") or [] if c.get("campaign") == b.get("campaign")), None)
+    if not row or not row.get("budget"):
+        return jsonify({"error": "Campaign or its daily budget not found in the latest profit view."}), 400
+    try:
+        pct = float(b.get("change_pct", 30))
+    except (TypeError, ValueError):
+        return jsonify({"error": "change_pct must be a number"}), 400
+    if not -50 <= pct <= 100 or pct == 0:
+        return jsonify({"error": "Choose a change between -50% and +100%."}), 400
+    path = DATA_PATH / "spend_tests.json"
+    try:
+        tests = json.loads(path.read_text())
+    except (OSError, ValueError):
+        tests = []
+    if any(t["campaign"] == row["campaign"] and t.get("status") in ("planned", "running") for t in tests):
+        return jsonify({"error": "This campaign already has a planned or running test."}), 400
+    t = stt.plan(row["campaign"], row.get("line"), row["budget"], pct, datetime.now().date())
+    tests.append(t)
+    path.write_text(json.dumps(tests, indent=1))
+    return jsonify({"success": True, "test": t})
+
+
+@app.route("/api/spend-test/cancel", methods=["POST"])
+def api_spend_test_cancel():
+    b = request.get_json(silent=True) or {}
+    path = DATA_PATH / "spend_tests.json"
+    try:
+        tests = json.loads(path.read_text())
+    except (OSError, ValueError):
+        tests = []
+    hit = False
+    for t in tests:
+        if t["campaign"] == b.get("campaign") and t.get("status") in ("planned", "running"):
+            t["status"], hit = "cancelled", True
+    path.write_text(json.dumps(tests, indent=1))
+    return jsonify({"success": hit} if hit else {"error": "No open test for that campaign."})
 
 
 @app.route("/api/profit-view/build", methods=["POST"])
