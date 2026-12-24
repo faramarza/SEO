@@ -110,3 +110,19 @@ def verdict(actions_findings: list, daily: dict, basis: dict, ga4: dict) -> dict
         level = "fail" if level == "fail" else "warn"
         reasons.append(f"The purchase tag reached GA4 for only {cov:.0%} of Magento orders: the tag is missing orders.")
     return {"level": level, "reasons": reasons}
+
+
+def missing_profile(orders: list, ga4_ids: set) -> dict:
+    """What the orders the tag never reported have in common, against the ones it did report. Pure.
+    orders: [{number, created_at, status, payment_method, store_id, is_virtual, product_types, charged}]."""
+    from collections import Counter
+    seen = [o for o in orders if str(o.get("number")) in ga4_ids]
+    miss = [o for o in orders if str(o.get("number")) not in ga4_ids]
+
+    def share(group, key):
+        c = Counter(str(o.get(key)) for o in group)
+        return {k: v for k, v in c.most_common()}
+    return {"missing": [{k: o.get(k) for k in ("number", "created_at", "status", "payment_method", "store_id",
+                                                 "is_virtual", "product_types", "charged")} for o in miss],
+            "payment_seen": share(seen, "payment_method"), "payment_missing": share(miss, "payment_method"),
+            "store_seen": share(seen, "store_id"), "store_missing": share(miss, "store_id")}

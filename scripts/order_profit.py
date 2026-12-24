@@ -127,6 +127,9 @@ def fetch_orders(mc, start, end_excl):
             email = (o.get("customer_email") or "").strip().lower()
             out.append({"number": o.get("increment_id"), "date": (o.get("created_at") or "")[:10],
                         "created_at": o.get("created_at") or "",      # Magento stores UTC
+                        "payment_method": (o.get("payment") or {}).get("method") or "",
+                        "store_id": o.get("store_id"), "is_virtual": bool(o.get("is_virtual")),
+                        "product_types": sorted({it.get("product_type") or "" for it in o.get("items") or []}),
                         # a one-way hash, never the address: enough to count repeat customers
                         "customer": hashlib.sha256(email.encode()).hexdigest()[:16] if email else "",
                         "status": o.get("status") or "", "items": items,

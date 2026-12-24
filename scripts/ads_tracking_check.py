@@ -90,6 +90,8 @@ def main():
     res["daily"] = at.daily_compare(ads_days, mdays)
     res["value_basis"] = at.value_basis(res["daily"]["ads_value"], res["daily"]["ads_conversions"], mdays)
     res["ga4"] = at.ga4_coverage([o["number"] for o in orders], ga4_ids) if ga4_ids else {"coverage": None}
+    if ga4_ids:
+        res["missing_profile"] = at.missing_profile(orders, ga4_ids)
     res["verdict"] = at.verdict(res["action_findings"], res["daily"], res["value_basis"], res["ga4"])
     if res["errors"]:
         res["verdict"]["level"] = "fail" if res["verdict"]["level"] == "fail" else "warn"
@@ -116,6 +118,15 @@ def main():
     if g.get("coverage") is not None:
         print(f"Purchase tag reached GA4 for {g['seen_by_ga4']} of {g['orders']} orders ({g['coverage']:.0%})"
               + (f"; missing e.g. {', '.join(g['missing'][:10])}" if g["missing"] else ""))
+    mp = res.get("missing_profile")
+    if mp and mp["missing"]:
+        print("Orders the tag never reported to GA4 (times are UTC; GA4 can take 24-48 hours to show the newest days):")
+        for o in mp["missing"]:
+            print(f"  {o['number']}  {o['created_at']}  {o['status']}  payment={o['payment_method']}  store={o['store_id']}"
+                  f"  virtual={o['is_virtual']}  types={','.join(o['product_types'])}  ${o['charged']:.2f}")
+        print(f"  Payment methods, reported orders: {mp['payment_seen']}")
+        print(f"  Payment methods, missing orders:  {mp['payment_missing']}")
+        print(f"  Store, reported: {mp['store_seen']}  missing: {mp['store_missing']}")
     print("Google Ads does not report order numbers through its API, so an order-by-order Ads match is not possible.")
     print(f"VERDICT: {res['verdict']['level'].upper()}")
     for r in res["verdict"]["reasons"]:

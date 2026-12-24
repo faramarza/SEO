@@ -64,3 +64,11 @@ def test_profit_view_api_is_gated(tmp_path, monkeypatch):
     assert d["budget"]["campaigns"][0]["action"] == "can't advise"      # no tracking check on file yet
     assert any(h["key"] == "ads_tracking" and h["level"] == "fail" for h in d["health"])
     assert app_mod.app.test_client().get("/api/data-health").status_code == 200
+
+
+
+def test_missing_profile():
+    orders = [{"number": "1", "payment_method": "braintree"}, {"number": "2", "payment_method": "paypal_express"},
+              {"number": "3", "payment_method": "paypal_express"}]
+    mp = at.missing_profile(orders, {"1"})
+    assert [o["number"] for o in mp["missing"]] == ["2", "3"] and mp["payment_missing"] == {"paypal_express": 2}
