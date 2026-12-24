@@ -72,3 +72,10 @@ def test_missing_profile():
               {"number": "3", "payment_method": "paypal_express"}]
     mp = at.missing_profile(orders, {"1"})
     assert [o["number"] for o in mp["missing"]] == ["2", "3"] and mp["payment_missing"] == {"paypal_express": 2}
+
+
+
+def test_verdict_warns_when_one_payment_method_is_missed():
+    prof = {"payment_missing": {"paypal_express": 4}, "payment_seen": {"paypal_express": 6, "stripe_payments": 60}}
+    v = at.verdict([("PASS", "x")], {"days_ads_above_orders": []}, {}, {"coverage": 0.94, "profile": prof})
+    assert v["level"] == "warn" and "paypal_express" in v["reasons"][0]

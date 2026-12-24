@@ -105,6 +105,13 @@ def verdict(actions_findings: list, daily: dict, basis: dict, ga4: dict) -> dict
         level = "fail" if level == "fail" else "warn"
         reasons.append("Ads' purchase value looks like the grand total incl. shipping and tax (estimate): Ads ROAS "
                        "is overstated against product profit.")
+    mp = ga4.get("profile") or {}
+    for pm, n_miss in (mp.get("payment_missing") or {}).items():
+        n = n_miss + (mp.get("payment_seen") or {}).get(pm, 0)
+        if n >= 10 and n_miss / n > 0.2:          # watch PayPal (Dec 24 2026: 2 of 5 PayPal orders missed)
+            level = "fail" if level == "fail" else "warn"
+            reasons.append(f"The tag missed {n_miss} of {n} orders paid with {pm}: that checkout path may skip the "
+                           "thank-you page where the tag fires (a developer fix).")
     cov = ga4.get("coverage")
     if cov is not None and cov < 0.8:
         level = "fail" if level == "fail" else "warn"

@@ -95,6 +95,7 @@ def main():
     res["ga4"] = at.ga4_coverage([o["number"] for o in orders], ga4_ids) if ga4_ids else {"coverage": None}
     if ga4_ids:
         res["missing_profile"] = at.missing_profile(orders, ga4_ids)
+        res["ga4"]["profile"] = res["missing_profile"]
     res["verdict"] = at.verdict(res["action_findings"], res["daily"], res["value_basis"], res["ga4"])
     if res["errors"]:
         res["verdict"]["level"] = "fail" if res["verdict"]["level"] == "fail" else "warn"
