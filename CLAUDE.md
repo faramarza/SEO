@@ -87,6 +87,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 ADS TRACKING CHECK FIRST LIVE RUN (Dec 11-23): ONE purchase action counted, and it is the GA4 IMPORT
+  ('Alphabet Trains & Toys- GA4 (web) purchase'): Ads' purchases come from the GA4 tag. Ads 60.3 vs Magento 77 orders
+  (78% of ALL orders, Christmas peak). Value per purchase $64.90 vs Magento avg $66.17 products-only / $67.67 grand
+  total: all within 2%, so shipping/tax do not inflate Ads ROAS materially. GA4 tag got 70 of 77 order numbers (91%);
+  missing 2000010321-323, 351, 394, 404, 408 (not checked: admin/phone orders?). Verdict FAIL 'double counting' on
+  3 days was MY CHECK'S ERROR, probably: Magento created_at is UTC, Ads days are account time zone, so evening orders
+  moved a day. Fixed (orders bucketed in the Ads time zone; double counting needs two-day evidence). Re-run to confirm.
 - 2026-12-24 Frank approved steps 1 and 3 of 'never wrong silently' (step 2 costs: Frank has given all vendor data;
   decide later). BUILT: scripts/ads_tracking_check.py (read-only, weekly in Autopilot, data/ads_tracking.json): purchase
   actions, daily Ads purchases vs Magento orders, which total Ads' value matches (estimate), GA4 order-number coverage.

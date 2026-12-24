@@ -33,16 +33,35 @@ def check_actions(actions: list) -> list:
     return out
 
 
+def local_day(created_at_utc: str, tz: str) -> str:
+    """Magento's created_at is UTC; Google Ads days are in the account's time zone. Bucket orders the way Ads does
+    (first live run, Dec 24 2026: a UTC/Pacific mismatch moved evening orders to the next day and looked like
+    double counting)."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    try:
+        t = datetime.strptime(created_at_utc[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        return t.astimezone(ZoneInfo(tz)).date().isoformat() if tz else t.date().isoformat()
+    except (ValueError, KeyError, TypeError):
+        return (created_at_utc or "")[:10]
+
+
 def daily_compare(ads_days: dict, magento_days: dict) -> dict:
-    """ads_days {date: {conv, value}} (by conversion date); magento_days {date: {orders, charged, net, ex_tax}}."""
+    """ads_days {date: {conv, value}} (by conversion date); magento_days {date: {orders, charged, net, ex_tax}}.
+    Double counting is called only when Ads exceeds orders over TWO consecutive days by more than 1 (late-arriving
+    conversions and fractional attribution can tip a single day over)."""
     days = sorted(set(ads_days) | set(magento_days))
-    over = [d for d in days if (ads_days.get(d) or {}).get("conv", 0) > (magento_days.get(d) or {}).get("orders", 0) + 0.5]
+    a = [(ads_days.get(d) or {}).get("conv", 0) for d in days]
+    m = [(magento_days.get(d) or {}).get("orders", 0) for d in days]
+    over_single = [d for i, d in enumerate(days) if a[i] > m[i] + 0.5]
+    over = [f"{days[i]}..{days[i + 1]}" for i in range(len(days) - 1) if a[i] + a[i + 1] > m[i] + m[i + 1] + 1]
     conv = sum((ads_days.get(d) or {}).get("conv", 0) for d in days)
     value = sum((ads_days.get(d) or {}).get("value", 0) for d in days)
     orders = sum((magento_days.get(d) or {}).get("orders", 0) for d in days)
     return {"days": len(days), "ads_conversions": round(conv, 1), "ads_value": round(value, 2),
             "magento_orders": orders, "capture": round(conv / orders, 3) if orders else None,
-            "days_ads_above_orders": over}
+            "days_ads_above_orders": over, "single_days_above": over_single,
+            "per_day": [[d, round(a[i], 1), m[i]] for i, d in enumerate(days)]}
 
 
 def value_basis(ads_value: float, ads_conv: float, magento_days: dict) -> dict:
@@ -80,8 +99,8 @@ def verdict(actions_findings: list, daily: dict, basis: dict, ga4: dict) -> dict
             reasons.append(t)
     if daily.get("days_ads_above_orders"):
         level = "fail"
-        reasons.append(f"Ads counted more purchases than Magento had orders on {len(daily['days_ads_above_orders'])} "
-                       "day(s): double counting.")
+        reasons.append(f"Ads counted more purchases than Magento had orders over {len(daily['days_ads_above_orders'])} "
+                       "two-day window(s): likely double counting.")
     if basis.get("basis") and basis["basis"].startswith("grand total"):
         level = "fail" if level == "fail" else "warn"
         reasons.append("Ads' purchase value looks like the grand total incl. shipping and tax (estimate): Ads ROAS "

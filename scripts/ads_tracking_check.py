@@ -49,6 +49,13 @@ def main():
                             "always_default": bool(a.value_settings.always_use_default_value)})
     except Exception as e:
         res["errors"].append(f"conversion actions: {str(e)[:200]}")
+    tz = ""
+    try:
+        for r in svc.search(customer_id=c.customer_id, query="SELECT customer.time_zone FROM customer"):
+            tz = r.customer.time_zone
+    except Exception as e:
+        res["errors"].append(f"account time zone: {str(e)[:200]}")
+    res["time_zone"] = tz
     ads_days = {}
     try:
         for r in svc.search(customer_id=c.customer_id, query=f"""
@@ -65,7 +72,7 @@ def main():
               if o["status"] not in ("canceled", "closed")]
     mdays = {}
     for o in orders:
-        d = mdays.setdefault(o["date"], {"orders": 0, "charged": 0.0, "ex_tax": 0.0, "net": 0.0})
+        d = mdays.setdefault(at.local_day(o.get("created_at") or o["date"], tz), {"orders": 0, "charged": 0.0, "ex_tax": 0.0, "net": 0.0})
         d["orders"] += 1
         d["charged"] += o["charged"]
         d["ex_tax"] += o["charged"] - o["tax"]
@@ -96,7 +103,10 @@ def main():
     print(f"Ads purchases {d['ads_conversions']} vs Magento orders {d['magento_orders']} "
           f"(Ads counts {d['capture']:.0%} of ALL orders; organic, email and direct orders are not Ads')"
           if d["capture"] is not None else "No orders in the window")
-    print("Days Ads counted MORE purchases than orders: " + (", ".join(d["days_ads_above_orders"]) or "none"))
+    print(f"Days in the Ads account time zone ({tz or 'unknown'}). Per day, Ads purchases / Magento orders: "
+          + ", ".join(f"{x[0][5:]} {x[1]}/{x[2]}" for x in d["per_day"]))
+    print("Two-day windows where Ads counted MORE purchases than orders: " + (", ".join(d["days_ads_above_orders"]) or "none")
+          + (f" (single days over: {', '.join(d['single_days_above'])})" if d["single_days_above"] else ""))
     b = res["value_basis"]
     if b.get("basis"):
         print(f"Ads value per purchase ${b['ads_value_per_conversion']}; Magento averages: "

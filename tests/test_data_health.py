@@ -22,11 +22,14 @@ def test_daily_and_value_basis_and_verdict():
     mag = {"2026-12-12": {"orders": 6, "charged": 660, "ex_tax": 630, "net": 600},
            "2026-12-13": {"orders": 4, "charged": 440, "ex_tax": 420, "net": 400}}
     d = at.daily_compare(ads, mag)
-    assert d["days_ads_above_orders"] == ["2026-12-13"] and d["capture"] == 0.8
+    assert d["single_days_above"] == ["2026-12-13"] and d["days_ads_above_orders"] == [] and d["capture"] == 0.8
+    d = at.daily_compare({"2026-12-12": {"conv": 8, "value": 0}, "2026-12-13": {"conv": 8, "value": 0}}, mag)
+    assert d["days_ads_above_orders"] == ["2026-12-12..2026-12-13"]
     b = at.value_basis(800, 8, mag)
     assert b["basis"].startswith("products only")
     v = at.verdict([("PASS", "x")], d, b, {"coverage": 0.95})
     assert v["level"] == "fail" and "double counting" in v["reasons"][0]
+    assert at.local_day("2026-12-13 03:30:00", "America/Los_Angeles") == "2026-12-12"
     assert at.ga4_coverage(["1", "2"], {"1"})["coverage"] == 0.5
 
 
