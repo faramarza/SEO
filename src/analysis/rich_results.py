@@ -36,10 +36,10 @@ RICH_RESULT_TYPES = {
                       "cleaner listing, small CTR lift.",
     "itemlist": "Category/list rich result — signals a curated product list to "
                 "search and to AI answer engines building comparison lists.",
-    "faqpage": "FAQ accordion under your listing (extra SERP real estate) and "
-               "direct Q&A that AI engines quote.",
-    "howto": "How-to rich result with steps — extra SERP space and highly "
-             "quotable by AI answer engines.",
+    # Dec 24 2026: Google stopped showing FAQ rich results on May 7 2026 (Search Central documentation updates)
+    # and How-to rich results back in 2023. The visible Q&A text still helps AI answers; the markup earns nothing.
+    "faqpage": "No Google rich result since May 2026; the visible Q&A text itself is what AI answers can quote.",
+    "howto": "No Google rich result any more; the visible numbered steps are what AI answers can quote.",
     "article": "Article/BlogPosting eligibility (Top-stories, date, author) and "
                "clean attribution when AI engines cite the guide.",
 }
@@ -254,10 +254,8 @@ def analyze_page_schema(page: dict) -> dict:
 
     expected = list(_EXPECTED_BY_ASSET.get(at, []))
     # Content-conditional types apply to any page that exhibits the signal.
-    if _question_headings(page):
-        expected.append("FAQPage")
-    if at in ("blog", "article", "guide") and _looks_howto(page):
-        expected.append("HowTo")
+    # FAQPage / HowTo are no longer expected: Google shows neither rich result (FAQ ended May 7 2026), so a
+    # missing one is not a gap worth anyone's time.
     # AggregateRating is a product money-type, but only honest with real reviews;
     # we flag it as an OPPORTUNITY (needs data) rather than a plain gap.
     ratings_opportunity = at == "product" and not _has(present, "AggregateRating", "Review")

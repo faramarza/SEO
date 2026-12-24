@@ -67,6 +67,14 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 RESEARCH (SEO + AI search, Dec 2026) vs Governor. Verified: Google ended FAQ rich results May 7 2026
+  (Search Central updates) -> rich_results no longer flags FAQPage/HowTo as gaps (visible Q&A still helps AI answers).
+  Merchant Center 'conversational attributes' (May 2026; question_and_answer etc., support.google.com/merchants
+  answer 17085211) feed Google AI Mode: Governor has none (feed is Amasty, Frank's). ChatGPT: OAI-SearchBot must be
+  allowed (it is; robots.txt allows it, AI bots get 200 on /name-trains.html); merchant product feeds are
+  approved-partner/waitlist (chatgpt.com/merchants). Third-party mentions (reviews, editorial, marketplaces) drive
+  AI citations most; Google rank transfers poorly. llms.txt: not needed per Google. Bing (ChatGPT leans on it): no
+  Bing data in Governor, not checked whether Bing indexes us.
 - 2026-12-24 MISTAKE: Claude said 'Ads sees only half the orders, fix tracking with Kishan' as fact. Ads conversions (77.5)
   vs ALL Magento orders (148) is not a tracking gap by itself: organic, email, direct and repeat orders never belong in
   Ads. How much is truly missing is NOT checked yet (Google Ads > Goals > Conversions > purchase > Diagnostics), and
