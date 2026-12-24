@@ -49,7 +49,7 @@ AI_PROMPTS = [
     "Personalized step stool for a toddler",
     "Best personalized name puzzle for a toddler",
 ]
-REFRESH_EVERY = {"merchant_qa": 7, "profit_view": 7, "ai_visibility": 7, "click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
+REFRESH_EVERY = {"outreach": 7, "merchant_qa": 7, "profit_view": 7, "ai_visibility": 7, "click_yield": 7, "product_demand": 7, "money_report": 1, "scheduled_checks": 1}
 NEVER_TOUCH = re.compile(r"/blog/|/checkout|/customer|/cart|gift-certificate", re.I)  # blog: REST can't write it
 
 
@@ -167,3 +167,41 @@ def content_ok(draft: dict) -> tuple[bool, str]:
 def log(state: dict, worker: str, message: str, ok: bool = True, undo: dict | None = None) -> None:
     state.setdefault("log", []).append({"at": datetime.now().isoformat(timespec="minutes"), "worker": worker,
                                         "ok": ok, "message": message, "undo": undo})
+
+
+OUTREACH_PER_WEEK = 5
+FOLLOWUP_DAYS = 10
+
+
+def outreach_ready(inst_prospects: list, link_prospects: list, link_status: dict) -> list:
+    """Drafted outreach not yet sent or skipped, from both sources, as one list for the page. Pure."""
+    out = []
+    for p in inst_prospects or []:
+        d = p.get("draft") or {}
+        if p.get("status") == "drafted" and d.get("to") and d.get("body"):
+            out.append({"source": "school", "id": p.get("id"), "org": p.get("school"), "to": d["to"],
+                        "subject": d.get("subject", ""), "body": d["body"], "made": d.get("generated_at", "")})
+    for p in link_prospects or []:
+        d = p.get("draft") or {}
+        dom = (p.get("domain") or "").lower()
+        if not d.get("body") or not (d.get("emails") or []) or (link_status.get(dom) or {}).get("status"):
+            continue
+        out.append({"source": "link", "id": dom, "org": dom, "to": d["emails"][0],
+                    "subject": d.get("subject", ""), "body": d["body"],
+                    "made": d.get("drafted_at") or d.get("generated_at", ""), "target": p.get("target_url")})
+    return out
+
+
+def followups_due(inst_prospects: list, link_status: dict, today) -> list:
+    """Sent at least FOLLOWUP_DAYS ago with no reply logged. Pure."""
+    from datetime import date as _d
+    due = []
+    for p in inst_prospects or []:
+        if p.get("status") == "contacted" and p.get("contacted_at"):
+            if (today - _d.fromisoformat(p["contacted_at"][:10])).days >= FOLLOWUP_DAYS:
+                due.append(p.get("school"))
+    for dom, s in (link_status or {}).items():
+        if s.get("status") == "contacted" and s.get("at"):
+            if (today - _d.fromisoformat(s["at"][:10])).days >= FOLLOWUP_DAYS:
+                due.append(dom)
+    return due

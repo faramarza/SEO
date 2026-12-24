@@ -87,6 +87,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 MISTAKE + FIX: Claude told Frank 'you send the outreach drafts' but nothing ever created drafts or told him:
+  drafts only appeared on button clicks (B2B, Link Targets) and had never been run; the only alert was a follow-up for
+  outreach already logged. WIRED (Frank: yes): Autopilot weekly worker _ap_outreach drafts up to 5 (existing builders
+  _inst_generate_draft, _generate_outreach_draft), bell 'N outreach emails ready', list on the Autopilot page with
+  Open in email (mailto prefilled) / Sent / Skip, follow-up bell 10 days after Sent. BLOCKERS it reports in its log:
+  no institutional prospects until a B2B crawl is run once (states); school drafts need the CAN-SPAM mailing address
+  in B2B settings. Lesson: say how a feature reaches Frank before saying he does something with it.
 - 2026-12-24 ENGINEERING STANDARD ADOPTED (Frank approved the plan): rules section above, docs/adr/0001-0006, scripts/
   deploy.sh (release gate with automatic rollback), GitHub Actions tests on push, pytest.ini (tests/ only; the live
   connection check is NOT TESTED in CI), hourly checkout alarm (no order for longer than 1.5x the 95th-percentile gap

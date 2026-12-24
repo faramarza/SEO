@@ -22,6 +22,7 @@ label.ap-t{margin-right:16px;font-size:13px;}
       It <b>never</b> touches prices, stock, products being on or off, ads or customer email, and it cannot write blog posts.</p>
     <div id="ap-switch"></div>
   </div>
+  <div class="ap-card" id="outr"></div>
   <div class="ap-card" id="mqa"></div>
   <div class="ap-card"><div style="font-weight:800;">What it did</div><div id="ap-log"><p class="ap-sub">Loading…</p></div></div>
 </div>
@@ -84,5 +85,25 @@ async function loadMQA(){
 async function sqSave(b){ b.disabled=true; const r=await post('/api/shopper-input',{type:document.getElementById('sq-type').value,text:document.getElementById('sq-text').value});
   b.disabled=false; document.getElementById('sq-out').innerHTML = r.error? e(r.error) : `Saved ${r.questions.length} questions for "${e(r.type)}": ${r.questions.map(e).join(' / ')}`; }
 loadMQA();
+
+let OUTR=[];
+async function loadOutreach(){
+  let d; try{ d=await (await fetch('/api/outreach')).json(); }catch(x){ return; }
+  OUTR=d.ready||[];
+  const el=document.getElementById('outr');
+  el.innerHTML=`<div style="font-weight:800;">Outreach ready to send (${OUTR.length})</div>
+   <p class="ap-sub">Each week Governor drafts up to 5 emails to schools, childcare buyers and sites that could link to you, using only publicly listed addresses and nothing about orders or prices. You send them: click <b>Open in email</b>, read and edit, press Send in your email, then click <b>Sent</b> here so Governor reminds you about follow-ups after 10 days.</p>
+   ${OUTR.length?OUTR.map((o,i)=>`<div class="ap-row" style="display:block;">
+     <div><b>${e(o.org)}</b> <span class="ap-sub">(${o.source==='school'?'school / childcare buyer':'link: '+e(o.target||'')}) to ${e(o.to)}</span></div>
+     <div style="margin:4px 0;"><b>${e(o.subject)}</b></div>
+     <div class="ap-sub" style="white-space:pre-wrap;">${e(o.body)}</div>
+     <div style="margin-top:6px;"><a class="ap-btn" style="text-decoration:none;" href="mailto:${encodeURIComponent(o.to)}?subject=${encodeURIComponent(o.subject)}&body=${encodeURIComponent(o.body)}">Open in email</a>
+       <button class="ap-btn" onclick="markO(${i},'sent',this)">Sent</button>
+       <button class="ap-btn" onclick="markO(${i},'skipped',this)">Skip</button></div></div>`).join('')
+     :'<p class="ap-sub">Nothing waiting. The Autopilot drafts new ones weekly; its log says why when it can\'t (for example, no prospects yet or a missing mailing address).</p>'}`;
+}
+async function markO(i,status,b){ const o=OUTR[i]; b.disabled=true; const r=await post('/api/outreach/mark',{source:o.source,id:o.id,status});
+  if(r.error){ alert(r.error); b.disabled=false; } else loadOutreach(); }
+loadOutreach();
 </script>
 {% endblock %}

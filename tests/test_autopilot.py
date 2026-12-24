@@ -71,3 +71,19 @@ def test_links_from_shopping_pages_only_to_shopping_articles():
 def test_undone_change_frees_the_page():
     ch = [{"date": "2026-12-23", "pages": ["/a.html"], "source_page": "/cat.html", "undone": "2026-12-23"}]
     assert ap.recently_changed(ch, [], date(2026, 12, 23)) == set()
+
+
+
+def test_outreach_ready_and_followups():
+    inst = [{"id": 1, "school": "Sunny Montessori", "status": "drafted",
+             "draft": {"to": "info@sunny.org", "subject": "Hi", "body": "Text"}},
+            {"id": 2, "school": "Old School", "status": "contacted", "contacted_at": "2026-12-01T09:00:00"},
+            {"id": 3, "school": "No Draft", "status": "researched"}]
+    links = [{"domain": "teachblog.com", "target_url": "/classroom-rugs.html",
+              "draft": {"subject": "S", "body": "B", "emails": ["ed@teachblog.com"], "drafted_at": "2026-12-24"}},
+             {"domain": "done.com", "draft": {"subject": "S", "body": "B", "emails": ["x@done.com"]}},
+             {"domain": "forum.com", "draft": {"subject": "S", "body": "B", "emails": []}}]
+    status = {"done.com": {"status": "contacted", "at": "2026-12-20T10:00:00"}}
+    r = ap.outreach_ready(inst, links, status)
+    assert [(x["source"], x["to"]) for x in r] == [("school", "info@sunny.org"), ("link", "ed@teachblog.com")]
+    assert ap.followups_due(inst, status, date(2026, 12, 24)) == ["Old School"]

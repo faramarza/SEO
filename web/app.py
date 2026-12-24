@@ -18187,6 +18187,15 @@ def _run_autopilot_locked(today=None):
         st.setdefault("last_run", {})["click_yield"] = today.isoformat()
         ap.log(st, "refresh", "Click Yield refresh started")
 
+    if ap.is_due(st, "outreach", ap.REFRESH_EVERY["outreach"], today):
+        _ap_status("running", "outreach drafts")
+        try:
+            _ap_outreach(st, today)
+        except Exception as e:
+            ap.log(st, "outreach", f"Outreach drafting failed: {e}", False)
+        st.setdefault("last_run", {})["outreach"] = today.isoformat()
+        ap.save_state(st)
+
     if ap.is_due(st, "ai_visibility", ap.REFRESH_EVERY["ai_visibility"], today):
         # Weekly: ask the AI engines we have keys for the buyer questions; record whether we are named.
         _ap_status("running", "asking AI engines")
@@ -18478,6 +18487,119 @@ def api_shopper_input():
     path.write_text(json.dumps(store, indent=1))
     return jsonify({"success": True, "type": ptype, "questions": store[ptype],
                     "note": "Products of this type get new Q&A on the next feed build."})
+
+
+def _ap_outreach(st, today):
+    """Weekly: up to autopilot.OUTREACH_PER_WEEK outreach drafts (schools/childcare buyers and link prospects), using
+    the existing draft builders; bell when drafts are ready; Frank sends each from his own email (ADR 0004/0005)."""
+    from src.analysis import autopilot as ap
+    from src.analysis import institutional as inst
+    from src.analysis.link_prospects import load_link_prospects, load_statuses
+    made, notes = 0, []
+    config = load_config()
+    # 1) institutional buyers: research what is there, then draft for verified contacts
+    store = inst.load_store()
+    if not store["prospects"]:
+        notes.append("no school or childcare prospects yet: run a crawl once on the B2B page (choose the states)")
+    else:
+        try:
+            _inst_research(store, limit=20)
+            inst.save_store(store)
+        except Exception as e:
+            notes.append(f"research failed: {str(e)[:120]}")
+        for p in [x for x in sorted(store["prospects"], key=inst.rank_key)
+                  if x.get("status") == "researched" and not x.get("draft")
+                  and x.get("contact_confidence") == "verified"]:
+            if made >= ap.OUTREACH_PER_WEEK:
+                break
+            draft, err = _inst_generate_draft(p, store.get("settings"), config)
+            if err:
+                notes.append(f"{p.get('school', '')[:40]}: {err}")
+                if "mailing address" in err:
+                    break            # BLOCKED for every draft until Frank sets it
+                continue
+            p.update(draft=draft, status="drafted", updated_at=datetime.now().isoformat(timespec="seconds"))
+            made += 1
+        inst.save_store(store)
+    # 2) link prospects: refresh discovery when stale, then draft tier 1-2
+    lp = load_link_prospects() or {}
+    try:
+        stale = (datetime.now() - datetime.fromisoformat((lp.get("generated_at") or "2000-01-01")[:19])).days >= 14
+    except ValueError:
+        stale = True
+    if stale and not job_state["running"]:
+        _ap_internal("POST", "/api/link-prospects/refresh")
+        for _ in range(60):                      # up to 10 minutes
+            time.sleep(10)
+            if not job_state["running"]:
+                break
+        lp = load_link_prospects() or {}
+    status = load_statuses()
+    for p in [x for x in lp.get("prospects", []) if x.get("tier", 0) in (1, 2) and not x.get("draft")
+              and not (status.get((x.get("domain") or "").lower()) or {}).get("status")]:
+        if made >= ap.OUTREACH_PER_WEEK:
+            break
+        try:
+            result, err = _generate_outreach_draft(p, config)
+        except Exception as e:
+            result, err = None, str(e)
+        if err or not (result or {}).get("emails"):
+            notes.append(f"{p.get('domain')}: {err or 'no public email address found'}")
+            continue
+        _store_prospect_draft(p.get("domain"), p.get("target_url"), result)
+        made += 1
+    ready = ap.outreach_ready(inst.load_store()["prospects"], (load_link_prospects() or {}).get("prospects", []),
+                              load_statuses())
+    due = ap.followups_due(inst.load_store()["prospects"], load_statuses(), today)
+    ap.log(st, "outreach", f"{made} new outreach draft(s); {len(ready)} ready to send; {len(due)} follow-up(s) due"
+           + (("; notes: " + "; ".join(notes[:4])) if notes else ""), not (made == 0 and notes))
+    if ready:
+        _save_notification({"type": "outreach_ready", "severity": "info",
+                            "message": f"{len(ready)} outreach email(s) ready to send: open the Autopilot page, read "
+                                       "each one, click Open in email, edit if you like and send. Nothing is sent "
+                                       "without you."})
+    if due:
+        _save_notification({"type": "outreach_followup", "severity": "info",
+                            "message": f"Follow-up due ({ap.FOLLOWUP_DAYS}+ days, no reply logged): "
+                                       + ", ".join(due[:8])})
+
+
+@app.route("/api/outreach")
+def api_outreach():
+    from src.analysis import autopilot as ap
+    from src.analysis import institutional as inst
+    from src.analysis.link_prospects import load_link_prospects, load_statuses
+    return jsonify({"ready": ap.outreach_ready(inst.load_store()["prospects"],
+                                               (load_link_prospects() or {}).get("prospects", []), load_statuses())})
+
+
+@app.route("/api/outreach/mark", methods=["POST"])
+def api_outreach_mark():
+    """Frank marks a draft sent or skipped (or replied later). Updates the source's own status store."""
+    from src.analysis import institutional as inst
+    from src.analysis.link_prospects import load_statuses, save_statuses
+    b = request.get_json(silent=True) or {}
+    src, pid, status = b.get("source"), str(b.get("id") or ""), b.get("status")
+    now = datetime.now().isoformat(timespec="seconds")
+    if status not in ("sent", "skipped", "replied"):
+        return jsonify({"error": "status must be sent, skipped or replied"}), 400
+    if src == "school":
+        store = inst.load_store()
+        p = next((x for x in store["prospects"] if str(x.get("id")) == pid), None)
+        if not p:
+            return jsonify({"error": "Prospect not found."}), 404
+        p["status"] = {"sent": "contacted", "skipped": "suppressed", "replied": "replied"}[status]
+        if status == "sent":
+            p["contacted_at"] = now
+        p["updated_at"] = now
+        inst.save_store(store)
+    elif src == "link":
+        st_ = load_statuses()
+        st_[pid.lower()] = {"status": {"sent": "contacted", "skipped": "skipped", "replied": "won"}[status], "at": now}
+        save_statuses(st_)
+    else:
+        return jsonify({"error": "unknown source"}), 400
+    return jsonify({"success": True})
 
 
 # ============================================================
