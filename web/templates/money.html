@@ -92,8 +92,8 @@ async function loadPV(){
   const lose=(p.losers||[]).slice(0,15).map(r=>`<tr><td>${e(r.name)}</td><td>${r.orders}</td><td>${$(r.revenue)}</td><td class="mw-bad">${$(r.contribution)}</td></tr>`).join('');
   el.innerHTML=`
   <div class="mw-card"><div class="mw-h">6. Ads budget card (last 30 days, ${e((b.window||[]).join(' to '))})</div>
-    <div class="mw-sub">Google Ads saw <b>${b.ads_conversions??'?'}</b> conversions; Magento had <b>${b.magento_orders??'?'}</b> orders (Ads sees ${b.capture!=null?Math.round(b.capture*100)+'%':'?'}). Because Ads undercounts, its ROAS is a floor.
-      Rule: Ads ROAS at least 1.2 x break-even: raise 20%. Under break-even while Ads sees under 70% of orders: fix tracking first. Under break-even with tracking working: cut 20%. Otherwise hold. <b>Suggestions only: you change budgets.</b>
+    <div class="mw-sub">Google Ads counted <b>${b.ads_conversions??'?'}</b> conversions; Magento had <b>${b.magento_orders??'?'}</b> orders from ALL sources (${b.capture!=null?Math.round(b.capture*100)+'%':'?'}). Orders from free search, email, direct visits and repeat buyers should not count in Ads, so this gap is not all missing tracking; how much is missing is not yet checked (Google Ads: Goals, Conversions, your purchase action, Diagnostics).
+      Rule: Ads ROAS at least 1.2 x break-even: raise 20%. Under break-even while Ads counts under 70% of all orders: check tracking first. Under break-even with tracking working: cut 20%. Otherwise hold. <b>Suggestions only: you change budgets.</b>
       Google Ads' conversion value may include shipping and tax, which would make its ROAS look higher than the product margin it is compared with (not yet checked).
       ${b.holiday?'<br><b>These 30 days are the Christmas peak:</b> no raise is suggested on them; the card re-judges on January orders.':''}</div>
     <table class="mw-t"><tr><th>Campaign</th><th>Spend</th><th>Ads ROAS</th><th>Break-even</th><th>Suggest</th><th>Why</th></tr>${camp||'<tr><td colspan=6>No Ads data.</td></tr>'}</table></div>

@@ -67,6 +67,12 @@
   decision, finding or mistake, add a dated line to "Decisions and lessons" below. If in doubt, look here first.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 MISTAKE: Claude said 'Ads sees only half the orders, fix tracking with Kishan' as fact. Ads conversions (77.5)
+  vs ALL Magento orders (148) is not a tracking gap by itself: organic, email, direct and repeat orders never belong in
+  Ads. How much is truly missing is NOT checked yet (Google Ads > Goals > Conversions > purchase > Diagnostics), and
+  'Kishan' was a guess (tag runs through our server-side GTM). Card now says 'check tracking first' and explains.
+  Also Dec 24: GA4 email '+440% users' = tracking back since Dec 11 + ~1,000 fake hits (trafficheap.com 500/500,
+  'Kids Furniture & Personalized Gifts - Play Smart' 499/499, no such live page title). Ignore GA4 for decisions.
 - 2026-12-23 PROFIT VIEW FIRST RUN (813 orders, 12 months): 32 of 115 products make 80% of profit; no product lost money
   over the year; 126 orders use estimated costs. NAME TRAINS KEEP 18.4% after all costs, card fee and Awin (top 7
   trains), NOT the config's 27% (break-even ROAS 5.43, not 4.17); per order the 5-letter train keeps ~$8 (matches

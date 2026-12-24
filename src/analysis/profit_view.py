@@ -142,8 +142,9 @@ def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_
         elif roas >= 1.2 * be:
             act, why = "raise 20%", f"Ads' own ROAS {roas} already beats break-even {be}, and Ads undercounts orders"
         elif roas < be and capture is not None and capture < 0.7:
-            act, why = "fix tracking first", (f"ROAS {roas} under break-even {be}, but Ads sees only "
-                                              f"{capture:.0%} of orders, so this may be the undercount")
+            act, why = "check tracking first", (f"ROAS {roas} under break-even {be}; Ads counts only {capture:.0%} of "
+                                               f"ALL orders (some came from search, email or direct, so not all of "
+                                               f"that is missing), so check the Ads purchase tag before cutting")
         elif roas < be:
             act, why = "cut 20%", f"ROAS {roas} under break-even {be} with tracking mostly working"
         else:
