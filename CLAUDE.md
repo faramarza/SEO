@@ -87,6 +87,9 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 Frank: notifications pop-up hard to read. BUILT page /notifications (bell now links there): full text,
+  date/time, severity color, Unread/All, Done per item, 'Open <page>' link per kind (NOTIFICATION_PAGES in web/app.py).
+  _save_notification now stamps timestamp/read when a caller leaves them out.
 - 2026-12-24 Frank: schools do NOT buy personalized products (step stools 'no way', name trains at most for spelling).
   School outreach v3: only classroom rugs/carpets, classroom furniture/storage, Montessori-style and sensory toys; never
   'Montessori materials'; ask = 'may we send links to a few classroom pieces' (no catalog: Frank confirmed none exists;

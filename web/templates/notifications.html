@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block header %}🔔 Notifications{% endblock %}
+
+{% block content %}
+<style>
+.nt{max-width:900px;}
+.nt-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.nt-btn{font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer;}
+.nt-btn.on{background:#1f2937;color:#fff;border-color:#1f2937;}
+.nt-item{background:#fff;border:1px solid #e5e7eb;border-left:5px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:10px 0;}
+.nt-item.read{opacity:.6;}
+.nt-item.critical,.nt-item.error{border-left-color:#dc2626;} .nt-item.warning{border-left-color:#d97706;}
+.nt-item.success{border-left-color:#16a34a;}
+.nt-msg{font-size:15px;line-height:1.5;white-space:pre-wrap;}
+.nt-meta{font-size:12px;color:#6b7280;margin-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.nt-meta a{font-weight:700;}
+</style>
+<div class="nt">
+  <div class="nt-bar">
+    <button class="nt-btn on" id="f-unread" onclick="setF('unread')">Unread</button>
+    <button class="nt-btn" id="f-all" onclick="setF('all')">All</button>
+    <span style="flex:1"></span>
+    <button class="nt-btn" onclick="allRead()">Mark all read</button>
+  </div>
+  <div id="nt-list">Loading...</div>
+</div>
+<script>
+let NT=[], F='unread';
+const ICON={critical:'🚨',error:'❌',warning:'⚠️',success:'✅',info:'ℹ️'};
+function when(ts){ try{ const d=new Date(ts); if(isNaN(d)) return ts||''; return d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ts||''; } }
+function setF(f){ F=f; document.getElementById('f-unread').classList.toggle('on',f==='unread'); document.getElementById('f-all').classList.toggle('on',f==='all'); draw(); }
+async function load(){ const d=await (await fetch('/api/notifications')).json(); NT=d.notifications||[]; draw(); }
+function draw(){
+  const list=NT.map((n,i)=>({n,i})).filter(x=>F==='all'||!x.n.read);
+  const el=document.getElementById('nt-list');
+  if(!list.length){ el.innerHTML='<p style="color:#6b7280">'+(F==='unread'?'Nothing unread. ':'No notifications. ')+'</p>'; return; }
+  el.innerHTML=list.map(({n,i})=>`<div class="nt-item ${escHtml(n.severity||'info')} ${n.read?'read':''}">
+    <div class="nt-msg">${ICON[n.severity]||'ℹ️'} ${escHtml(n.message)}</div>
+    <div class="nt-meta"><span>${escHtml(when(n.timestamp))}</span>
+      ${n.page?`<a href="${escHtml(n.page)}">Open ${escHtml(n.page_name)} →</a>`:''}
+      <button class="nt-btn" onclick="mark(${i},${!n.read})">${n.read?'Mark unread':'Done'}</button></div></div>`).join('');
+}
+async function mark(i,read){ const n=NT[i];
+  const r=await (await fetch('/api/notifications/mark-one',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({timestamp:n.timestamp,message:n.message,read})})).json();
+  if(r.error){ alert(r.error); } load(); if(window.loadNotifications) loadNotifications(); }
+async function allRead(){ await fetch('/api/notifications/mark-read',{method:'POST'}); load(); if(window.loadNotifications) loadNotifications(); }
+load();
+</script>
+{% endblock %}

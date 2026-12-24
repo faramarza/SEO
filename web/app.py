@@ -322,6 +322,8 @@ def _load_notifications():
 def _save_notification(notification):
     """Append a notification and keep the last 100."""
     notes = _load_notifications()
+    notification.setdefault("timestamp", datetime.now().astimezone().isoformat(timespec="seconds"))
+    notification.setdefault("read", False)
     notes.insert(0, notification)
     notes = notes[:100]
     NOTIFICATIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -7664,8 +7666,46 @@ def api_serp_status():
 def api_notifications():
     """Get recent notifications."""
     notifications = _load_notifications()
+    for n in notifications:
+        page = NOTIFICATION_PAGES.get(n.get("type") or "")
+        if page:
+            n["page"], n["page_name"] = page
     unread = sum(1 for n in notifications if not n.get("read"))
     return jsonify({"notifications": notifications, "unread": unread})
+
+
+# Where Frank acts on each kind of notification (the Notifications page links there).
+NOTIFICATION_PAGES = {
+    "outreach_ready": ("/autopilot", "Autopilot: outreach"), "outreach_followup": ("/autopilot", "Autopilot: outreach"),
+    "autopilot": ("/autopilot", "Autopilot"), "seo_loop": ("/loop", "SEO Loop"), "order_gap": ("/money", "Money This Week"),
+    "ads": ("/money", "Money This Week"), "awin": ("/money", "Money This Week"), "tracking": ("/money", "Money This Week"),
+    "seo": ("/money", "Money This Week"), "institutional": ("/institutional", "B2B"),
+    "measurement_complete": ("/tasks", "Task Board"), "variant_advance": ("/tasks", "Task Board"),
+    "duplication": ("/duplication", "Duplication"), "weekly_digest": ("/dashboard", "Dashboard"),
+}
+
+
+@app.route("/notifications")
+def notifications_page():
+    return render_template("notifications.html")
+
+
+@app.route("/api/notifications/mark-one", methods=["POST"])
+def api_mark_notification_one():
+    """Mark one notification read, found by its timestamp + message (the list has no ids)."""
+    b = request.get_json(silent=True) or {}
+    notifications = _load_notifications()
+    hit = 0
+    for n in notifications:
+        if n.get("timestamp") == b.get("timestamp") and n.get("message") == b.get("message"):
+            n["read"] = bool(b.get("read", True))
+            hit += 1
+    if not hit:
+        return jsonify({"error": "Notification not found (the list may have changed; reload)."}), 404
+    with open(NOTIFICATIONS_PATH, "w") as f:
+        json.dump(notifications, f, indent=2)
+        f.write("\n")
+    return jsonify({"success": True})
 
 
 @app.route("/api/notifications/mark-read", methods=["POST"])
