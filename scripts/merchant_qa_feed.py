@@ -162,8 +162,6 @@ def main():
                              "popularity_rank": ranks.get(sku)})
                 continue
             maker_txt, maker_url, flag = (None, None, None) if args.no_maker else maker_page(brand, sku, f["name"])
-            if flag and flag.startswith("SIZE"):
-                stats["maker_flags"].append(f"{sku} {f['name'][:50]}: {flag} ({maker_url})")
             if maker_txt:
                 f["maker_page"] = maker_txt
             if not mq.enough_facts(f):
@@ -176,10 +174,12 @@ def main():
                 except Exception as e:
                     pairs, dropped = c.get("pairs") or [], [f"AI failed: {str(e)[:80]}"]
                 c = {"hash": h, "pairs": pairs, "dropped": dropped, "maker_url": maker_url if maker_txt else None,
-                     "maker_note": flag, "status": "ok" if pairs else "nothing passed the checks",
+                     "maker_note": flag, "maker_checked": maker_url, "status": "ok" if pairs else "nothing passed the checks",
                      "name": f["name"], "at": datetime.now().isoformat()[:16]}
             new += 1
             cache[sku] = c
+        if (c.get("maker_note") or "").startswith("SIZE"):        # every flagged product, not only this run's
+            stats["maker_flags"].append(f"{sku} {f['name'][:50]}: {c['maker_note']} ({c.get('maker_checked') or ''})")
         stats["with_qa"] += bool(c.get("pairs"))
         stats["too_little_info"] += c.get("status") == "too little information"
         stats["maker_used"] += bool(c.get("maker_url"))

@@ -87,6 +87,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 FIRST OUTREACH DRAFTS (5 Montessori schools) had junk greetings from page words ('Hi Bio', 'Hi Search',
+  'Hi Lead') and were in Frank's voice ('I', signed Frank). Fixed: greeting only when the contact is a real 2-4 word
+  name, else 'Hello,'; company voice ('we', 'The Alphabet Trains & Toys Team', Dec 21 rule); unsent old drafts are
+  redrafted on the next Run now. Q&A size flags now persist across runs (9312 had vanished from the list); new flag
+  64808 Calming Colors Oval 7ft6x12 vs maker page 6x9/8x12 (likely the 2027 8x12->7ft6x12 change, as with 3802): Frank to check.
 - 2026-12-24 Q&A FEED FIRST LIVE RUN: 298 of 1,175 products got Q&A (875 wait, 150 AI calls per weekly run), maker
   pages used for 56. Problem: answers said 'Is this toy safe? Yes...' and 'non-toxic finishes' (the maker page uses
   those words). Fixed: no safety wording at all in AI-written Q&A (also filtered from cached pairs). FINDING: CfK's

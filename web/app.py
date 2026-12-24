@@ -13197,8 +13197,8 @@ def api_seo_loop_dismiss():
 # programmatically and REQUIRED before any draft generates.
 
 INST_DRAFT_SYSTEM = (
-    "You draft a short first-contact email from Frank at Alphabet Trains & "
-    "Toys (alphabet-trains.com), an online RETAILER that supplies personalized "
+    "You draft a short first-contact email from the company Alphabet Trains & "
+    "Toys (alphabet-trains.com), written as 'we' (never 'I', never a person's name), an online RETAILER that supplies personalized "
     "name trains and name puzzles, classroom rugs and carpets, step stools, "
     "Montessori materials, and personalized story books — including classroom "
     "and institutional orders. The goal is AWARENESS ONLY: the recipient "
@@ -13207,7 +13207,7 @@ INST_DRAFT_SYSTEM = (
     "urgency. Reference the specific retrieved fact about their organization "
     "naturally in the first two sentences — if it reads like a mail merge "
     "that merely names the school, it has failed. One low-friction ask only: "
-    "may Frank send a catalog, or a 10-minute call. Body UNDER 110 words, "
+    "may we send a catalog, or a 10-minute call. Body UNDER 110 words, "
     "plain professional tone, no salesiness, no exclamation marks. Do NOT "
     "write a signature or footer — those are appended separately. Respond "
     "ONLY with JSON: {\"subject\": \"...\", \"body\": \"...\"}"
@@ -13220,7 +13220,8 @@ def _inst_footer(settings):
     addr = (settings or {}).get("mailing_address", "").strip()
     if not addr:
         return None
-    return ("\n\nFrank\nfrank@alphabet-trains.com\n"
+    addr = "\n".join(l for l in addr.splitlines() if l.strip().lower() != "alphabet trains & toys")
+    return ("\n\nThe Alphabet Trains & Toys Team\nfrank@alphabet-trains.com\n"
             "Shoptimes Inc. dba Alphabet Trains & Toys\n" + addr +
             "\n\nIf you'd prefer not to receive email from us, reply "
             "\"unsubscribe\" and we won't contact you again.")
@@ -13238,7 +13239,8 @@ def _inst_generate_draft(p, settings, config):
     ev = p.get("evidence") or {}
     if not ev.get("fact"):
         return None, "No retrieved evidence about this org — research first."
-    greet_name = (p.get("contact_name") or "").split(" ")[0]
+    from src.analysis.autopilot import person_first_name, INST_DRAFT_VERSION
+    greet_name = person_first_name(p.get("contact_name"))
     user = (f"Organization: {p['school']} ({p['org_type']}, {p['state']})\n"
             f"Website: {p.get('website', '')}\n"
             f"Recipient: {p.get('contact_name') or '(no name — open without one)'}"
@@ -13256,7 +13258,7 @@ def _inst_generate_draft(p, settings, config):
     return {"subject": rewrite.get("subject", "").strip()[:120],
             "body": body + footer,
             "to": p["email"], "generated_at": datetime.now().isoformat(timespec="seconds"),
-            }, None
+            "version": INST_DRAFT_VERSION}, None
 
 
 def _inst_research(store, limit=40):
@@ -18187,7 +18189,10 @@ def _run_autopilot_locked(today=None):
         st.setdefault("last_run", {})["click_yield"] = today.isoformat()
         ap.log(st, "refresh", "Click Yield refresh started")
 
-    if ap.is_due(st, "outreach", ap.REFRESH_EVERY["outreach"], today):
+    from src.analysis import institutional as _inst
+    _old = any(x.get("status") == "drafted" and (x.get("draft") or {}).get("version") != ap.INST_DRAFT_VERSION
+               for x in _inst.load_store()["prospects"])
+    if _old or ap.is_due(st, "outreach", ap.REFRESH_EVERY["outreach"], today):
         _ap_status("running", "outreach drafts")
         try:
             _ap_outreach(st, today)
@@ -18502,6 +18507,13 @@ def _ap_outreach(st, today):
     config = load_config()
     # 1) institutional buyers: research what is there, then draft for verified contacts
     store = inst.load_store()
+    redo = 0
+    for x in store["prospects"]:
+        if x.get("status") == "drafted" and (x.get("draft") or {}).get("version") != ap.INST_DRAFT_VERSION:
+            x.update(status="researched", draft=None)      # unsent old-version draft: redraft below
+            redo += 1
+    if redo:
+        notes.append(f"redrafting {redo} older draft(s)")
     if not store["prospects"]:
         notes.append("no school or childcare prospects yet: run a crawl once on the B2B page (choose the states)")
     else:

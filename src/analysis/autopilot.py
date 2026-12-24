@@ -205,3 +205,22 @@ def followups_due(inst_prospects: list, link_status: dict, today) -> list:
             if (today - _d.fromisoformat(s["at"][:10])).days >= FOLLOWUP_DAYS:
                 due.append(dom)
     return due
+
+
+INST_DRAFT_VERSION = 2      # v2 (Dec 24 2026): company voice ("we"), greeting only with a real person's name
+_NOT_NAMES = {"bio", "search", "lead", "head", "director", "teacher", "admin", "administrator", "office", "contact",
+              "about", "staff", "our", "the", "meet", "school", "guide", "principal", "welcome", "home", "info",
+              "read", "more", "team", "faculty", "founder", "owner", "email", "phone", "call", "click", "view", "dr",
+              "mr", "mrs", "ms", "miss", "general", "main", "front", "enrollment", "admissions", "program"}
+
+
+def person_first_name(name: str) -> str:
+    """First name only when the contact looks like a real person (2-4 capitalized words, none a page word);
+    else '' so the email opens with 'Hello,'. First live drafts opened 'Hi Bio', 'Hi Search', 'Hi Lead'. Pure."""
+    words = (name or "").replace(",", " ").split()
+    if not 2 <= len(words) <= 4:
+        return ""
+    for w in words:
+        if not re.fullmatch(r"[A-Z][a-zA-Z'\-]+\.?", w) or w.lower().strip(".") in _NOT_NAMES:
+            return ""
+    return words[0]

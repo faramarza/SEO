@@ -87,3 +87,11 @@ def test_outreach_ready_and_followups():
     r = ap.outreach_ready(inst, links, status)
     assert [(x["source"], x["to"]) for x in r] == [("school", "info@sunny.org"), ("link", "ed@teachblog.com")]
     assert ap.followups_due(inst, status, date(2026, 12, 24)) == ["Old School"]
+
+
+
+def test_greeting_only_for_real_names():
+    for junk in ["Bio", "Search", "Lead", "Lead Guide", "Meet Our Staff", "Head of School", "", None, "office@x.org"]:
+        assert ap.person_first_name(junk) == ""
+    assert ap.person_first_name("Wendie Smith") == "Wendie"
+    assert ap.person_first_name("Jeff O'Brien") == "Jeff"
