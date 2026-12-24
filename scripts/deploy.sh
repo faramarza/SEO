@@ -30,8 +30,16 @@ rollback() {
 
 venv/bin/pip install -q -r requirements.txt pytest >/dev/null 2>&1 || rollback "pip install"
 echo "PASS: requirements"
-runuser -u "$U" -- venv/bin/python -m pytest -q -p no:cacheprovider >/tmp/governor_tests.log 2>&1 \
-  || { tail -15 /tmp/governor_tests.log; rollback "tests (full log: /tmp/governor_tests.log)"; }
+# Tests run in an isolated copy of the committed code: no .env keys, no live data folder, so a test can never touch
+# Magento, Google, Klaviyo or Governor's own data (Dec 24 2026: the first run used the live folder).
+TESTDIR=$(mktemp -d /tmp/governor_test.XXXX)
+git archive HEAD | tar -x -C "$TESTDIR"
+chown -R "$U": "$TESTDIR"
+( cd "$TESTDIR" && runuser -u "$U" -- env -i PATH=/usr/bin:/bin HOME="$TESTDIR" \
+    "$APP/venv/bin/python" -m pytest -q -p no:cacheprovider ) >/tmp/governor_tests.log 2>&1 \
+  || { tail -15 /tmp/governor_tests.log; rm -rf "$TESTDIR"; rollback "tests (full log: /tmp/governor_tests.log)"; }
+rm -rf "$TESTDIR"
+if grep -q " skipped" /tmp/governor_tests.log; then echo "NOT TESTED: $(grep -o '[0-9]* skipped' /tmp/governor_tests.log) (see log)"; fi
 echo "PASS: tests ($(tail -1 /tmp/governor_tests.log))"
 
 chown -R "$U": "$APP/data"

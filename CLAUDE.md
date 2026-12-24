@@ -87,6 +87,12 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-24 MISTAKE (deploy.sh first run): tests ran INSIDE the live Governor folder with the real .env and data, and
+  starting the app in a test starts its background schedulers (autopilot daily claim, hourly Magento check), so a
+  test run could act on live systems; also data/.order_gap_hour (runtime marker) got committed, and 8 endpoint tests
+  silently skipped behind the login gate (NOT TESTED counted as pass). Fixed: deploy.sh runs tests in a git-archive
+  copy with an empty environment; tests/conftest.py turns off the login gate and schedulers in tests; data/.* ignored;
+  skips are printed as NOT TESTED. Lesson: tests must never run with production credentials or data.
 - 2026-12-24 MISTAKE + FIX: Claude told Frank 'you send the outreach drafts' but nothing ever created drafts or told him:
   drafts only appeared on button clicks (B2B, Link Targets) and had never been run; the only alert was a follow-up for
   outreach already logged. WIRED (Frank: yes): Autopilot weekly worker _ap_outreach drafts up to 5 (existing builders

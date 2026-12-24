@@ -54,3 +54,6 @@ data/*.csv
 data/stock_updates/
 data/money/
 data/page_drafts/
+
+# runtime markers (never commit)
+data/.*
