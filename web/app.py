@@ -18323,6 +18323,14 @@ def _run_autopilot_locked(today=None):
         st.setdefault("last_run", {})["outreach"] = today.isoformat()
         ap.save_state(st)
 
+    if ap.is_due(st, "report", ap.REFRESH_EVERY["report"], today):
+        try:
+            _ap_weekly_report(st, today)
+        except Exception as e:
+            ap.log(st, "report", f"Weekly report failed: {e}", False)
+        st.setdefault("last_run", {})["report"] = today.isoformat()
+        ap.save_state(st)
+
     if ap.is_due(st, "ai_visibility", ap.REFRESH_EVERY["ai_visibility"], today):
         # Weekly: ask the AI engines we have keys for the buyer questions; record whether we are named.
         _ap_status("running", "asking AI engines")
@@ -18363,6 +18371,23 @@ def _run_autopilot_locked(today=None):
 
     loop = sl.load_state()
     recent = ap.recently_changed(changes, loop.get("experiments"), today)
+
+    # 2b) SELF-FEEDING (Dec 25 2026): pages that failed twice are avoided; a worker failing 3 runs in a row alarms.
+    from src.analysis import ap_report as rp
+    avoided = rp.avoid_pages(changes, grades)
+    new_avoid = sorted(set(avoided) - set(st.get("avoided") or {}))
+    if new_avoid:
+        ap.log(st, "learn", "Now avoiding (two changes graded DID NOT WORK): " + ", ".join(new_avoid))
+    st["avoided"] = avoided
+    recent |= set(avoided)
+    alerted = st.setdefault("streak_alerted", {})
+    for w in rp.fail_streaks(st.get("log")):
+        last_fail = [e["at"] for e in st.get("log") or [] if e.get("worker") == w][-1]
+        if alerted.get(w) != last_fail:
+            alerted[w] = last_fail
+            _save_notification({"type": "autopilot", "severity": "warning",
+                                "message": f"Autopilot's '{w}' step failed {rp.FAIL_STREAK} runs in a row. Latest: "
+                                           + [e["message"] for e in st["log"] if e.get("worker") == w][-1][:200]})
 
     # 3) TITLES: hand the title/meta work to the SEO Loop in auto mode (its own caps, verify and revert).
     lset = loop.setdefault("settings", {})
@@ -18833,6 +18858,48 @@ def _ap_outreach(st, today):
         _save_notification({"type": "outreach_followup", "severity": "info",
                             "message": f"Follow-up due ({ap.FOLLOWUP_DAYS}+ days, no reply logged): "
                                        + ", ".join(due[:8])})
+
+
+def _ap_report_data(period, today=None):
+    from src.analysis import ap_report as rp
+    from src.analysis import autopilot as ap
+    from src.analysis import seo_loop as sl
+    from src.analysis.learning import factors as _factors
+    today = today or datetime.now().date()
+    st = ap.load_state()
+    changes = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+    try:
+        grades = json.loads((DATA_PATH / "seo_grades.json").read_text())
+    except (OSError, ValueError):
+        grades = {}
+    rep = rp.build(st.get("log"), changes, grades, sl.load_state().get("experiments"), _watchdog_results(), period, today)
+    health, _ = _data_health()
+    rep["improvements"] = rp.improvements(st.get("log"), ap.paused_kinds(_factors(), grades),
+                                          rp.avoid_pages(changes, grades), health, today)
+    rep["avoided_pages"] = rp.avoid_pages(changes, grades)
+    return rep
+
+
+def _ap_weekly_report(st, today):
+    """Monday-style summary on the bell, once a week; the full report is on the Autopilot page."""
+    from src.analysis import autopilot as ap
+    r = _ap_report_data("7d", today)
+    o = r["outcomes"]
+    msg = (f"Autopilot week to {today:%b %d}: {sum(r['actions'].values())} actions, {sum(r['failures'].values())} "
+           f"failures, {r['changes_made']} store changes; graded: {o.get('WORKED', 0)} worked, "
+           f"{o.get('DID NOT WORK', 0)} did not, {o.get('undone', 0)} undone. "
+           + (f"Top thing to improve: {r['improvements'][0]['what'][:160]}." if r["improvements"] else "Nothing to fix."))
+    (DATA_PATH / "ap_report_week.json").write_text(json.dumps(r, indent=1, default=str))
+    _save_notification({"type": "autopilot", "severity": "info", "message": msg})
+    ap.log(st, "report", msg)
+
+
+@app.route("/api/autopilot/report")
+def api_autopilot_report():
+    period = request.args.get("period", "7d")
+    if period not in ("today", "7d", "30d", "all"):
+        return jsonify({"error": "period must be today, 7d, 30d or all"}), 400
+    return jsonify(_ap_report_data(period))
 
 
 @app.route("/api/outreach")

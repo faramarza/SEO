@@ -22,6 +22,7 @@ label.ap-t{margin-right:16px;font-size:13px;}
       It <b>never</b> touches prices, stock, products being on or off, ads or customer email, and it cannot write blog posts.</p>
     <div id="ap-switch"></div>
   </div>
+  <div class="ap-card" id="rep"></div>
   <div class="ap-card" id="wdog"></div>
   <div class="ap-card" id="outr"></div>
   <div class="ap-card" id="mqa"></div>
@@ -117,5 +118,26 @@ async function loadWD(){
    ${J.map(j=>`<div class="ap-row"><span>${ic[j.status]||''}</span><div><b>${e(j.job)}</b> <span class="ap-sub">${e(j.status)}${j.last?' · last '+e(j.last):''}</span>${j.detail?'<div class="ap-sub">'+e(j.detail)+'</div>':''}</div></div>`).join('')}`;
 }
 loadWD();
+
+let REP_P='7d';
+async function loadRep(p){ if(p) REP_P=p;
+  let r; try{ r=await (await fetch('/api/autopilot/report?period='+REP_P)).json(); }catch(x){ return; }
+  const tab=k=>`<button class="ap-btn" style="${k===REP_P?'background:#1f2937;color:#fff;':''}" onclick="loadRep('${k}')">${{today:'Today','7d':'7 days','30d':'30 days',all:'All'}[k]}</button>`;
+  const kv=o=>Object.entries(o||{}).map(([k,v])=>e(k)+': <b>'+v+'</b>').join(' · ')||'none';
+  const wk=(r.weeks||[]).map(w=>`<tr><td>${e(w.week)}</td><td>${w.actions}</td><td>${w.failures}</td><td>${w.changes}</td><td>${w.graded?w.worked+' of '+w.graded:'-'}</td><td>${w.undone}</td></tr>`).join('');
+  document.getElementById('rep').innerHTML=`<div style="font-weight:800;">Report: what Autopilot did and how it turned out</div>
+   <div style="margin:6px 0;">${['today','7d','30d','all'].map(tab).join(' ')} <span class="ap-sub">${e(r.from)} to ${e(r.to)}</span></div>
+   <div class="ap-row" style="display:block;"><b>Did</b>: ${kv(r.actions)}<br><b>Failed</b>: ${kv(r.failures)}<br>
+     <b>Store changes</b>: ${r.changes_made} · <b>How they turned out</b>: ${kv(r.outcomes)}<br>
+     <b>Title experiments</b>: ${kv(r.title_experiments)}<br>
+     <b>Jobs needing attention</b>: ${(r.jobs_needing_attention||[]).map(j=>e(j.job)+' ('+e(j.status)+')').join(', ')||'none'}</div>
+   ${(r.graded||[]).length?`<div class="ap-sub" style="margin-top:6px;"><b>Graded changes</b> (Search Console, position and clicks/day before → after; no dollar figure per change, sales are too few to tie to one change)</div>`+r.graded.map(g=>`<div class="ap-row"><span>${g.verdict==='WORKED'?'✅':g.verdict==='DID NOT WORK'?'❌':'➖'}</span><div>${e(g.page)} <span class="ap-sub">${e(g.kind||'')} · #${g.position[0]??'-'} → #${g.position[1]??'-'} · ${g.clicks_per_day[0]??'-'} → ${g.clicks_per_day[1]??'-'} clicks/day</span></div></div>`).join(''):''}
+   <div class="ap-sub" style="margin-top:8px;"><b>Week by week</b></div>
+   <table style="font-size:12px;border-collapse:collapse;width:100%;"><tr><th align=left>Week of</th><th>Actions</th><th>Failures</th><th>Changes</th><th>Worked (of graded)</th><th>Undone</th></tr>${wk}</table>
+   <div class="ap-sub" style="margin-top:8px;"><b>Learning by itself</b>: pages where two changes did not work are avoided by every worker (${Object.keys(r.avoided_pages||{}).length} now); a step failing 3 runs in a row rings the bell; kinds of change that keep failing are paused.</div>
+   <div class="ap-sub" style="margin-top:6px;"><b>What to improve next</b> (things Governor cannot fix by itself, most frequent first):</div>
+   ${(r.improvements||[]).length?r.improvements.slice(0,12).map(i=>`<div class="ap-row"><span>🔧</span><div>${e(i.what)}${i.times?' <span class="ap-sub">('+i.times+' times)</span>':''}<div class="ap-sub">${e(i.who)}</div></div></div>`).join(''):'<p class="ap-sub">Nothing repeated or blocked.</p>'}`;
+}
+loadRep();
 </script>
 {% endblock %}
