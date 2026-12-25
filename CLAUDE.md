@@ -112,6 +112,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 BUILT Autopilot REPORT + bounded SELF-FEEDING (Frank: know what's happening, improve over time):
+  Report card on the Autopilot page (today/7d/30d/all; outcomes; 12-week trend; jobs needing attention; 'What to
+  improve next'), weekly bell summary. Self-feeding per ADR 0010: pages with 2 DID NOT WORK grades avoided by all
+  workers, a step failing 3 runs in a row alarms, repeated skip/fail reasons listed. For future sessions: start by
+  reading the report's 'What to improve next' (Frank can paste it) and fix the top item.
 - 2026-12-25 REJECTED (Frank: 'noise'): programmatic product visualization / creative engine (name-train animations,
   live personalization preview, ad video templates). Reason given to him: ~43 name trains/mo x $5-9 = a 20% lift is
   ~$50-80/mo, ads are not the lever, no creative budget to save, untestable at this volume, checkout-adjacent code.
