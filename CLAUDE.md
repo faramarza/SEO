@@ -112,6 +112,10 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 REJECTED (Frank: 'noise'): programmatic product visualization / creative engine (name-train animations,
+  live personalization preview, ad video templates). Reason given to him: ~43 name trains/mo x $5-9 = a 20% lift is
+  ~$50-80/mo, ads are not the lever, no creative budget to save, untestable at this volume, checkout-adjacent code.
+  Attach-rate check also declined. Do not propose again unless Frank raises it.
 - 2026-12-25 DECIDED (Frank): option A. On Jan 19 2027 Frank sets Name Trains PMAX-Real $40 -> $25/day and pauses
   Name Trains Search-2026, Carpets _PMAX and PMAX - Carpets for Kids. Baseline Jan 5-18 at $40. Tracked as a spend test
   (plan it on Money This Week: Name Trains PMAX-Real, change -37.5) judged on Magento name-train profit after ads.
