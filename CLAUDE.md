@@ -118,7 +118,7 @@
   other dealers (CfK rugs: Rainbow Seating 8x13, Circle Time oval, US Map, World Map, Nature's Colors, Rainbow Seating
   7ft6x12; Guidecraft LED Tabletop Lightbox; Who Loves Me book), ~2,000 impr/month. Rainbow Seating 8x13 must NOT be
   boosted: the plan is to move 'classroom rugs' to the category. Biggest product page: Personalized Toy Chest 6,330
-  impr, pos 9.3, CTR 0.27% (title/snippet = SEO Loop's job). Recommendation: no description rewriting feature.
+  impr, pos 9.3, CTR 0.27% (title/snippet = SEO Loop's job). DROPPED by Frank: no description rewriting; do not propose again.
 - 2026-12-25 CREATIVE TOOLS REVIEW (20 repos from an X post, Frank asked; creative standard applied): Governor has
   no image/video tooling and Frank rejected a creative engine as noise, so no gap to fill now. EVALUATE WHEN NEEDED
   only: Upscayl (if Merchant Center flags low-resolution vendor photos; AGPL desktop app, offline) and FFmpeg (if a
