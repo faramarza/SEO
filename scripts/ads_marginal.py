@@ -86,13 +86,24 @@ def main():
 
     c = _ads_client(cfg)
     svc, cid = c._client.get_service("GoogleAdsService"), c.customer_id
-    spend = collections.defaultdict(float)
+    # Spend per campaign per month: the account also holds OTHER businesses' campaigns (first run, Dec 25 2026:
+    # Varagh, patio furniture, dentist...). Only campaigns whose name matches config ads_scope count as ours.
+    import re as _re
+    ours = _re.compile((cfg.get("ads_scope") or {}).get("our_campaigns_regex") or
+                       r"name.?train|montessori|carpet|rug|alphabet|storybook|stool|guidecraft|toy|smart shop|"
+                       r"shopping|pmax|catch all|lk \||retargeting|sales-display|np search|campaign #1", _re.I)
+    spend, other_spend = collections.defaultdict(float), collections.defaultdict(lambda: collections.defaultdict(float))
     try:
-        for r in q(svc, cid, f"SELECT segments.month, metrics.cost_micros FROM customer "
+        for r in q(svc, cid, f"SELECT campaign.name, segments.month, metrics.cost_micros FROM campaign "
                              f"WHERE segments.date BETWEEN '{START}' AND '{today}'"):
-            spend[r.segments.month[:7]] += r.metrics.cost_micros / 1e6
+            cost = r.metrics.cost_micros / 1e6
+            if ours.search(r.campaign.name):
+                spend[r.segments.month[:7]] += cost
+            elif cost:
+                other_spend[r.campaign.name][r.segments.month[:7]] += cost
     except Exception as e:
         res["errors"].append(f"monthly spend: {str(e)[:200]}")
+    res["other_business_spend"] = {k: {m: round(v, 2) for m, v in sorted(d.items())} for k, d in other_spend.items()}
 
     # 2. monthly table + season
     table = am.monthly_table(dict(spend), orders)
@@ -129,6 +140,19 @@ def main():
                  for o in orders if any(line_of(l["name"]) == "Name trains" for l in o.get("lines") or [])]
     nt_table = am.monthly_table(dict(line_spend.get("Name trains", {})), nt_orders)
     res["name_trains_monthly"] = nt_table
+    other_orders = [{**o, "contribution": o["contribution"] - x["contribution"]} for o, x in
+                    zip([o for o in orders if any(line_of(l["name"]) == "Name trains" for l in o.get("lines") or [])],
+                        nt_orders)] + [o for o in orders if not any(line_of(l["name"]) == "Name trains"
+                                                                       for l in o.get("lines") or [])]
+    other_line_spend = collections.defaultdict(float)
+    for ln, by_m in line_spend.items():
+        if ln != "Name trains":
+            for m, v in by_m.items():
+                other_line_spend[m] += v
+    res["marginal_other_products"] = am.marginal_estimates(am.monthly_table(dict(other_line_spend), other_orders),
+                                                           today.isoformat()[:7])
+    last12 = [o for o in orders if o["date"] >= (today - timedelta(days=365)).isoformat()]
+    res["segments_12m"] = am.segments(last12)
     res["marginal_name_trains"] = am.marginal_estimates(nt_table, today.isoformat()[:7])
 
     # campaigns, 90 days
@@ -190,7 +214,15 @@ def report(r):
     for x in r["monthly"]:
         print(f"  {x['month']}  {x['spend']:7.0f}  {x['orders']:5d}  {x['new']:4d} {x['returning']:4d} {x['org']:4d}"
               f"  {x['contribution']:10.0f}  {x['profit_after_ads']:7.0f}")
-    for key, label in (("marginal_all", "ALL products"), ("marginal_name_trains", "NAME TRAINS (Ads spend on name-train products)")):
+    if r.get("other_business_spend"):
+        print("=== 0. Spend in this Ads account on campaigns that are NOT Alphabet Trains (left out of every number) ===")
+        for k, d in r["other_business_spend"].items():
+            print(f"  {k}: " + ", ".join(f"{m} ${v:.0f}" for m, v in d.items()))
+    print("=== 2b. Customer segments, last 12 months ===")
+    for k, v in (r.get("segments_12m") or {}).items():
+        print(f"  {k}: {v}")
+    for key, label in (("marginal_all", "ALL products"), ("marginal_name_trains", "NAME TRAINS (Ads spend on name-train products)"),
+                       ("marginal_other_products", "EVERYTHING EXCEPT NAME TRAINS (Ads spend on those products)")):
         m = r[key]
         a, b = m["across_months"], m["year_over_year"]
         print(f"=== 3. Marginal, {label}, Nov-Dec and the current month excluded ===")

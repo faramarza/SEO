@@ -112,6 +112,17 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 ADS MARGINAL INVESTIGATION, FIRST RUN (scripts/ads_marginal.py; PRELIMINARY): name-train-only orders keep
+  median $4.88 (3 letters) to $7.94 (7): matches Frank's $5-9, so the margin math holds (and the engine/caboose
+  'None' question is probably fine). Apr-Oct 2026 vs 2025: ad spend -38% ($6,662 -> $4,128), orders -20% (436 -> 350),
+  contribution -$804, PROFIT AFTER ADS +$1,729 (673 -> 2,402). Marginal (Magento contribution vs Ads spend, Nov-Dec
+  excluded): all products $0.36-0.52 per extra ad $1; name trains (product-level spend) $0.75-0.77 (+-0.06-0.15):
+  each extra ad dollar loses ~$0.23-0.64 on this evidence (observational). 90-day Ads-attributed: Name Trains
+  PMAX-Real ROAS 4.49 vs break-even 4.81 (-$92); Name Trains Search-2026 $74 and both Carpets campaigns $89 with ROAS
+  0-0.5. Conversion lag: 82.5 of 122 conversions same day (lag not a problem). A 14-28 day +-25% test is NOT powered
+  (20 name-train orders per 14 days; needs ~13 change to see). CAVEAT: the Ads account holds OTHER businesses'
+  campaigns (Varagh, patio, dentist); monthly 'all' spend may include them: script fixed to exclude, re-run needed.
+  GitHub default branch change BLOCKED from this environment (proxy refuses settings writes): Frank to do it.
 - 2026-12-25 INDEPENDENT REVIEW of the money code (separate reviewer, original requirements + code): 11 confirmed
   findings, all FIXED with one regression test each (tests/test_review_findings_dec25.py): spend test on mixed-line
   campaigns (Montessori) gave a false verdict -> refused/no data; Pareto margins ignored shipping charged and partial
