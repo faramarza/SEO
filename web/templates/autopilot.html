@@ -119,10 +119,10 @@ async function loadWD(){
 }
 loadWD();
 
-let REP_P='7d';
+let REP_P='7d'; const REP_L={today:'Today','7d':'7 days','30d':'30 days',all:'All'};
 async function loadRep(p){ if(p) REP_P=p;
   let r; try{ r=await (await fetch('/api/autopilot/report?period='+REP_P)).json(); }catch(x){ return; }
-  const tab=k=>`<button class="ap-btn" style="${k===REP_P?'background:#1f2937;color:#fff;':''}" onclick="loadRep('${k}')">${{today:'Today','7d':'7 days','30d':'30 days',all:'All'}[k]}</button>`;
+  const tab=k=>`<button class="ap-btn" style="${k===REP_P?'background:#1f2937;color:#fff;':''}" onclick="loadRep('${k}')">${REP_L[k]}</button>`;
   const kv=o=>Object.entries(o||{}).map(([k,v])=>e(k)+': <b>'+v+'</b>').join(' · ')||'none';
   const wk=(r.weeks||[]).map(w=>`<tr><td>${e(w.week)}</td><td>${w.actions}</td><td>${w.failures}</td><td>${w.changes}</td><td>${w.graded?w.worked+' of '+w.graded:'-'}</td><td>${w.undone}</td></tr>`).join('');
   document.getElementById('rep').innerHTML=`<div style="font-weight:800;">Report: what Autopilot did and how it turned out</div>

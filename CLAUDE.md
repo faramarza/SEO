@@ -112,6 +112,10 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 MISTAKE: the new Report card broke the Autopilot page (500): JavaScript '${{...}}' inside a Jinja
+  template is read as a Jinja tag. Unit tests never opened the page. Fixed; tests/test_pages_render.py now opens every
+  page (36) so deploy.sh's test step catches this; deploy smoke check also hits /health. Lesson: never write '{{' in
+  page JavaScript; test that pages render, not only the APIs.
 - 2026-12-25 BUILT Autopilot REPORT + bounded SELF-FEEDING (Frank: know what's happening, improve over time):
   Report card on the Autopilot page (today/7d/30d/all; outcomes; 12-week trend; jobs needing attention; 'What to
   improve next'), weekly bell summary. Self-feeding per ADR 0010: pages with 2 DID NOT WORK grades avoided by all

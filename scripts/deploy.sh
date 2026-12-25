@@ -45,7 +45,7 @@ echo "PASS: tests ($(tail -1 /tmp/governor_tests.log))"
 chown -R "$U": "$APP/data"
 systemctl restart seo
 sleep 6
-for path in /login /feeds/merchant_qa.tsv; do
+for path in /login /feeds/merchant_qa.tsv /health; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")
   [ "$code" = "200" ] || rollback "smoke check $path answered $code"
   echo "PASS: $path answers 200"
