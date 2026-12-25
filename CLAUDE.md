@@ -112,6 +112,14 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 ADS MARGINAL RE-RUN (other businesses' campaigns excluded): NO other-business spend since Dec 2024, so
+  the first-run numbers stand. Segments 12 months: new 693 orders $19.14 contribution/order, returning 118 $13.15,
+  SCHOOL/BUSINESS 41 orders $53.62/order ($2,198 = 15% of contribution from 5% of orders); repeat value per new
+  customer only $1.05. Non-name-train marginal: no information (slope 0.36 +-0.41). Name trains: $0.75-0.77 per extra
+  ad $1 (best evidence). RECOMMENDED to Frank (his decision, not applied): no raise; do not rebuild ads at
+  $1,000-1,500/mo in January (the Dec 10 plan; evidence says that loses money vs ~$600-750/mo); step Name Trains
+  PMAX-Real $40 -> $25/day from Jan 19 with stop rules, judged on Magento profit after ads; pause zero-return
+  Name Trains Search-2026 and the two Carpets campaigns. Expected gain small (~$60-180/mo): not a growth lever.
 - 2026-12-25 ADS MARGINAL INVESTIGATION, FIRST RUN (scripts/ads_marginal.py; PRELIMINARY): name-train-only orders keep
   median $4.88 (3 letters) to $7.94 (7): matches Frank's $5-9, so the margin math holds (and the engine/caboose
   'None' question is probably fine). Apr-Oct 2026 vs 2025: ad spend -38% ($6,662 -> $4,128), orders -20% (436 -> 350),
