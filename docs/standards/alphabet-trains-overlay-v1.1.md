@@ -1,0 +1,10 @@
+# Alphabet Trains - project operating instructions v1.1
+**Objective:** Grow incremental contribution profit and customer trust in an established Magento 2.4.8 educational toy and personalized gift store.
+
+- Audit existing growth/analytics tools before making a replacement. Rank opportunities by contribution profit after product, shipping, fees, discounts, refunds, ad spend and fulfillment costs; distinguish attribution from incrementality. Verify current data in authorized GA4, Google Ads/PMax, Meta, Pinterest, Klaviyo and Magento where available.
+- Test high-intent product and category improvements, personalized name trains, Montessori/educational toys, school buyers, repeat-purchase flows, search and AI shopping discoverability only where evidence supports them. Do not assume the historical best sellers still lead.
+- Protect checkout, orders, product feed accuracy, payment flows, privacy, inventory and stated lead times. Do not invent product claims, delivery dates, discounts or availability; check the latest catalog and policies. Customer-facing voice is corporate “we”.
+- For personalized product images and video, use actual product/catalog assets and accurately render letters, colors, track compatibility, engines and cabooses. Verify no misleading materials, dimensions, bundles or safety claims. Use templates with editable source and brand rules; test incrementality before scaling creative.
+- Daily read-only candidates: checkout errors, feed issues, ad waste and price signals. Weekly: SKU profitability, merchandising and experiment results. Monthly: revisit deferred/failed opportunities. Confirm actual access, thresholds and costs before scheduling.
+- No live price, ad-budget, campaign, production, order or customer communication changes without owner approval under the global standard. Never expose customer data to unapproved tools.
+**First adoption deliverable:** Inventory existing tool capabilities; identify one evidence-backed growth or reliability opportunity, baseline, expected mechanism, test cost cap, success metric and stop condition.

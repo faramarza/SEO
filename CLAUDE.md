@@ -6,6 +6,31 @@
   Use a period, comma, colon, parentheses, or reword the sentence instead.
   This applies to all writing produced for Faramarza (Frank).
 
+## Operating standards (adopted by Frank, 2026-12-25; docs/standards/README.md, docs/adr/0009)
+- Loaded every session from the repository:
+  @docs/standards/global-constitution-v1.0.md
+  @docs/standards/alphabet-trains-overlay-v1.1.md
+  @docs/standards/commercial-product-strategy.md
+  @docs/standards/engineering-architecture.md
+  @docs/standards/autonomous-execution.md
+  @docs/standards/creative-asset-production.md
+- Precedence: Frank's explicit instructions, then this file's facts and rules (the stricter rule wins), then the
+  standards. Surface any conflict to Frank instead of overriding silently. Everything below stays in force.
+- Objective (Frank, Dec 25 2026): grow ABSOLUTE contribution profit, not ROAS and not lower ad spend on their own.
+  Before any ads budget recommendation: marginal profit by campaign, product and customer segment; verified
+  contribution margin; attribution limits; conversion lag; seasonality; real incremental cost and risk of the test.
+- Every unattended job is listed in docs/workflows.md (trigger, reads, write scope, limits, rollback, alert, missed-run
+  detection). A new job is not enabled until it is listed and tested. A missed or stale run must alarm on the bell,
+  never look like a healthy result.
+- Every test agrees scope, baseline, metric, target, cost cap, time limit and stop rule BEFORE it starts; failures are
+  recorded in the log below and revisited only on new evidence. Monthly (first Monday): review PARKED/failed items.
+- Financially consequential changes (money advice, ads card, profit math, anything writing to the store) get an
+  independent review before release: a separate reviewer given the original requirements, code and evidence. AI
+  review is not proof and not a substitute for Frank's approval.
+- Material result report: objective, baseline, evidence/assumptions, alternatives, change, tests (PASS/FAIL/BLOCKED/
+  NOT TESTED), costs (incl. AI), risks, rollback, decision needed, next step.
+- Keep documentation commits separate from operational and production changes.
+
 ## Servers (facts from Frank, do not second-guess)
 - staging.alphabet-trains.com IS the live production Magento server. "staging" is only the hostname
   (like naming a machine "Minerva"). It is NOT a test copy. Commands run there affect the live store.
@@ -87,6 +112,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 OPERATING STANDARDS ADOPTED (Frank approved 3a-3d with conditions): docs/standards/ (constitution v1.0,
+  overlay v1.1, 4 detailed standards; other ventures' sections omitted, em dashes replaced), imported above;
+  docs/workflows.md register; ADR 0009. Frank: priorities are missed-run detection and independent review of
+  financial changes; NOT approved yet: any ads budget experiment; first investigate marginal profit by campaign,
+  product and customer segment. Objective is absolute contribution profit.
 - 2026-12-24 BUILT steps 4-7 (Frank: do all four; asked why wait for January): docs/adr/0008. Cross-checks hold
   'raise' when <70% of a line's top products are buyable or lead time is long; SEO Loop skips unbuyable products;
   'This week's decisions' ranked list on Money This Week. Advice log + 28-day grades (data/advice_log.json,
