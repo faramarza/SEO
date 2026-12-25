@@ -79,3 +79,15 @@ def test_decisions_and_spend_test_endpoints(tmp_path, monkeypatch):
     assert r["success"] and r["test"]["budget_test"] == 52 and r["test"]["test"][0] >= "2027-01-19"
     assert "error" in c.post("/api/spend-test/plan", json={"campaign": "Name Trains PMAX-Real"}).get_json()
     assert c.post("/api/spend-test/cancel", json={"campaign": "Name Trains PMAX-Real"}).get_json()["success"]
+
+
+
+def test_stop_rule():
+    t = {"baseline": ["2027-01-05", "2027-01-18"], "test": ["2027-01-19", "2027-02-01"]}
+    days = {f"2027-01-{d:02d}": d for d in range(5, 32)}
+    base = {k: (2 if k <= "2027-01-18" else 0) for k in days}          # orders vanish in the test
+    prof = {k: (40 if k <= "2027-01-18" else 5) for k in days}
+    br = st.stop_check(t, base, prof, {}, date(2027, 1, 27))
+    assert br and len(br["why"]) == 2
+    assert st.stop_check(t, base, prof, {}, date(2027, 1, 22)) is None          # under 7 days in
+    assert st.stop_check(t, {k: 2 for k in days}, {k: 40 for k in days}, {}, date(2027, 1, 27)) is None

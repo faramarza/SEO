@@ -112,6 +112,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 DECIDED (Frank): option A. On Jan 19 2027 Frank sets Name Trains PMAX-Real $40 -> $25/day and pauses
+  Name Trains Search-2026, Carpets _PMAX and PMAX - Carpets for Kids. Baseline Jan 5-18 at $40. Tracked as a spend test
+  (plan it on Money This Week: Name Trains PMAX-Real, change -37.5) judged on Magento name-train profit after ads.
+  Stop rule (built, src/analysis/spend_test.stop_check): two weekly checks in a row with profit after ads > $50/week
+  below baseline pace or orders down > 40% -> critical bell, go back to $40. Reminder scheduled for Jan 19 morning PT.
 - 2026-12-25 ADS MARGINAL RE-RUN (other businesses' campaigns excluded): NO other-business spend since Dec 2024, so
   the first-run numbers stand. Segments 12 months: new 693 orders $19.14 contribution/order, returning 118 $13.15,
   SCHOOL/BUSINESS 41 orders $53.62/order ($2,198 = 15% of contribution from 5% of orders); repeat value per new

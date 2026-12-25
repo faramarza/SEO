@@ -142,6 +142,21 @@ def _steps_4_to_6(cfg, today, mc, out, results, camps, notes):
                 t["note"] = (f"Test was due to start {t['test'][0]} but the daily budget is still ${now}; set it to "
                              f"${t['budget_test']} in Google Ads (the test window moves only when you re-plan it).")
         if t.get("status") == "running" and today.isoformat() <= t["test"][1]:
+            series = dl.get(pv.PARETO_LINE.get(t.get("line") or "", ""), {})
+            br = stt.stop_check(t, {d: v["orders"] for d, v in series.items()},
+                                {d: v["profit"] for d, v in series.items()}, spend.get(t["campaign"], {}), today)
+            t.setdefault("checks", []).append(br or {"date": today.isoformat(), "why": []})
+            last2 = t["checks"][-2:]
+            if len(last2) == 2 and all(c["why"] for c in last2) and not t.get("stop_alerted"):
+                t["stop_alerted"] = today.isoformat()
+                try:
+                    from scripts.scheduled_checks import notify
+                    notify("spend_test_stop", t["campaign"] + today.isoformat(),
+                           f"STOP RULE hit two weeks running for {t['campaign']}: {'; '.join(last2[-1]['why'])}. "
+                           f"Agreed action: set the daily budget back to ${t['budget_before']} in Google Ads.",
+                           severity="critical")
+                except Exception as ex:
+                    notes.append(f"spend-test stop bell failed: {ex}")
             now = budgets.get(t["campaign"])
             if not now or abs(now - t["budget_test"]) > 0.05 * t["budget_test"]:
                 t["budget_changed_during_test"] = today.isoformat()

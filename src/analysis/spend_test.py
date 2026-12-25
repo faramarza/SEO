@@ -70,3 +70,30 @@ def evaluate(t: dict, orders: dict, profit: dict, spend: dict) -> dict:
             "noise": round(noise, 2),
             "spend_before": round(tot(spend, b), 2), "spend_test": round(tot(spend, s), 2),
             "net_change": round(nt - nb, 2), "orders_verdict": v, "verdict": f"{v_profit} over {DAYS} days; {v}"}
+
+
+STOP_PROFIT_PER_WEEK = 50      # Frank, Dec 25 2026: go back if profit after ads runs > $50/week below baseline pace
+STOP_ORDERS_DROP = 0.40        # ... or the line's orders fall more than 40%
+
+
+def stop_check(t: dict, orders: dict, profit: dict, spend: dict, today: date) -> dict | None:
+    """While a test runs (7+ days in): compare test-to-date weekly pace with the baseline's. -> breach or None."""
+    s0 = date.fromisoformat(t["test"][0])
+    days = (min(today, date.fromisoformat(t["test"][1])) - s0).days
+    if days < 7:
+        return None
+
+    def tot(series, d0, n):
+        return sum(series.get((d0 + timedelta(days=i)).isoformat(), 0) for i in range(n))
+    b0 = date.fromisoformat(t["baseline"][0])
+    bn = (date.fromisoformat(t["baseline"][1]) - b0).days + 1
+    base_net = (tot(profit, b0, bn) - tot(spend, b0, bn)) / bn * 7
+    test_net = (tot(profit, s0, days) - tot(spend, s0, days)) / days * 7
+    base_ord = tot(orders, b0, bn) / bn
+    test_ord = tot(orders, s0, days) / days
+    why = []
+    if test_net < base_net - STOP_PROFIT_PER_WEEK:
+        why.append(f"profit after ads ${test_net:.0f}/week vs baseline ${base_net:.0f}/week")
+    if base_ord and test_ord < base_ord * (1 - STOP_ORDERS_DROP):
+        why.append(f"orders {test_ord * 7:.1f}/week vs baseline {base_ord * 7:.1f}/week")
+    return {"date": today.isoformat(), "why": why} if why else None
