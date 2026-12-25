@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 CREATIVE TOOLS REVIEW (20 repos from an X post, Frank asked; creative standard applied): Governor has
+  no image/video tooling and Frank rejected a creative engine as noise, so no gap to fill now. EVALUATE WHEN NEEDED
+  only: Upscayl (if Merchant Center flags low-resolution vendor photos; AGPL desktop app, offline) and FFmpeg (if a
+  real video deliverable appears, e.g. converting a vendor clip). SKIP for Alphabet Trains: HyperFrames, Remotion,
+  Blender MCP, Three.js, React Three Fiber, OpenMontage, MoneyPrinterTurbo, video-use, Manim, GSAP, Anime.js,
+  Motion, ComfyUI, LosslessCut, Whisper, Taste Skill, Impeccable (no deliverable; storefront code is the
+  developer's; AI product imagery risks misrepresenting merchandise). Godot = game studio venture, not assessed here.
 - 2026-12-25 MISTAKE: the new Report card broke the Autopilot page (500): JavaScript '${{...}}' inside a Jinja
   template is read as a Jinja tag. Unit tests never opened the page. Fixed; tests/test_pages_render.py now opens every
   page (36) so deploy.sh's test step catches this; deploy smoke check also hits /health. Lesson: never write '{{' in
