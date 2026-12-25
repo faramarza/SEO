@@ -22,6 +22,7 @@ label.ap-t{margin-right:16px;font-size:13px;}
       It <b>never</b> touches prices, stock, products being on or off, ads or customer email, and it cannot write blog posts.</p>
     <div id="ap-switch"></div>
   </div>
+  <div class="ap-card" id="wdog"></div>
   <div class="ap-card" id="outr"></div>
   <div class="ap-card" id="mqa"></div>
   <div class="ap-card"><div style="font-weight:800;">What it did</div><div id="ap-log"><p class="ap-sub">Loading…</p></div></div>
@@ -106,5 +107,15 @@ async function loadOutreach(){
 async function markO(i,status,b){ const o=OUTR[i]; b.disabled=true; const r=await post('/api/outreach/mark',{source:o.source,id:o.id,status});
   if(r.error){ alert(r.error); b.disabled=false; } else loadOutreach(); }
 loadOutreach();
+
+async function loadWD(){
+  let d; try{ d=await (await fetch('/api/watchdog')).json(); }catch(x){ return; }
+  const J=d.jobs||[], bad=J.filter(j=>['late','stuck','missing'].includes(j.status));
+  const ic={ok:'✅',pending:'⏳',late:'❌',stuck:'❌',missing:'❌',off:'⏸️'};
+  document.getElementById('wdog').innerHTML=`<div style="font-weight:800;">Scheduled jobs ${bad.length?'<span class="ap-bad">('+bad.length+' need attention)</span>':'<span class="ap-ok">(all on time)</span>'}</div>
+   <p class="ap-sub">A job that did not run, or a run that hangs, rings the bell once. If Governor itself is down, the outside check (GitHub) emails you.</p>
+   ${J.map(j=>`<div class="ap-row"><span>${ic[j.status]||''}</span><div><b>${e(j.job)}</b> <span class="ap-sub">${e(j.status)}${j.last?' · last '+e(j.last):''}</span>${j.detail?'<div class="ap-sub">'+e(j.detail)+'</div>':''}</div></div>`).join('')}`;
+}
+loadWD();
 </script>
 {% endblock %}

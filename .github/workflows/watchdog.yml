@@ -1,0 +1,20 @@
+# Outside watchdog (Dec 25 2026): if Governor is down or a scheduled job is late or stuck, this run fails and
+# GitHub emails the repository owner. Reads /health only (job names and states, no business data).
+name: governor-watchdog
+on:
+  schedule:
+    - cron: "17 * * * *"       # hourly
+  workflow_dispatch: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Governor health
+        run: |
+          code=$(curl -s -m 30 -o /tmp/h.json -w '%{http_code}' http://173.255.241.200/health || echo 000)
+          echo "HTTP $code"; cat /tmp/h.json 2>/dev/null || true; echo
+          if [ "$code" = "404" ]; then echo "::notice::/health not deployed yet; nothing to check"; exit 0; fi
+          if [ "$code" != "200" ]; then echo "::error::Governor did not answer (HTTP $code): the app may be down"; exit 1; fi
+          python3 -c "import json,sys; d=json.load(open('/tmp/h.json')); sys.exit(0 if d.get('ok') else 1)" \
+            || { echo "::error::Governor reports late or stuck jobs (see above)"; exit 1; }

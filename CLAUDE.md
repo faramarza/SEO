@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 MISSED-RUN DETECTION BUILT (Frank's priority; operational commit, separate from the standards docs):
+  src/analysis/watchdog.py, heartbeat data/.heartbeat each hourly tick, bell once per late/stuck job (Autopilot late
+  if no finished run since 06:00 by 14:00, stuck if 'running' > 3 h, refresh jobs late after cadence + grace),
+  'Scheduled jobs' card on the Autopilot page, public /health (job states only) read hourly by GitHub Actions
+  (.github/workflows/watchdog.yml; failed run = email to repo owner) so a DOWN Governor is caught too. NOT TESTED live.
+  FINDING: GitHub's default branch is claude/capital-allocation-system-agmzG (old), not main: new cloud sessions
+  check out the default branch and would load NONE of Dec 23-25 rules. Fresh clone of main loads all standards (PASS).
 - 2026-12-25 OPERATING STANDARDS ADOPTED (Frank approved 3a-3d with conditions): docs/standards/ (constitution v1.0,
   overlay v1.1, 4 detailed standards; other ventures' sections omitted, em dashes replaced), imported above;
   docs/workflows.md register; ADR 0009. Frank: priorities are missed-run detection and independent review of

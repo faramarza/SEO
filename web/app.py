@@ -137,7 +137,8 @@ else:
 
 # Paths reachable without a login (the login form itself, its POST, static assets,
 # and the lightweight job-status poll used before some pages authenticate).
-_AUTH_EXEMPT_PREFIXES = ("/login", "/logout", "/static/", "/favicon", "/feeds/")   # feeds: public product Q&A
+_AUTH_EXEMPT_PREFIXES = ("/login", "/logout", "/static/", "/favicon", "/feeds/",   # feeds: public product Q&A
+                         "/health")   # job ages only, read by the outside watchdog (no business data)
 
 
 @app.before_request
@@ -616,6 +617,59 @@ def _hourly_order_gap_check():
         notify("order_gap", key, msg, severity="critical")
 
 
+def _watchdog_results():
+    from src.analysis import autopilot as ap
+    from src.analysis import watchdog as wd
+
+    def _r(name, default):
+        try:
+            return (DATA_PATH / name).read_text()
+        except OSError:
+            return default
+    try:
+        status = json.loads(_r("autopilot_status.json", "{}"))
+    except ValueError:
+        status = {}
+    enabled = os.environ.get("GOVERNOR_AUTOPILOT", "on").lower() not in ("off", "0", "false", "no")
+    return wd.check(datetime.now(), _r(".heartbeat", "").strip() or None, ap.load_state(), status,
+                    ap.REFRESH_EVERY, enabled)
+
+
+def _watchdog_alert():
+    """Bell once per problem (job + status + last run), so a late job alarms once, not every hour."""
+    from src.analysis import watchdog as wd
+    path = DATA_PATH / "watchdog_sent.json"
+    try:
+        sent = json.loads(path.read_text())
+    except (OSError, ValueError):
+        sent = {}
+    for p in wd.problems(_watchdog_results()):
+        if p["job"] == "scheduler heartbeat":
+            continue      # this code runs on the tick, so the heartbeat was just written; the outside check covers it
+        key = f"{p['job']}|{p['status']}|{p['last']}"
+        if key in sent:
+            continue
+        _save_notification({"type": "watchdog", "severity": "critical" if p["status"] == "stuck" else "warning",
+                            "message": f"Missed or stuck job: {p['job']} ({p['status']}). {p['detail']}"})
+        sent[key] = datetime.now().isoformat(timespec="seconds")
+    path.write_text(json.dumps(sent, indent=1))
+
+
+@app.route("/health")
+def health_public():
+    """For the outside watchdog: job names and states only, no business data."""
+    from src.analysis import watchdog as wd
+    res = _watchdog_results()
+    bad = wd.problems(res)
+    return jsonify({"ok": not bad, "problems": [{"job": p["job"], "status": p["status"]} for p in bad],
+                    "checked": datetime.now().isoformat(timespec="seconds")})
+
+
+@app.route("/api/watchdog")
+def api_watchdog():
+    return jsonify({"jobs": _watchdog_results()})
+
+
 def _run_autoreview_scheduler():
     """Daily hands-off Action Plan check-back: once a day (after AUTO_REVIEW_HOUR),
     re-measure every adopted task whose review date has arrived and record the
@@ -623,6 +677,14 @@ def _run_autoreview_scheduler():
     or systemd timer is needed — it ships with the app."""
     from datetime import datetime
     while True:
+        try:
+            (DATA_PATH / ".heartbeat").write_text(datetime.now().isoformat(timespec="seconds"))
+        except Exception as _he:
+            print(f"[Watchdog] heartbeat write failed: {_he}")
+        try:
+            _watchdog_alert()
+        except Exception as _we:
+            print(f"[Watchdog] check failed: {_we}")
         try:
             _hourly_order_gap_check()
         except Exception as _oe:
@@ -7682,6 +7744,7 @@ NOTIFICATION_PAGES = {
     "seo": ("/money", "Money This Week"), "institutional": ("/institutional", "B2B"),
     "measurement_complete": ("/tasks", "Task Board"), "variant_advance": ("/tasks", "Task Board"),
     "duplication": ("/duplication", "Duplication"), "weekly_digest": ("/dashboard", "Dashboard"),
+    "watchdog": ("/autopilot", "Autopilot: scheduled jobs"),
 }
 
 
