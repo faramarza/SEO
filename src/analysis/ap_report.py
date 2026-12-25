@@ -69,6 +69,8 @@ def weekly(log: list, changes: list, grades: dict, today: date, n: int = 12) -> 
                      "failures": sum(1 for x in es if x.get("ok") is False), "changes": len(cs),
                      "graded": len(judged), "worked": sum(1 for x in judged if x == "WORKED"),
                      "undone": sum(1 for c in cs if c.get("undone"))})
+    while len(rows) > 1 and not (rows[0]["actions"] or rows[0]["failures"] or rows[0]["changes"]):
+        rows.pop(0)       # no empty weeks before Autopilot existed
     return rows
 
 

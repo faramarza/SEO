@@ -20,7 +20,7 @@ def test_report_counts_and_outcomes():
     assert r["actions"] == {"links": 1} and r["failures"] == {"content": 3}
     assert r["outcomes"] == {"undone": 1, "waiting for its 6-week grade": 1} and r["changes_made"] == 2
     a = rp.build(LOG, CH, GR, [], [], "all", T)
-    assert a["outcomes"]["DID NOT WORK"] == 2 and len(a["weeks"]) == 12
+    assert a["outcomes"]["DID NOT WORK"] == 2 and a["weeks"][0]["changes"] == 1   # starts at the first active week
 
 
 def test_self_feeding():
