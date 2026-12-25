@@ -128,6 +128,10 @@ def fetch_orders(mc, start, end_excl):
             out.append({"number": o.get("increment_id"), "date": (o.get("created_at") or "")[:10],
                         "created_at": o.get("created_at") or "",      # Magento stores UTC
                         "payment_method": (o.get("payment") or {}).get("method") or "",
+                        # school/business buyer flag only (no name or address kept): billing company or an
+                        # .edu/.org/.gov/k12 email domain
+                        "org_buyer": bool(((o.get("billing_address") or {}).get("company") or "").strip())
+                                     or email.endswith((".edu", ".org", ".gov")) or ".k12." in email,
                         "store_id": o.get("store_id"), "is_virtual": bool(o.get("is_virtual")),
                         "product_types": sorted({it.get("product_type") or "" for it in o.get("items") or []}),
                         # a one-way hash, never the address: enough to count repeat customers
