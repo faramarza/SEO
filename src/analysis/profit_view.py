@@ -31,8 +31,11 @@ def pareto(results: list, line_of) -> dict:
         # order-level costs (card fee, commission, per-order vendor fees inside cost) shared by revenue share
         vendor_fees = max(0.0, (r.get("cost") or 0) - sum(l["cost"] for l in lines))   # drop-ship/shipping per order
         order_extra = vendor_fees + (r.get("card_fee") or 0) + (r.get("commission") or 0)
+        # shipping the customer paid minus partial refunds: order revenue vs the sum of its lines (review, Dec 25)
+        if "revenue" in r:
+            order_extra -= (r["revenue"] or 0) - sum(l["revenue"] for l in lines)
         for l in lines:
-            p = prod[l.get("sku") or l.get("name")]
+            p = prod[l.get("base_sku") or l.get("sku") or l.get("name")]
             p["name"] = l.get("name") or p["name"]
             p["orders"] += 1
             p["revenue"] += l["revenue"]
@@ -99,7 +102,7 @@ def measured_margins(pareto_result: dict) -> dict:
     out = {}
     for line, name in PARETO_LINE.items():
         b = by.get(name)
-        if b and b["revenue"] > 1000 and b["contribution"] > 0:
+        if b and b["revenue"] > 1000:      # a losing line keeps its negative margin (never the config's)
             out[line] = round(b["contribution"] / b["revenue"], 3)
     return out
 
@@ -131,6 +134,13 @@ def budget_card(campaigns: list, margins: dict, ads_conversions: float, magento_
         line = next((ln for key, ln in LINE_OF_CAMPAIGN if key in (c.get("campaign") or "").lower()), None)
         mm = (measured or {}).get(line)
         m = margins.get(line)
+        if mm is not None and mm <= 0:
+            rows.append({**c, "line": line, "roas": round(c["value"] / c["cost"], 2) if c.get("cost") else None,
+                         "break_even": None, "basis": f"measured {mm:.1%} kept, 12 months of orders",
+                         "action": "check line margin",
+                         "why": f"this product line LOSES money before ads ({mm:.1%} of revenue over 12 months): "
+                                "no amount of ad spend makes it profitable until costs or prices change"})
+            continue
         if mm:      # real orders, card fee and commission already taken off
             be, basis = round(1 / mm, 2), f"measured {mm:.1%} kept, 12 months of orders"
         else:

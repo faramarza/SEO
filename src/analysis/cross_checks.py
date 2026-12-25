@@ -15,7 +15,8 @@ def buyable(status_row: dict | None, stock_row: dict | None) -> tuple:
         return False, "turned off"
     if not stock_row or stock_row.get("in_stock") is None:
         return None, "stock unknown"
-    if not stock_row.get("in_stock") or (stock_row.get("qty") is not None and stock_row["qty"] <= 0):
+    # Magento's in-stock flag already covers products without stock tracking or with backorders (qty 0 there)
+    if not stock_row.get("in_stock"):
         return False, "out of stock"
     return True, "buyable"
 
@@ -40,9 +41,9 @@ def line_availability(products: list, status: dict, stock: dict) -> dict:
                 unk += 1
             else:
                 bad.append(f"{p['name'][:50]} ({why})")
-        known = ok + len(bad)
-        out[line] = {"top": len(rows), "buyable": ok, "not_buyable": bad, "unknown": unk,
-                     "share": round(ok / known, 2) if known else None}
+        # unknown stock is NOT proof of buyable: the share is over all top products (review, Dec 25)
+        out[line] = {"top": len(rows), "buyable": ok, "not_buyable": bad + ([f"{unk} with unknown stock"] if unk else []),
+                     "unknown": unk, "share": round(ok / len(rows), 2) if rows else None}
     return out
 
 
@@ -57,9 +58,12 @@ def check_ads_row(row: dict, avail: dict, long_lead: dict, pareto_line: dict) ->
                      + "; ".join(a["not_buyable"][:4]))
     if line and line in (long_lead or {}):
         notes.append(f"{line}: {long_lead[line]}")
+    if not line and (row.get("action") or "").startswith("raise"):
+        notes.append("this campaign mixes product lines, so stock and lead time could not be checked")
+        row["confidence"] = "low"
     if notes:
         row["checks"] = notes
-        if (row.get("action") or "").startswith("raise"):
+        if (row.get("action") or "").startswith("raise") and line:
             row["suggested_before_checks"] = row["action"]
             row["action"] = "hold"
             row["why"] = (row.get("why") or "") + ". HELD BY CROSS-CHECK: " + "; ".join(notes)

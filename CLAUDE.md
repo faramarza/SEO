@@ -112,6 +112,16 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-25 INDEPENDENT REVIEW of the money code (separate reviewer, original requirements + code): 11 confirmed
+  findings, all FIXED with one regression test each (tests/test_review_findings_dec25.py): spend test on mixed-line
+  campaigns (Montessori) gave a false verdict -> refused/no data; Pareto margins ignored shipping charged and partial
+  refunds; a money-losing line fell back to the optimistic config margin -> 'check line margin'; unknown stock counted
+  as buyable; qty 0 with in-stock flag counted as out of stock; Pareto keyed by add-on SKUs; mixed-line raises now
+  marked unchecked; advice log now records the GATED advice; other counted Ads actions warn; late-confirmed tests
+  shift their window, mid-test budget changes mark the result unreliable, profit change within noise is not called
+  a result; pending_payment/payment_review are not profit; refunds net of refunded tax; no daily Ads data -> FAIL.
+  OPEN (Frank): when a buyer picks NO engine/caboose, does the order show the option as 'None' or not at all? If
+  not at all, item_cost counts 2 cars too many (3-letter train shows -$1.91 instead of +$5.29).
 - 2026-12-25 MISSED-RUN DETECTION BUILT (Frank's priority; operational commit, separate from the standards docs):
   src/analysis/watchdog.py, heartbeat data/.heartbeat each hourly tick, bell once per late/stuck job (Autopilot late
   if no finished run since 06:00 by 14:00, stuck if 'running' > 3 h, refresh jobs late after cadence + grace),

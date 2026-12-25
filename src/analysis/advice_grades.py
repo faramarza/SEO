@@ -42,7 +42,7 @@ def decision(budget_then, budget_now) -> str:
 
 
 FOLLOWED = {"raise 20%": "raised", "cut 20%": "cut", "hold": "kept", "check tracking first": "kept",
-            "can't advise": "kept"}
+            "can't advise": "kept", "check line margin": "kept"}
 
 
 def grade(entry: dict, budget_now, net_before: float | None, net_after: float | None) -> dict:

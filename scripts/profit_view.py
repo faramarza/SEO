@@ -96,7 +96,12 @@ def _steps_4_to_6(cfg, today, mc, out, results, camps, notes):
                                       for r in out["budget"]["campaigns"]]
     # 5. log this week's advice, grade advice that is 28+ days old
     budgets = {c["campaign"]: c.get("budget") for c in camps}
-    log = ag.log_advice(_j(ADVICE_LOG, []), (out.get("budget") or {}).get("campaigns") or [], today)
+    from src.analysis import data_health as dh
+    facts = dh.facts_from_files(ROOT / "data")
+    facts["profit_view"] = {"built": today.isoformat(), "orders": out.get("orders"),
+                            "estimated_orders": out.get("estimated_orders")}
+    shown = dh.gate_budget(out.get("budget") or {}, dh.checks(facts, today))   # what the page will show
+    log = ag.log_advice(_j(ADVICE_LOG, []), shown.get("campaigns") or [], today)
     ADVICE_LOG.write_text(json.dumps(log, indent=1))
     grades = _j(ADVICE_GRADES, [])
     done = {(g["campaign"], g["date"]) for g in grades}
@@ -130,13 +135,24 @@ def _steps_4_to_6(cfg, today, mc, out, results, camps, notes):
             now = budgets.get(t["campaign"])
             if now and abs(now - t["budget_test"]) <= 0.05 * t["budget_test"]:
                 t["status"], t["confirmed_on"] = "running", today.isoformat()
+                if today.isoformat() > t["test"][0]:   # seen late (weekly run): days before today may be old budget
+                    t["test"] = [today.isoformat(), (today + timedelta(days=stt.DAYS - 1)).isoformat()]
+                    t["note"] = "Budget change first seen " + today.isoformat() + ": the test window starts then."
             else:
                 t["note"] = (f"Test was due to start {t['test'][0]} but the daily budget is still ${now}; set it to "
                              f"${t['budget_test']} in Google Ads (the test window moves only when you re-plan it).")
+        if t.get("status") == "running" and today.isoformat() <= t["test"][1]:
+            now = budgets.get(t["campaign"])
+            if not now or abs(now - t["budget_test"]) > 0.05 * t["budget_test"]:
+                t["budget_changed_during_test"] = today.isoformat()
+                t["note"] = (f"The daily budget is ${now} on {today}, not the test's ${t['budget_test']}: "
+                             "the result will be marked unreliable.")
         if t.get("status") == "running" and today.isoformat() > t["test"][1]:
             series = dl.get(pv.PARETO_LINE.get(t.get("line") or "", ""), {})
             t["result"] = stt.evaluate(t, {d: v["orders"] for d, v in series.items()},
                                        {d: v["profit"] for d, v in series.items()}, spend.get(t["campaign"], {}))
+            if t.get("budget_changed_during_test"):
+                t["result"]["verdict"] = "UNRELIABLE (budget changed during the test): " + t["result"]["verdict"]
             t["status"] = "done"
             try:
                 from scripts.scheduled_checks import notify
@@ -175,7 +191,8 @@ def build(today=None):
     out["pareto"]["products"] = out["pareto"]["products"][:150]
     try:
         camps, s, e = campaigns_30d(cfg, today)
-        recent = [o for o in orders if s <= o["date"] <= e and (o["status"] or "").lower() != "canceled"]
+        from src.analysis.order_profit import UNPAID
+        recent = [o for o in orders if s <= o["date"] <= e and (o["status"] or "").lower() not in ("canceled",) + UNPAID]
         margins = {k: v.get("margin") for k, v in ((cfg.get("paid_search") or {}).get("product_lines") or {}).items()}
         out["budget"] = pv.budget_card(camps, margins, sum(c["conversions"] for c in camps), len(recent),
                                        measured=pv.measured_margins(out["pareto"]), holiday=pv.holiday_window(s, e))

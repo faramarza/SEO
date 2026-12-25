@@ -128,6 +128,10 @@ def item_cost(item: dict, cfg: dict, carpets: dict) -> tuple[float, str]:
     return round(rev * (1 - dm), 2), f"assumed (default {dm:.0%})"
 
 
+# Not paid yet: not profit and not an order to judge ads by (review finding, Dec 25 2026).
+UNPAID = ("pending_payment", "payment_review")
+
+
 def order_profit(order: dict, cfg: dict, carpets: dict, commissions: dict) -> dict:
     """Contribution for one order. `order`: number, status, items [{sku, name, qty,
     revenue}], shipping_charged, tax, refunded, charged (grand total).
@@ -138,14 +142,15 @@ def order_profit(order: dict, cfg: dict, carpets: dict, commissions: dict) -> di
     item_rev = sum(float(i.get("revenue") or 0) for i in items)
     revenue = item_rev + float(order.get("shipping_charged") or 0)
     refunded = float(order.get("refunded") or 0)
-    if status in ("canceled",):
+    if status in ("canceled",) + UNPAID:
         return {"number": order.get("number"), "status": status, "revenue": 0.0, "contribution": 0.0,
-                "basis": "canceled", "lines": [], "note": "canceled: nothing shipped, nothing earned"}
+                "basis": "canceled", "lines": [], "note": f"{status}: nothing shipped or not paid, nothing earned"}
     full_refund = status == "closed" or (refunded and refunded >= float(order.get("charged") or 0) - 0.01)
     lines, cost = [], 0.0
     for i in items:
         c, basis = item_cost(i, cfg, carpets)
-        lines.append({"sku": i.get("sku"), "name": i.get("name"), "revenue": round(float(i.get("revenue") or 0), 2),
+        lines.append({"sku": i.get("sku"), "base_sku": i.get("base_sku") or i.get("sku"), "name": i.get("name"),
+                      "revenue": round(float(i.get("revenue") or 0), 2),
                       "cost": c, "basis": basis})
         cost += c
     if any(GUIDECRAFT_SKU.match(str(i.get("sku") or "")) for i in items):
@@ -163,7 +168,7 @@ def order_profit(order: dict, cfg: dict, carpets: dict, commissions: dict) -> di
                 "card_fee": card, "commission": commission,
                 "contribution": round(-card - commission, 2), "basis": "refunded", "lines": lines,
                 "note": "fully refunded"}
-    revenue -= refunded
+    revenue -= max(0.0, refunded - float(order.get("tax_refunded") or 0))   # revenue is before tax; so is the refund
     contribution = revenue - cost - card - commission
     bases = {l["basis"].split(" (")[0] for l in lines}
     basis = "exact" if bases == {"exact"} else ("assumed" if "assumed" in bases else "estimated")

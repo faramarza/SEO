@@ -18540,11 +18540,7 @@ def _data_health():
             return json.loads((DATA_PATH / name).read_text())
         except (OSError, json.JSONDecodeError):
             return None
-    mr_ = _j("money_report.json") or {}
-    facts = {"ads_tracking": _j("ads_tracking.json"), "profit_view": _j("profit_view.json"),
-             "merchant_status": _j("merchant_status.json"), "bing": _j("bing.json"),
-             "awin_file_date": mr_.get("awin_file_date"),
-             "money_report_built": mr_.get("built") or mr_.get("generated_at")}
+    facts = dh.facts_from_files(DATA_PATH)
     return dh.checks(facts, datetime.now().date()), facts
 
 
@@ -18638,6 +18634,10 @@ def api_spend_test_plan():
     row = next((c for c in (pv_.get("budget") or {}).get("campaigns") or [] if c.get("campaign") == b.get("campaign")), None)
     if not row or not row.get("budget"):
         return jsonify({"error": "Campaign or its daily budget not found in the latest profit view."}), 400
+    from src.analysis import profit_view as _pv
+    if not _pv.PARETO_LINE.get(row.get("line") or ""):
+        return jsonify({"error": "This campaign sells several product lines, so Governor cannot measure its orders "
+                                 "and profit separately; a test here would only measure the ad spend. Not offered."}), 400
     try:
         pct = float(b.get("change_pct", 30))
     except (TypeError, ValueError):

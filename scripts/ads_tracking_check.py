@@ -97,6 +97,9 @@ def main():
         res["missing_profile"] = at.missing_profile(orders, ga4_ids)
         res["ga4"]["profile"] = res["missing_profile"]
     res["verdict"] = at.verdict(res["action_findings"], res["daily"], res["value_basis"], res["ga4"])
+    if not ads_days:     # no daily Ads data: the double-counting check had nothing to look at
+        res["verdict"]["level"] = "fail"
+        res["verdict"]["reasons"].append("No daily Ads conversion data could be read: tracking not verified.")
     if res["errors"]:
         res["verdict"]["level"] = "fail" if res["verdict"]["level"] == "fail" else "warn"
         res["verdict"]["reasons"].append("Part of the check could not run: " + "; ".join(res["errors"]))

@@ -120,6 +120,7 @@ def fetch_orders(mc, start, end_excl):
                                                      page_size=100, current_page=page)) or {}
         for o in data.get("items") or []:
             items = [{"sku": it.get("sku", ""), "name": it.get("name", ""),
+                      "base_sku": _base_sku(mc, it) or it.get("sku", ""),   # real product (add-on SKUs stripped)
                       "options": chosen_options(mc, it.get("sku", ""), it),
                       "qty": float(it.get("qty_ordered") or 0),
                       "revenue": float(it.get("base_row_total") or 0) - float(it.get("base_discount_amount") or 0)}
@@ -140,6 +141,7 @@ def fetch_orders(mc, start, end_excl):
                         "shipping_charged": float(o.get("base_shipping_amount") or 0),
                         "tax": float(o.get("base_tax_amount") or 0),
                         "refunded": float(o.get("base_total_refunded") or 0),
+                        "tax_refunded": float(o.get("base_tax_refunded") or 0),
                         "charged": float(o.get("base_grand_total") or 0)})
         if not data.get("items") or page * 100 >= int(data.get("total_count") or 0):
             return out

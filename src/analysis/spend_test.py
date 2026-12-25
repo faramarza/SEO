@@ -40,6 +40,9 @@ def evaluate(t: dict, orders: dict, profit: dict, spend: dict) -> dict:
             x += series.get(d.isoformat(), 0)
             d += timedelta(days=1)
         return x
+    if not orders:
+        return {"verdict": "no data: no orders found for this campaign's product line, so nothing can be judged",
+                "net_change": None, "orders_verdict": "no data"}
     b, s = t["baseline"], t["test"]
     ob, ot = tot(orders, b), tot(orders, s)
     nb, nt = tot(profit, b) - tot(spend, b), tot(profit, s) - tot(spend, s)
@@ -48,8 +51,22 @@ def evaluate(t: dict, orders: dict, profit: dict, spend: dict) -> dict:
         v = "no clear difference in orders (could be chance)"
     else:
         v = "orders rose" if z > 0 else "orders fell"
+    def daily(w):
+        d, e, x = date.fromisoformat(w[0]), date.fromisoformat(w[1]), []
+        while d <= e:
+            k = d.isoformat()
+            x.append(profit.get(k, 0) - spend.get(k, 0))
+            d += timedelta(days=1)
+        return x
+    base_days = daily(b)
+    mean = sum(base_days) / len(base_days)
+    sd = math.sqrt(sum((v - mean) ** 2 for v in base_days) / max(1, len(base_days) - 1))
+    noise = 2 * sd * math.sqrt(2 * len(base_days))
+    if abs(nt - nb) < noise:
+        v_profit = f"profit after ads changed by ${nt - nb:+.0f}, within normal day-to-day noise (about +-${noise:.0f})"
+    else:
+        v_profit = f"profit after ads went {'UP' if nt > nb else 'DOWN'} by ${abs(nt - nb):.0f} (beyond noise of +-${noise:.0f})"
     return {"orders_before": ob, "orders_test": ot, "net_before": round(nb, 2), "net_test": round(nt, 2),
+            "noise": round(noise, 2),
             "spend_before": round(tot(spend, b), 2), "spend_test": round(tot(spend, s), 2),
-            "net_change": round(nt - nb, 2), "orders_verdict": v,
-            "verdict": ("profit after ads went UP" if nt > nb else "profit after ads went DOWN")
-            + f" by ${abs(nt - nb):.0f} over {DAYS} days; {v}"}
+            "net_change": round(nt - nb, 2), "orders_verdict": v, "verdict": f"{v_profit} over {DAYS} days; {v}"}

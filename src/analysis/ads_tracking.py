@@ -23,6 +23,11 @@ def check_actions(actions: list) -> list:
                     + ", ".join(a["name"] for a in counted) + "): each order can be counted more than once."))
     else:
         out.append(("PASS", f"One purchase action counted in Conversions: {counted[0]['name']}."))
+    other = [a for a in actions if a.get("status") == "ENABLED" and a.get("in_conversions")
+             and a.get("category") not in PURCHASE]
+    if other:
+        out.append(("WARN", "Also counted in Conversions (their value is added to ROAS): "
+                    + ", ".join(f"{a['name']} ({a.get('category')})" for a in other)))
     for a in counted:
         if a.get("counting") == "ONE_PER_CLICK":
             out.append(("WARN", f"'{a['name']}' counts ONE conversion per ad click: a second order from the same click "

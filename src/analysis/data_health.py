@@ -18,6 +18,22 @@ def _age(iso, today: date):
         return None
 
 
+def facts_from_files(data_dir) -> dict:
+    """The same inputs web/app.py shows, read from data/ (so the advice log records what the page showed)."""
+    import json
+    from pathlib import Path
+
+    def _j(name):
+        try:
+            return json.loads((Path(data_dir) / name).read_text())
+        except (OSError, ValueError):
+            return None
+    mr = _j("money_report.json") or {}
+    return {"ads_tracking": _j("ads_tracking.json"), "profit_view": _j("profit_view.json"),
+            "merchant_status": _j("merchant_status.json"), "bing": _j("bing.json"),
+            "awin_file_date": mr.get("awin_file_date"), "money_report_built": mr.get("built") or mr.get("generated_at")}
+
+
 def checks(facts: dict, today: date) -> list:
     """facts: {ads_tracking: dict|None, awin_file_date, profit_view: dict|None, money_report_built}.
     -> [{key, name, level, text, affects}]"""
