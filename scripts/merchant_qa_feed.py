@@ -146,7 +146,14 @@ def main():
         paa = {}
     products = [p for p in mc.iter_all_products(page_size=200, only_visible=True)
                 if p.get("sku") and int(p.get("status") or 0) == 1]
-    products.sort(key=lambda p: -orders.get(p["sku"], 0))
+    # ADR 0012: products selling well at the maker that qualify for SEO priority get their Q&A first.
+    try:
+        from web.app import _hot_seo_priority
+        hot = {r["sku"] for r in _hot_seo_priority().get("priority") or []}
+    except Exception as e:
+        print(f"hot priority unavailable: {e}")
+        hot = set()
+    products.sort(key=lambda p: (p["sku"] not in hot, -orders.get(p["sku"], 0)))
     new, rows, stats = 0, [], {"products": len(products), "with_qa": 0, "too_little_info": 0, "maker_used": 0,
                                 "maker_flags": [], "dropped": 0, "waiting": 0}
     for p in products:

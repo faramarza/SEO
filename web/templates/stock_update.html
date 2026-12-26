@@ -48,6 +48,7 @@ table.su-t td{padding:6px 8px;border-bottom:1px solid #f1f1f3;}
     puts them first in their categories, adds them to <b>Trending Now</b> and tags them for your ads. <b>Undo</b> puts it all back.</div>
   <button class="su-btn" onclick="hotBuild(this)">Refresh list</button>
   <div id="hot-out" style="margin-top:8px;font-size:13.5px;">Loading…</div>
+  <div id="hot-seo" style="font-size:13.5px;"></div>
 </div>
 
 <div class="su-card">
@@ -253,6 +254,18 @@ async function hotLoad(){
   if((r.pushes||[]).length){h+=`<div style="margin-top:10px">Recent pushes: `+r.pushes.map(p=>`${suEsc(p.at)} (${p.items.length} items) <button class="su-btn" onclick="hotUndo('${p.id}',this)">Undo</button>`).join(' ')+`</div>`;}
   el.innerHTML=h;
 }
+async function hotSeo(){
+  let r; try{ r=await (await fetch('/api/hot/seo')).json(); }catch(e){ return; }
+  const el=document.getElementById('hot-seo'); if(!el) return;
+  const p=r.priority||[], n=r.not_yet||[];
+  let h=`<div style="font-weight:800;margin-top:14px;">SEO priority: hot items the Autopilot works on first</div>
+    <div style="color:#6b7280;font-size:12.5px;">Pushed or PUSH items get their Google title and Merchant Q&amp;A before anything else, but only when SEO can pay off: sold in 3+ weeks at the maker, switched on, not losing money, and Google already shows the page 50+ times a month.</div>`;
+  h+=p.length?'<ul style="margin:6px 0 0 18px;">'+p.map(x=>`<li><b>${suEsc(x.name||x.sku)}</b>: ${suEsc(x.reason)}</li>`).join('')+'</ul>'
+             :'<div style="margin-top:6px;">None qualify right now.</div>';
+  if(n.length) h+=`<details style="margin-top:6px;"><summary>Not yet (${n.length})</summary><ul style="margin:4px 0 0 18px;">`+
+      n.map(x=>`<li>${suEsc(x.name||x.sku)}: ${suEsc(x.why)}</li>`).join('')+'</ul></details>';
+  el.innerHTML=h;
+}
 async function hotBuild(b){ await fetch('/api/hot/build',{method:'POST'}); hotLoad(); }
 async function hotPush(b){
   const skus=[...document.querySelectorAll('.hot-cb:checked')].map(c=>c.value);
@@ -263,5 +276,6 @@ async function hotPush(b){
 async function hotUndo(id,b){ if(!confirm('Undo this push?'))return; b.disabled=true;
   await fetch('/api/hot/undo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); hotLoad(); }
 hotLoad();
+hotSeo();
 </script>
 {% endblock %}

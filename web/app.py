@@ -2022,6 +2022,28 @@ def api_hot_list():
     return jsonify(out)
 
 
+def _hot_seo_priority(eval_rows=None):
+    """ADR 0012: which hot-at-the-maker products the SEO side works on first (and why the others are not yet)."""
+    from src.analysis import hot_seo
+
+    def _j(name, default):
+        try:
+            return json.loads((DATA_PATH / name).read_text())
+        except (OSError, ValueError):
+            return default
+    if eval_rows is None:
+        eval_rows = _j("latest_evaluation.json", {}).get("results", [])
+    profit = {str(p.get("sku")).lower(): p.get("contribution")
+              for p in ((_j("profit_view.json", {}).get("pareto") or {}).get("products") or [])}
+    return hot_seo.priority(_j("hot_list.json", {}).get("rows", []), _j("hot_pushes.json", []), eval_rows,
+                            profit, datetime.now().date())
+
+
+@app.route("/api/hot/seo")
+def api_hot_seo():
+    return jsonify(_hot_seo_priority())
+
+
 @app.route("/api/hot/build", methods=["POST"])
 def api_hot_build():
     _hot_run("build")
@@ -12854,7 +12876,8 @@ def _loop_propose(config, limit=None):
     if budget <= 0:
         return [], ["Weekly budget already covered by open/applied experiments."]
 
-    cands, funnel = sl.select_candidates(ctr_rows, winnable, state,
+    hot = _hot_seo_priority(results).get("priority") or []
+    cands, funnel = sl.select_candidates(ctr_rows, winnable, state, hot_rows=hot,
                                          revenue_by_url=revenue,
                                          dup_losers=_loop_dup_losers(),
                                          extra_excluded=_loop_recent_board_changes(),

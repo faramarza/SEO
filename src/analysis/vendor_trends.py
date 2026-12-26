@@ -99,7 +99,7 @@ def hot_list(trends_by_vendor: dict, ours: dict, store: dict, snapshots: dict, t
                 verdict = "PUSH"
             else:
                 verdict = "ALREADY SELLING"
-            rows.append(dict(t, vendor=vendor, name=s.get("name", ""), price=s.get("price"),
+            rows.append(dict(t, vendor=vendor, name=s.get("name", ""), price=s.get("price"), url_key=s.get("url_key"),
                              ours=mine, verdict=verdict, early=not enough))
     rows.sort(key=lambda r: (r["verdict"] not in ("PUSH", "TURN ON"), -r["sold"]))
     return rows[:top]

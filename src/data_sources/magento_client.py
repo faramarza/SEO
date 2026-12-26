@@ -631,7 +631,8 @@ class MagentoClient:
                 except ValueError:
                     pass
                 out[p.get("sku")] = {"status": int(p.get("status") or 1), "price": price, "name": p.get("name", ""),
-                                     "attribute_set_id": p.get("attribute_set_id"), "type_id": p.get("type_id")}
+                                     "attribute_set_id": p.get("attribute_set_id"), "type_id": p.get("type_id"),
+                                     "url_key": self._attr(p, "url_key")}
         return out
 
     def set_status(self, sku, enabled, attribute_set_id, type_id):

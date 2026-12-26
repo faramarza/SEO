@@ -122,7 +122,7 @@ def _excluded_urls(state) -> dict:
 
 
 def select_candidates(ctr_rows, winnable_rows, state, revenue_by_url=None,
-                      dup_losers=None, extra_excluded=None, limit=WRITES_PER_WEEK):
+                      dup_losers=None, extra_excluded=None, limit=WRITES_PER_WEEK, hot_rows=None):
     """Rank the pages worth an unattended meta rewrite this week.
 
     ctr_rows: find_ctr_recovery rows (already page-1-only, impressions-floored
@@ -223,8 +223,28 @@ def select_candidates(ctr_rows, winnable_rows, state, revenue_by_url=None,
                        f"on {impr} impressions — defend before it leaves page 2."),
         }
 
+    # Arm 3 (ADR 0012): hot at the maker. Products selling well at the maker that qualified in
+    # hot_seo.priority() go FIRST; the same safety blocks apply (open experiment, recent change, revenue...).
+    hot_in = 0
+    for r in hot_rows or []:
+        hot_in += 1
+        url = r.get("url", "")
+        if url in cands:
+            cands[url].update(arm="hot", score=1e6 + (r.get("impressions") or 0),
+                              reason=r.get("reason", "") + " | " + cands[url]["reason"])
+            continue
+        b = blocked(url, r.get("query", ""), "product")
+        if b:
+            if b != "dup":
+                _count("hot product: " + b)
+            continue
+        cands[url] = {"url": url, "query": r.get("query", ""), "arm": "hot", "asset_type": "product",
+                      "position": r.get("position") or 0, "impressions": r.get("impressions") or 0,
+                      "score": 1e6 + (r.get("impressions") or 0), "reason": r.get("reason", "")}
+
     ranked = sorted(cands.values(), key=lambda c: -c["score"])
     funnel = {
+        "hot_rows_in": hot_in,
         "ctr_rows_in": len(ctr_rows or []),
         "drift_rows_in": sum(1 for r in (winnable_rows or [])
                              if r.get("trend") == "down"
