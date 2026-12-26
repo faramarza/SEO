@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 FIXED (Frank: Plumbing Audit 'Run audit' flips back, second click says already running, never knows
+  if it died): 8 background jobs kept their running flag in ONE gunicorn worker's memory; status checks hit other
+  workers. Now src/analysis/shared_job.SharedJob (data/jobs/<name>.json, atomic): every worker sees the same state,
+  a run whose process died is shown as 'Stopped before finishing', running phase shows minutes so far. Also seven
+  pages showed the header 'Dashboard' (no header block). Agentic Commerce page: Frank called it useless (regular vs
+  special price flagged as conflict; GTIN demanded on personalized items; 11,596 rows of missing-attribute noise);
+  fix proposed, awaiting his answer. Lesson: any job state shared with a page must live in a file, not memory.
 - 2026-12-26 BUILT internal links for hot products (Frank: yes to both; ADR 0012 part 2): weekly 'Popular right
   now' line on their top categories (marked block, max 3 products/page, 3 pages/run, Undo, graded as links) and blog
   paste jobs on Stock Update. Independent review said DO NOT DEPLOY first (Undo from the Autopilot page would fail;
