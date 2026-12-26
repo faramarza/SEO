@@ -79,7 +79,11 @@ def test_worker_writes_jobs_expires_and_keeps_hot_jobs(tmp_path, monkeypatch):
 def test_review_money_page_waits_21_days_after_new_links():
     weak = ml.weak_money_pages(RESULTS)
     groups = [{"source_url": B + "/b.html", "links": [{"target_url": B + "/montessori-mirrors.html"}]}]
-    assert ml.prioritize(groups, weak, {"/montessori-mirrors.html"})[0].get("money_page") is None
+    assert ml.prioritize(groups, weak, {"/montessori-mirrors.html"}) == []      # no new links to it anywhere yet
+    mixed = [{"source_url": B + "/c.html", "links": [{"target_url": B + "/montessori-mirrors.html"},
+                                                     {"target_url": B + "/blog/x"}]}]
+    out = ml.prioritize(mixed, weak, {"/montessori-mirrors.html"})
+    assert [lk["target_url"] for lk in out[0]["links"]] == [B + "/blog/x"]
 
 
 def test_review_stale_or_missing_evaluation_alarms_and_changes_nothing(tmp_path, monkeypatch):

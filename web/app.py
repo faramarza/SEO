@@ -17696,7 +17696,8 @@ def _agentic_feed():
         sp = _num(d.get("sale_price"))
         if sp is not None and isinstance(d.get("price"), float) and 0 < sp < d["price"]:
             rng = (d.get("sale_price_effective_date") or "").split("/")
-            today_ = datetime.now().date().isoformat()
+            from zoneinfo import ZoneInfo
+            today_ = datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
             active = len(rng) != 2 or (rng[0][:10] <= today_ <= rng[1][:10])
             if active:                   # what Google shows as the price while the sale runs
                 d["price"] = sp
@@ -19153,7 +19154,9 @@ def _ap_popular_now(st, today, recent):
 @app.route("/api/money-links")
 def api_money_links():
     st = _popular_load()
-    return jsonify({"weak": _weak_money_pages(),
+    p = DATA_PATH / "latest_evaluation.json"
+    evaluated = datetime.fromtimestamp(p.stat().st_mtime).date().isoformat() if p.exists() else None
+    return jsonify({"weak": _weak_money_pages(), "evaluated": evaluated,
                     "blog_jobs": [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items()
                                   if v.get("status") == "open" and v.get("kind") == "money"]})
 

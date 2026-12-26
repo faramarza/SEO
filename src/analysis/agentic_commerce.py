@@ -104,7 +104,7 @@ def is_personalized(product) -> bool:
     if _PERSONAL_RX.search(product.get("name") or ""):
         return True
     # an option that asks the buyer for a name, initials or text to put on the item
-    opt_rx = re.compile(r"\bnames?\b|initials?|monogram|personali[sz]|engrav|\btext\b|letters?\b", re.I)
+    opt_rx = re.compile(r"\bnames?\b|initials?|monogram|personali[sz]|engrav|letters?\b", re.I)
     return any(opt_rx.search(str(o.get("title") or "")) for o in product.get("options") or [])
 
 

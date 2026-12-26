@@ -48,8 +48,14 @@ def prioritize(groups: list, weak: list, recent=None) -> list:
     readable (review Dec 26 2026)."""
     recent_l = {(p or "").rstrip("/").lower() for p in (recent or ())}
     targets = {w["path"]: i for i, w in enumerate(weak) if w["path"] not in recent_l}
+    resting = {w["path"] for w in weak} & recent_l       # got links lately: no new links to it from anywhere yet
     first, rest = [], []
     for g in groups or []:
+        if resting:
+            kept = [lk for lk in g.get("links") or [] if _path(lk.get("target_url")) not in resting]
+            if not kept:
+                continue
+            g = dict(g, links=kept)
         hits = [lk for lk in g.get("links") or [] if _path(lk.get("target_url")) in targets]
         if hits:
             others = [lk for lk in g.get("links") or [] if lk not in hits]

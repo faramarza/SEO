@@ -146,7 +146,7 @@ async function loadMoneyLinks(){
   const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const w=d.weak||[]; ML_JOBS=d.blog_jobs||[];
   let h=`<div style="font-weight:800;">Money pages that get internal links first</div>
-    <div class="ap-sub">Category pages Google already shows a lot (500+ times a month) at positions 7 to 15, with fewer than 30 internal links. The daily link step works on these before anything else, and outreach drafts point at them first.</div>`;
+    <div class="ap-sub">Category pages Google already shows a lot (500+ times a month) at positions 7 to 15, with fewer than 30 internal links. The daily link step works on these before anything else, and outreach drafts point at them first. ${d.evaluated?'Based on the Search Console evaluation of '+E(d.evaluated)+'.':'<b>No Search Console evaluation yet: run one on Setup.</b>'}</div>`;
   h+= w.length ? '<table style="width:100%;font-size:13px;margin-top:6px;border-collapse:collapse;"><tr style="text-align:left;color:#6b7280;font-size:12px;"><th>Page</th><th>Google position</th><th>Shown (28 days)</th><th>Internal links</th></tr>'+
       w.map(x=>`<tr style="border-top:1px solid #f1f1f3;"><td style="padding:5px 0;">${E(x.path)}</td><td>#${x.position}</td><td>${(x.impressions||0).toLocaleString()}</td><td>${x.inlinks}</td></tr>`).join('')+'</table>'
     : '<p class="ap-sub">None right now (or the evaluation has not run yet).</p>';
