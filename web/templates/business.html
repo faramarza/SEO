@@ -35,6 +35,24 @@ function cmp(now,ly,has,money){
 }
 function tile(label,val,sub,href){return `<a class="db-tile" href="${href}"><div class="db-label">${label}</div><div class="db-big">${val}</div><div class="db-cmp">${sub}</div></a>`;}
 function light(ok,warn,text,href){return `<a class="db-light" href="${href}"><span class="dot ${ok?'g':(warn?'a':'r')}"></span>${text}</a>`;}
+function posAvg(weeks,from,to){ // impression-weighted average over weeks[from..to) counted from the end
+  const w=weeks.slice(Math.max(0,weeks.length-to),weeks.length-from); let s=0,n=0;
+  w.forEach(x=>{s+=x.position*x.impressions;n+=x.impressions;}); return n?{pos:s/n,impr:n}:null; }
+function posCell(a){ return a?`<b>${a.pos.toFixed(1)}</b>`:'<span class="db-sub">no data</span>'; }
+function posTable(qs){
+  if(!qs.length) return '<div class="db-note">Not built yet: the Autopilot builds it weekly (scripts/dashboard_positions.py).</div>';
+  let r='<table style="width:100%;border-collapse:collapse;font-size:14px;"><tr style="text-align:left;color:#6b7280;font-size:12px;"><th style="padding:6px;">Search</th><th>Last 4 weeks</th><th>3 months ago</th><th>A year ago</th><th>Trend</th><th>Times shown (4 weeks)</th><th>Governor changed the page</th></tr>';
+  qs.forEach(q=>{ const w=q.weeks||[];
+    // skip the newest week: Search Console is ~3 days behind, so it is partial
+    const now=posAvg(w,1,5), m3=posAvg(w,13,17), y1=posAvg(w,52,56);
+    const thin=!now||now.impr<100;
+    let tr='';
+    if(now&&m3&&!thin){ const d=m3.pos-now.pos; tr=Math.abs(d)<1?'<span class="db-sub">about the same</span>':(d>0?`<span class="up">up ${d.toFixed(1)}</span>`:`<span class="down">down ${(-d).toFixed(1)}</span>`); }
+    const ch=(q.changes||[]).filter(c=>!c.undone).map(c=>c.date).sort().slice(-1)[0];
+    r+=`<tr style="border-top:1px solid #f1f1f3;"><td style="padding:8px 6px;">"${e(q.query)}"</td><td>${posCell(now)}</td><td>${posCell(m3)}</td><td>${posCell(y1)}</td>
+      <td>${thin?'<span class="db-sub">too few to trust</span>':tr}</td><td>${now?now.impr.toLocaleString():0}${thin?' <span class="db-sub">(under 100)</span>':''}</td><td>${ch?e(ch):'<span class="db-sub">no</span>'}</td></tr>`; });
+  return r+'</table><div class="db-sub" style="margin-top:6px;">Up = moved toward the top of Google. Searches shown under 100 times in 4 weeks are listed but not judged.</div>';
+}
 async function load(){
   let d; try{ d=await (await fetch('/api/business')).json(); }catch(x){ document.getElementById('db').innerHTML='<div class="db-note">Could not load the dashboard: '+e(x)+'</div>'; return; }
   const s=d.status||{}, t=d.tiles;
@@ -59,23 +77,23 @@ async function load(){
       tile('School and business orders, last 4 weeks',Math.round(l4.org),cmp(l4.org,l4.last_year.org,l4.last_year_has_data,false)+'<br><span class="db-sub">orders from schools, daycares and companies</span>','/schools')+
       `</div>`;
     if(d.errors.length) h+=`<div class="db-note">Some data failed to load: ${e(d.errors.join('; '))}</div>`;
-    h+=`<div class="db-card"><div class="db-h">Profit after ads: this year vs last year, week by week</div>
-      <div class="db-sub">The last 52 complete weeks (${e((d.yoy[0]||{}).week)} to ${e((d.yoy[d.yoy.length-1]||{}).week)}), the same months as the last 12 bars of the monthly chart below, so a red month there shows here as weeks under zero. Hover a point for the orders that week.</div><div style="height:270px;"><canvas id="c-yoy"></canvas></div></div>`;
-    h+=`<div class="db-card"><div class="db-h">Ad spend vs profit after ads, month by month</div>
-      <div class="db-sub">Each bar is what that month left after paying for ads; the bar is already net of ad spend, so do not compare its height with the blue line. 25 months, so it starts earlier than the weekly chart above.</div><div style="height:280px;"><canvas id="c-monthly"></canvas></div></div>`;
+    h+=`<div class="db-card"><div class="db-h">Did ads pay for themselves each month?</div>
+      <div class="db-sub">Green = what the orders earned before ads. Orange = what Google Ads cost. <b>Where orange is taller than green, ads cost more than the orders earned that month.</b> Hover a month to see what was left. November and December are gift season, so they always look best.</div><div style="height:300px;"><canvas id="c-monthly"></canvas></div></div>`;
+    h+=`<div class="db-card"><div class="db-h">Better or worse than last year?</div>
+      <div class="db-sub">Money left after ads each month: blue = the last 12 months, grey = the same month a year earlier. Taller blue = better than last year. Below zero = lost money that month.</div><div style="height:260px;"><canvas id="c-yoy"></canvas></div></div>`;
     h+=`<div class="db-card"><div class="db-h">Profit by product line, month by month</div>
       <div class="db-sub">Profit BEFORE ads (ads are not split by line here). Shows which lines carry the business and whether any is shrinking.</div><div style="height:300px;"><canvas id="c-lines"></canvas></div></div>`;
   }
   const P=d.positions||{};
-  h+=`<div class="db-card"><div class="db-h">Google position of the money searches, week by week</div>
-    <div class="db-sub">Search Console average position for each search, whichever of our pages ranks (1 = top of Google; lower on the chart is worse). Triangles mark weeks when Governor changed the page meant to rank for it. Click a search in the legend to hide or show its line. ${P.built?'Built '+e(P.built)+', refreshed weekly.':''} The searches are set in config (dashboard.money_queries).</div>
-    ${(P.queries||[]).some(q=>(q.weeks||[]).length)?'<div style="height:340px;"><canvas id="c-pos"></canvas></div>':'<div class="db-note">Not built yet: the Autopilot builds it weekly (scripts/dashboard_positions.py).</div>'}
+  h+=`<div class="db-card"><div class="db-h">Where we rank on Google for the money searches</div>
+    <div class="db-sub">Each number is Google's <b>average</b> position for that exact search over 4 weeks (all days, all times it showed), from Search Console. Not a one-day snapshot. 1 = first result; 1-3 is where most clicks go; 11+ is page 2. ${P.built?'Updated '+e(P.built.slice(0,10))+' (weekly).':''}</div>
+    ${posTable(P.queries||[])}
     ${(P.errors||[]).length?'<div class="db-note">'+e(P.errors.join('; '))+'</div>':''}</div>`;
   h+=`<div class="db-card"><div class="db-h">Name-train ad spend test</div>
     ${d.spend_test?'<div style="height:260px;"><canvas id="c-test"></canvas></div>':'<div class="db-sub">No test data yet. The test is planned for January 19 (baseline from January 5); plan it on Money This Week, section 6b.</div>'}</div>`;
   document.getElementById('db').innerHTML=h;
-  if(d.has_weekly){ chartYoY('c-yoy',d.yoy); chartMonthly('c-monthly',d.monthly); chartLines('c-lines',d.monthly_by_line); }
-  chartPositions('c-pos',P.queries); chartTest('c-test',d.spend_test);
+  if(d.has_weekly){ chartMonthly('c-monthly',d.monthly); chartYoYMonthly('c-yoy',d.monthly); chartLines('c-lines',d.monthly_by_line); }
+  chartTest('c-test',d.spend_test);
 }
 load();
 </script>

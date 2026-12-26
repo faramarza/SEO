@@ -12,20 +12,34 @@ function _legend(items){ return {position:'bottom', onClick:null,
   labels:{generateLabels:()=>items.map(([t,c,dash])=>({text:t,fillStyle:c,strokeStyle:c,lineDash:dash||[],lineWidth:2}))}}; }
 const _money = v => (v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString();
 
-/* Monthly: bars = profit after ads (green/red, grey for Nov-Dec), line = ad spend. */
+/* Monthly, plain version: two bars per month. Green = what the orders earned before ads, orange = what Google Ads
+   cost. Orange taller than green = ads cost more than the orders earned that month. Hover shows what was left. */
+const _mon = m => { const [y,mm]=m.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mm-1]+' '+y; };
 function chartMonthly(id, m){
   if(!m||!m.length) return;
-  const peak=r=>['11','12'].includes(r.month.slice(5,7));
-  _mk(id,{data:{labels:m.map(r=>r.month),datasets:[
-    {type:'bar',order:2,label:'Profit after ads',data:m.map(r=>r.profit_after_ads),
-     backgroundColor:m.map(r=>peak(r)?GC.grey:(r.profit_after_ads>=0?GC.green:GC.red))},
-    {type:'line',order:1,label:'Ad spend',data:m.map(r=>r.spend),borderColor:GC.blue,backgroundColor:GC.blue,tension:0}]},
+  _mk(id,{type:'bar',data:{labels:m.map(r=>_mon(r.month)),datasets:[
+    {label:'Earned on orders (before ads)',data:m.map(r=>r.contribution),backgroundColor:CAT[2]},
+    {label:'Paid to Google Ads',data:m.map(r=>r.spend),backgroundColor:CAT[1]}]},
     options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:_legend([['Profit after ads (money left after paying for ads)',GC.green],
-        ['Loss after ads (ads cost more than the margin they brought)',GC.red],
-        ['Nov-Dec gift peak (profit after ads, not comparable)',GC.grey],['Ad spend',GC.blue]]),
-        tooltip:{callbacks:{label:c=>c.dataset.label+': '+_money(c.parsed.y)}}},
-      scales:{y:{title:{display:true,text:'$ per month'}}}}});
+      plugins:{legend:{position:'bottom',onClick:null},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+_money(c.parsed.y),
+          footer:it=>{const r=m[it[0].dataIndex]; return (r.profit_after_ads>=0?'Left after ads: ':'LOST after ads: ')+_money(r.profit_after_ads);}}}},
+      scales:{y:{beginAtZero:true,title:{display:true,text:'$ per month'}}}}});
+}
+
+/* This year vs last year, month by month: what was left after ads. */
+function chartYoYMonthly(id, m){
+  if(!m||m.length<13) return;
+  const by=Object.fromEntries(m.map(r=>[r.month,r])), last=m.slice(-12);
+  const ly=r=>{const [y,mm]=r.month.split('-'); return by[(+y-1)+'-'+mm];};
+  _mk(id,{type:'bar',data:{labels:last.map(r=>_mon(r.month).slice(0,3)),datasets:[
+    {label:'This year',data:last.map(r=>r.profit_after_ads),backgroundColor:CAT[0]},
+    {label:'Same month last year',data:last.map(r=>(ly(r)||{}).profit_after_ads??null),backgroundColor:OTHER_GREY}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',onClick:null},
+        tooltip:{callbacks:{title:it=>{const r=last[it[0].dataIndex]; return _mon(r.month)+' vs '+(ly(r)?_mon(ly(r).month):'no data');},
+          label:c=>c.dataset.label+': '+_money(c.parsed.y)+' left after ads'}}},
+      scales:{y:{title:{display:true,text:'Left after ads, $ per month'}}}}});
 }
 
 /* Spend test tracker: weekly bars (blue baseline, green test), baseline pace and stop line. */

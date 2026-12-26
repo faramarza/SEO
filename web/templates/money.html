@@ -116,8 +116,8 @@ async function loadPV(){
       Google Ads' conversion value may include shipping and tax, which would make its ROAS look higher than the product margin it is compared with (not yet checked).
       ${b.holiday?'<br><b>These 30 days are the Christmas peak:</b> no raise is suggested on them; the card re-judges on January orders.':''}</div>
     <table class="mw-t"><tr><th>Campaign</th><th>Spend</th><th>Ads ROAS</th><th>Break-even</th><th>Suggest</th><th>Why</th></tr>${camp||'<tr><td colspan=6>No Ads data.</td></tr>'}</table></div>
-  <div class="mw-card"><div class="mw-h">6a. Ad spend vs profit after ads, month by month</div>
-    <div class="mw-sub">Each bar is what that month left after paying for ads (Magento contribution minus all Alphabet Trains ad spend): green above zero, red below. The bar is already net of ad spend, so do not compare it with the blue line's height. Grey = November and December: real profit, but gift-season demand makes them not comparable with other months. Blue line = ad spend that month. ${d.monthly_built?'Data from '+e(d.monthly_built)+' (refreshed weekly).':''}</div>
+  <div class="mw-card"><div class="mw-h">6a. Did ads pay for themselves each month?</div>
+    <div class="mw-sub">Green = what the orders earned before ads. Orange = what Google Ads cost. Where orange is taller than green, ads cost more than the orders earned that month. Hover a month to see what was left. ${d.monthly_built?'Data from '+e(d.monthly_built)+'.':''}</div>
     ${(d.monthly||[]).length?'<div style="height:260px;"><canvas id="ch-monthly"></canvas></div>':'<p class="mw-sub">Not built yet: the Autopilot builds it weekly (or run scripts/ads_marginal.py).</p>'}</div>
   <div class="mw-card"><div class="mw-h">6c. Ad spend test tracker</div>
     <div class="mw-sub">Each bar is one week of name-train profit after ads (a part week is scaled to a full week). The legend under the chart names every color.</div>
