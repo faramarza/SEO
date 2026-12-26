@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 BUILT hot-at-the-maker SEO priority (Frank: 'the best one; everything else was window dressing'; ADR
+  0012). CHECKED first: SEO Loop and Q&A feed never used the hot list (Q&A ordered by OUR sales, so hot items we
+  rarely sell came last). Now qualifying pushed/PUSH products go first in the SEO Loop (arm 'hot', same safety
+  blocks and budget) and the Q&A feed; Stock Update shows 'SEO priority' and 'Not yet' with reasons. Gates: 3+ weeks
+  selling at the maker, on, not a known loser, 50+ impressions/28d, best search #30 or better. Independent review:
+  no unsafe write; 4 minor fixes. NOT TESTED live: needs deploy, then Refresh list on Stock Update (adds url_key).
+  Lesson: Frank values features that connect existing signals to action over new views/charts.
 - 2026-12-26 Frank: charts 'need a course to read'. REDONE in plain form: each chart answers one question in its
   title ('Did ads pay for themselves each month?': green earned before ads vs orange paid to Ads, side by side;
   'Better or worse than last year?': left after ads by month vs same month last year); Google positions became a

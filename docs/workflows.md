@@ -24,3 +24,5 @@ Not automated by design (Frank does them): prices, stock applies, products on/of
 | Watchdog (`_watchdog_alert`, src/analysis/watchdog.py) | every hourly tick | data/ state files | data/watchdog_sent.json, bell | once per problem | prints error | bell (once per job + state) | itself covered by the outside watchdog |
 | Outside watchdog (.github/workflows/watchdog.yml) | hourly at :17 on GitHub | http://173.255.241.200/health (job names and states only) | nothing | 3 min timeout | none | failed run = GitHub email to the repo owner | GitHub shows every run |
 | Self-feeding + weekly report (`src/analysis/ap_report.py`, inside the Autopilot run) | daily (avoid list, fail streaks); weekly summary | data/ state, grades, log | Autopilot state (avoided pages), data/ap_report_week.json, bell | avoid after 2 DID NOT WORK; alarm after 3 failed runs; never widens scope (ADR 0010) | logged | bell | watchdog: weekly "report" job late after 8 days |
+
+Note (Dec 26, ADR 0012): the SEO Loop and the Merchant Q&A feed take qualifying Hot at the maker products first (src/analysis/hot_seo.py); no new job, same limits.
