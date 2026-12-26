@@ -120,6 +120,7 @@
   still live and indexable (Frank: TAG Toys were removed). Footer pages are not orphans. Optional robots lines for
   product_list_limit/order/mode given to Frank (admin: Content > Design > Configuration > Search Engine Robots).
   Lesson: an audit must read the page's own noindex/canonical before calling a URL junk.
+  DECIDED (Frank): leave the out-of-stock TAG Toys pages as they are for now (no turn-off/redirect).
 - 2026-12-26 Agentic Commerce: products with no custom options = 'not personalizable' (not missing); shipping_info
   counts as lead time. Frank's 08:56 run predated the stock/name/image fix.
 - 2026-12-26 BUILT (Frank: 'Do both'; ADR 0013): (1) money pages get internal links first: weak = category at
