@@ -112,6 +112,9 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 VERIFIED: Frank set GitHub default branch to main (PASS: origin HEAD -> main). A fresh clone of the default
+  branch loads the operating standards (PASS, separate Claude process with tools off). Outside watchdog registered and
+  first manual run PASS: Governor /health answered 200 with ok=true; it now runs hourly on GitHub.
 - 2026-12-25 PRODUCT DESCRIPTION CHECK (scripts/product_desc_check.py, GSC 90 days): product pages 58,655 impressions,
   237 clicks (categories/other 175,610). 44 product pages at pos 8-20 with 100+ impr (30,921 impr); 36 of them already
   have UNIQUE descriptions of 150-530 words, so copy is not the known barrier. Only ~8 use maker stock text found on
