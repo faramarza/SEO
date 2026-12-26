@@ -112,6 +112,10 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 BUILT charts on Money This Week (Frank: yes to #1 and #2): 6a monthly ad spend vs profit after ads (24
+  months, Nov-Dec grey; from data/ads_marginal.json, now refreshed weekly by the Autopilot) and 6c spend test tracker
+  (weekly profit after ads, baseline vs test, baseline pace and stop line). Checked in a headless browser with sample
+  data (both draw, no JS errors). Later candidates: money-page positions over time; Autopilot results by week (Feb).
 - 2026-12-26 VERIFIED: Frank set GitHub default branch to main (PASS: origin HEAD -> main). A fresh clone of the default
   branch loads the operating standards (PASS, separate Claude process with tools off). Outside watchdog registered and
   first manual run PASS: Governor /health answered 200 with ok=true; it now runs hourly on GitHub.
