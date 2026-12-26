@@ -65,3 +65,13 @@ def test_seo_loop_puts_hot_first_and_keeps_safety_blocks():
     assert cands[0]["url"].endswith("/d.html") and cands[0]["arm"] == "hot"
     assert not any(c["url"].endswith("/e.html") for c in cands)          # revenue hands-off still applies
     assert funnel["hot_rows_in"] == 2 and any("hot product" in k for k in funnel["rejections"])
+
+
+def test_review_findings_dec26():
+    # pushed item that fell off the top-25 list is listed, not hidden
+    push = [{"at": "2027-01-05T09:00:00", "items": [{"sku": "gone"}]}]
+    out = hot_seo.priority([], push, [], {}, TODAY)
+    assert out["not_yet"][0]["sku"] == "gone" and "no longer" in out["not_yet"][0]["why"]
+    # list built before url_key existed says so instead of 'page not found'
+    out = hot_seo.priority([_row("old", url_key=None)], [], [_ev("old")], {}, TODAY)
+    assert "Refresh list" in out["not_yet"][0]["why"]

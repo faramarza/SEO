@@ -61,7 +61,9 @@ def priority(hot_rows: list, pushes: list, eval_rows: list, product_profit: dict
         profit = product_profit.get(sku.lower())
         if profit is not None and profit < 0:
             skip(f"lost money over 12 months (${profit:,.0f})"); continue
-        ev = by_path.get(f"{(h.get('url_key') or '').lower()}.html") if h.get("url_key") else None
+        if not h.get("url_key"):
+            skip("the hot list was built before page matching existed: click Refresh list"); continue
+        ev = by_path.get(f"{h['url_key'].lower()}.html")
         if not ev:
             skip("page not found in the latest Search Console evaluation"); continue
         impr = int(ev.get("gsc_impressions") or 0)
@@ -79,5 +81,9 @@ def priority(hot_rows: list, pushes: list, eval_rows: list, product_profit: dict
                                 f"{impr} times/28 days" + (f", best search \"{q.get('query')}\" at #{pos:.0f}"
                                                             if pos else "")
                                 + ("" if profit is not None else "; margin not known yet"))))
+    for sku, when in pushed.items():          # pushed earlier but no longer on the (top 25) hot list
+        if sku not in seen:
+            not_yet.append({"sku": sku, "name": "", "verdict": None, "pushed": when,
+                            "why": "pushed, but no longer on the Hot at the maker list"})
     out.sort(key=lambda r: -r["impressions"])
     return {"priority": out, "not_yet": not_yet}

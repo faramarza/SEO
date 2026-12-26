@@ -12752,10 +12752,12 @@ def _loop_generate_rewrite(candidate, entity, config):
     digest = sl.outcomes_digest(sl.load_state())
     user = (f"Page: {entity.get('name', '')} ({candidate.get('asset_type', 'page')})\n"
             f"URL: {candidate['url']}\n"
-            f"Target query: “{candidate.get('query', '')}” — "
-            f"position #{candidate.get('position')}, "
-            f"{candidate.get('impressions')} impressions/28d, "
-            f"CTR {candidate.get('ctr', 0)}% vs {candidate.get('expected_ctr', '?')}% achievable.\n"
+            f"Target query: “{candidate.get('query', '')}”: "
+            + (f"position #{candidate.get('position')}, " if candidate.get('position') else "")
+            + f"{candidate.get('impressions')} impressions/28d"
+            + (f", CTR {candidate.get('ctr', 0)}% vs {candidate.get('expected_ctr')}% achievable"
+               if candidate.get('expected_ctr') is not None else "")
+            + ".\n"
             f"Why selected: {candidate.get('reason', '')}\n"
             f"CURRENT meta_title: {entity.get('meta_title') or '(empty)'}\n"
             f"CURRENT meta_description: {entity.get('meta_description') or '(empty)'}\n"
@@ -12876,7 +12878,12 @@ def _loop_propose(config, limit=None):
     if budget <= 0:
         return [], ["Weekly budget already covered by open/applied experiments."]
 
-    hot = _hot_seo_priority(results).get("priority") or []
+    try:
+        hot = _hot_seo_priority(results).get("priority") or []
+        hot_error = None
+    except Exception as e:      # a bad hot file must not stop the titles worker; surfaced in the funnel
+        hot, hot_error = [], f"hot priority unavailable: {str(e)[:200]}"
+        print(f"[SEO Loop] {hot_error}")
     cands, funnel = sl.select_candidates(ctr_rows, winnable, state, hot_rows=hot,
                                          revenue_by_url=revenue,
                                          dup_losers=_loop_dup_losers(),
@@ -12884,6 +12891,8 @@ def _loop_propose(config, limit=None):
                                          limit=budget)
     # Site-level context so "why only N out of 1,300 pages" answers itself:
     # most of the site simply has no search demand to experiment on.
+    if hot_error:
+        funnel["hot_error"] = hot_error
     funnel["pages_total"] = len(results)
     funnel["pages_min_impr"] = sum(
         1 for r in results if (r.get("gsc_impressions", 0) or 0) >= sl.MIN_IMPRESSIONS)
