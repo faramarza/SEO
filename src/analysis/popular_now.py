@@ -29,13 +29,20 @@ def build_block(items: list) -> str:
     """items [(path, name)] -> the marked line; '' when empty."""
     if not items:
         return ""
-    links = ", ".join(f'<a href="{_html.escape(p, quote=True)}">{_html.escape(n)}</a>' for p, n in items)
+    links = ", ".join(f'<a href="{_html.escape(p, quote=True)}">{_html.escape(_html.unescape(n))}</a>'
+                      for p, n in items)
     return f'{MARK_START}\n<p class="governor-popular-now">Popular right now: {links}.</p>\n{MARK_END}'
 
 
 def current_paths(desc: str) -> list:
     m = _BLOCK_RX.search(desc or "")
     return re.findall(r'href="([^"]+)"', m.group(0)) if m else []
+
+
+def get_block(desc: str) -> str:
+    """The marked line as it stands (or ''), so other writers can keep it."""
+    m = _BLOCK_RX.search(desc or "")
+    return m.group(0) if m else ""
 
 
 def set_block(desc: str, block: str) -> str:
@@ -48,8 +55,8 @@ def set_block(desc: str, block: str) -> str:
 
 def plan(priority: list, product_cats: dict, cat_info: dict, applied: dict, recent_paths: set) -> dict:
     """priority: hot_seo priority rows (sku, name, url, impressions). product_cats {sku: [category_id]}.
-    cat_info {cid: {name, path, active, impressions}}. applied {cid: [paths now in the block]} (Governor's record).
-    recent_paths: category paths changed in the last 21 days (left alone, except removals).
+    cat_info {cid: {name, path, active, impressions}}. applied {cid: [paths in the block]} read from the LIVE page.
+    recent_paths: category paths changed in the last 21 days (left alone, except removals and shrinking).
     -> {"writes": [{cid, items:[(path,name)]}], "removals": [cid], "skipped": [str]}"""
     want = {}
     for r in sorted(priority, key=lambda x: -(x.get("impressions") or 0)):
@@ -60,10 +67,13 @@ def plan(priority: list, product_cats: dict, cat_info: dict, applied: dict, rece
             if len(lst) < MAX_PER_CATEGORY:
                 lst.append((path_of(r["url"]), r.get("name") or r["sku"]))
     writes, removals, skipped = [], [], []
+    recent = {(p or "").lower() for p in recent_paths or ()}
     for c, items in sorted(want.items(), key=lambda kv: -(cat_info[kv[0]].get("impressions") or 0)):
-        if [p for p, _ in items] == (applied.get(c) or []):
+        now = applied.get(c) or []
+        if [p for p, _ in items] == now:
             continue
-        if cat_info[c].get("path") in recent_paths:
+        only_shrinks = bool(now) and set(p for p, _ in items) <= set(now)
+        if (cat_info[c].get("path") or "").lower() in recent and not only_shrinks:
             skipped.append(f"{cat_info[c].get('name')}: changed in the last 3 weeks")
             continue
         if len(writes) >= WRITES_PER_RUN:

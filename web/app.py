@@ -16825,8 +16825,12 @@ def api_interlink_revert():
         except MagentoError as e:
             return jsonify({"error": f"Magento write failed: {e}"}), 502
         return jsonify({"success": True, "page_name": cat.get("name", ""), "stripped": True})
+    from src.analysis import popular_now as pn
+    # Keep the 'Popular right now' line exactly as it is live (ADR 0012): the saved original may hold an old one
+    # or none, and restoring it would resurrect cooled products or wipe the current line behind Governor's back.
+    restored = pn.set_block(rec["original_description"], pn.get_block(cat.get("description") or ""))
     try:
-        cat["_write_desc"](rec["original_description"])
+        cat["_write_desc"](restored)
     except MagentoError as e:
         return jsonify({"error": f"Magento write failed: {e}"}), 502
     store.pop(cid, None)
@@ -18584,7 +18588,7 @@ def api_autopilot_settings():
 def api_autopilot_undo():
     b = request.get_json(silent=True) or {}
     u = b.get("undo") or {}
-    if u.get("endpoint") not in ("/api/page-content/undo", "/api/interlink/revert"):
+    if u.get("endpoint") not in ("/api/page-content/undo", "/api/interlink/revert", "/api/popular/undo"):
         return jsonify({"error": "Not an autopilot undo."}), 400
     res = _ap_internal("POST", u["endpoint"], u.get("payload"))
     if not res.get("success") and "nothing to revert" in (res.get("error") or "").lower():
@@ -18930,7 +18934,22 @@ def _ap_popular_now(st, today, recent):
     for r in results:
         if (r.get("asset_type") or "") == "category":
             impr[pn.path_of(r.get("url")).lower()] = int(r.get("gsc_impressions") or 0)
-    product_cats, cat_info = {}, {}
+    product_cats, cat_info, live = {}, {}, {}
+
+    def _cat(c):
+        if c in cat_info:
+            return
+        try:
+            raw = mc.category_raw(int(c))
+            sc = mc.scoped_description("category", int(c))
+        except Exception as e:
+            ap.log(st, "links", f"Popular right now: category {c} unreadable, skipped: {e}", False)
+            return
+        path = "/" + (mc._attr(raw, "url_path") or mc._attr(raw, "url_key") or "") + ".html"
+        cat_info[c] = {"name": raw.get("name", ""), "path": path, "impressions": impr.get(path.lower(), 0),
+                       "active": bool(raw.get("is_active")) and int(raw.get("level") or 0) >= 2 and sc is not None}
+        if sc is not None:
+            live[c] = pn.current_paths(sc["store"])
     for r in prio:
         try:
             links, _set, _type = mc.product_category_links(r["sku"])
@@ -18941,17 +18960,21 @@ def _ap_popular_now(st, today, recent):
                 if l["category_id"] not in SKIP_CATEGORIES and l["category_id"] != trending]
         product_cats[r["sku"]] = [c for c in cids if c not in undone]
         for c in cids:
-            if c in cat_info:
-                continue
-            raw = mc.category_raw(int(c))
-            path = "/" + (mc._attr(raw, "url_path") or mc._attr(raw, "url_key") or "") + ".html"
-            cat_info[c] = {"name": raw.get("name", ""), "active": bool(raw.get("is_active")) and int(raw.get("level") or 0) >= 2,
-                           "path": path, "impressions": impr.get(path.lower(), 0)}
-    p = pn.plan(prio, product_cats, cat_info, applied, recent)
+            _cat(c)
+    for c in applied:            # pages Governor put a line on before: read what is really there now
+        _cat(c)
+    # Plan from the LIVE pages, not Governor's record (a revert or a half-finished write can make them differ).
+    p = pn.plan(prio, product_cats, cat_info, {c: v for c, v in live.items() if v}, recent)
     for why in p["skipped"]:
         ap.log(st, "links", f"Popular right now skipped {why}")
     done = []
     changes = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+
+    def _supersede(c):          # earlier entries for this page no longer describe it: stop grading / undoing them
+        for e in changes:
+            if (e.get("undo") or {}).get("endpoint") == "/api/popular/undo" and \
+                    str((e.get("undo") or {}).get("payload", {}).get("cid")) == str(c) and not e.get("undone"):
+                e.update(undone=today.isoformat(), superseded=True)
     for w in p["writes"]:
         info = cat_info[w["cid"]]
         try:
@@ -18959,9 +18982,11 @@ def _ap_popular_now(st, today, recent):
         except Exception as e:
             ok, err = False, str(e)[:200]
         if not ok:
-            ap.log(st, "links", f"Popular right now on {info['path']} not confirmed: {err or 'read-back differs'}", False)
+            ap.log(st, "links", f"Popular right now on {info['path']} not confirmed: {err or 'read-back differs'}"
+                                " (next run reads the live page again)", False)
             continue
-        applied[w["cid"]] = [x[0] for x in w["items"]]
+        _supersede(w["cid"])
+        live[w["cid"]] = [x[0] for x in w["items"]]
         undo = {"endpoint": "/api/popular/undo", "payload": {"cid": w["cid"]}}
         changes.append({"id": f"G{len(changes) + 1}", "date": today.isoformat(),
                         "check": (today + timedelta(days=42)).isoformat(), "pages": [x[0] for x in w["items"]],
@@ -18976,12 +19001,14 @@ def _ap_popular_now(st, today, recent):
         except Exception as e:
             ok, err = False, str(e)[:200]
         if ok:
-            applied[c] = []
-            ap.log(st, "links", f"Popular right now removed from category {c}: its products no longer qualify", True)
+            _supersede(c)
+            live[c] = []
+            ap.log(st, "links", f"Popular right now removed from {cat_info.get(c, {}).get('path', c)}: "
+                                "its products no longer qualify", True)
         else:
             ap.log(st, "links", f"Removing popular right now from category {c} failed: {err}", False)
     _GOV_CHANGES.write_text(json.dumps(changes, indent=1))
-    state["applied"] = applied
+    state["applied"] = {c: v for c, v in live.items() if v}
     # Blog posts ABOUT each product (find_link_sources rules: product named for real, post about it); Frank pastes.
     try:
         from scripts.link_sources import list_posts
@@ -18991,18 +19018,30 @@ def _ap_popular_now(st, today, recent):
         new = 0
         for r in prio:
             if not r.get("query") or not pd.head_kind(r["query"]):
-                continue      # can't tell the product type from its search: no loose blog matches
+                ap.log(st, "links", f"No blog links for {r.get('name') or r['sku']}: its search "
+                                    f"\"{r.get('query') or ''}\" names no product type, so matches would be loose")
+                continue
             for s_ in pd.find_link_sources(posts, pn.path_of(r["url"]), r["query"], n=2):
                 key = f"{r['sku']}|{s_['url']}"
                 if key not in jobs:
                     jobs[key] = {"sku": r["sku"], "product": r.get("name"), "post": s_["post"], "post_url": s_["url"],
                                  "paste": pd.end_of_post_line(s_["paste"]), "found": today.isoformat(), "status": "open"}
                     new += 1
+        qualifying = {r["sku"] for r in prio}
+        for j in jobs.values():       # product no longer qualifies: don't ask Frank to paste for it
+            if j.get("status") == "open" and j.get("sku") not in qualifying:
+                j.update(status="expired", at=today.isoformat())
         if new:
             _save_notification({"type": "autopilot", "severity": "info",
                                 "message": f"{new} blog link(s) for hot products are ready to paste (Stock Update, SEO priority)."})
     except Exception as e:
         ap.log(st, "links", f"Blog link jobs for hot products failed: {e}", False)
+    latest = _popular_load()          # an Undo clicked during this run must not be lost
+    for c, d_ in (latest.get("undone") or {}).items():
+        state.setdefault("undone", {})[c] = max(d_, (state.get("undone") or {}).get(c, ""))
+    for c in latest.get("undone") or {}:
+        if (state["undone"][c]) >= (today - timedelta(days=1)).isoformat():
+            state["applied"].pop(c, None)
     _POPULAR.write_text(json.dumps(state, indent=1))
     return done
 

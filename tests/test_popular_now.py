@@ -112,3 +112,61 @@ def test_blog_job_status_endpoint(tmp_path, monkeypatch):
     assert c.post("/api/popular/blog-job", json={"key": "k", "status": "pasted"}).get_json()["success"]
     assert c.post("/api/popular/blog-job", json={"key": "k", "status": "bad"}).status_code == 400
     assert c.post("/api/popular/undo", json={"cid": "abc"}).status_code == 400
+
+
+def _setup(tmp_path, monkeypatch, prio):
+    monkeypatch.setattr(app_mod, "DATA_PATH", tmp_path)
+    monkeypatch.setattr(app_mod, "_POPULAR", tmp_path / "popular_now.json")
+    monkeypatch.setattr(app_mod, "_GOV_CHANGES", tmp_path / "governor_changes.json")
+    fake = FakeMC()
+    monkeypatch.setattr("src.data_sources.magento_client.MagentoClient", lambda *a, **k: fake)
+    monkeypatch.setattr(app_mod, "_hot_seo_priority", lambda results=None: {"priority": prio})
+    monkeypatch.setattr("scripts.link_sources.list_posts", lambda mc: [])
+    (tmp_path / "latest_evaluation.json").write_text(json.dumps({"results": []}))
+    return fake
+
+
+P1 = {"sku": "g1", "name": "Sensory Table", "url": "https://s.com/sensory-table.html", "impressions": 300,
+      "query": "sensory table"}
+
+
+def test_review_autopilot_page_undo_works_and_marks_change(tmp_path, monkeypatch):
+    fake = _setup(tmp_path, monkeypatch, [P1])
+    app_mod._ap_popular_now({"log": []}, date(2027, 1, 11), set())
+    ch = json.loads((tmp_path / "governor_changes.json").read_text())[-1]
+    monkeypatch.setattr(app_mod, "_ap_internal",
+                        lambda m, ep, payload: app_mod.app.test_client().post(ep, json=payload).get_json())
+    r = app_mod.app.test_client().post("/api/autopilot/undo", json={"undo": ch["undo"]}).get_json()
+    assert r["success"] and pn.current_paths(fake.desc[11]) == []
+    assert json.loads((tmp_path / "governor_changes.json").read_text())[-1]["undone"]
+
+
+def test_review_plans_from_live_page_not_record(tmp_path, monkeypatch):
+    fake = _setup(tmp_path, monkeypatch, [P1])
+    # record claims the line is there, but a revert wiped it: the run must put it back
+    (tmp_path / "popular_now.json").write_text(json.dumps({"applied": {"11": ["/sensory-table.html"]}}))
+    app_mod._ap_popular_now({"log": []}, date(2027, 1, 11), set())
+    assert pn.current_paths(fake.desc[11]) == ["/sensory-table.html"]
+    # product stops qualifying: line comes off, earlier change entry is superseded (no grading of gone links)
+    monkeypatch.setattr(app_mod, "_hot_seo_priority", lambda results=None: {"priority": []})
+    app_mod._ap_popular_now({"log": []}, date(2027, 1, 18), set())
+    assert pn.current_paths(fake.desc[11]) == []
+    ch = json.loads((tmp_path / "governor_changes.json").read_text())
+    assert ch[0]["superseded"] and ch[0]["undone"] == "2027-01-18"
+
+
+def test_review_interlink_revert_keeps_live_line():
+    original = "<p>Text.</p>"
+    live = pn.set_block("<p>Text.</p><!-- governor-related-links -->x<!-- /governor-related-links -->",
+                        pn.build_block([("/now.html", "Now")]))
+    restored = pn.set_block(original, pn.get_block(live))
+    assert pn.current_paths(restored) == ["/now.html"] and "related-links" not in restored
+
+
+def test_review_names_not_double_escaped_and_shrink_allowed_on_recent_page():
+    assert ">A &amp; B<" in pn.build_block([("/a.html", "A &amp; B")])
+    info = {"10": {"name": "A", "path": "/Cat.html", "active": True, "impressions": 1}}
+    p = pn.plan([_prio("a", 9)], {"a": ["10"]}, info, {"10": ["/a.html", "/old.html"]}, {"/cat.html"})
+    assert p["writes"] and p["writes"][0]["items"] == [("/a.html", "A")]     # shrinking a recent page is allowed
+    p = pn.plan([_prio("a", 9), _prio("b", 8)], {"a": ["10"], "b": ["10"]}, info, {"10": ["/a.html"]}, {"/CAT.html"})
+    assert p["writes"] == []                                                 # growing it is not (case-insensitive)
