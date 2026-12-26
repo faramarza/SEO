@@ -30,7 +30,7 @@ CONCEPTS = {
     "color":          {"patterns": ["color", "colour"], "domain": "physical", "critical": False},
     "piece_count":    {"patterns": ["piece", "pieces", "quantity_in_set", "number_of_pieces"], "domain": "physical", "critical": False},
     "personalization": {"patterns": ["personaliz", "personalis", "custom_name", "customizable", "monogram", "name_options"], "domain": "personalization", "critical": True},
-    "lead_time":      {"patterns": ["lead_time", "production_time", "ships_in", "dispatch", "made_to_order", "processing_time", "handling_time"], "domain": "fulfillment", "critical": True},
+    "lead_time":      {"patterns": ["lead_time", "production_time", "ships_in", "dispatch", "made_to_order", "processing_time", "handling_time", "shipping_info"], "domain": "fulfillment", "critical": True},
 }
 # Concepts that are agent-critical, for scoring and prioritization.
 CRITICAL = [k for k, v in CONCEPTS.items() if v.get("critical")]
@@ -171,6 +171,12 @@ def build_record(product, attr_meta=None, media_base="", base_url=""):
         # personalization is proven by the product actually having options
         if concept == "personalization" and not val and is_custom:
             val, src = "customizable (has options)", "magento:options"
+        # no options at all = the buyer cannot personalize it; that is a known answer, not a gap (Dec 26 2026:
+        # 1,586 rugs/furniture were listed as 'missing personalization')
+        if concept == "personalization" and not val and not is_custom and not is_personalized(product):
+            val, src = "no (no custom options)", "magento:options"
+        if concept == "lead_time" and val:
+            val = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(val))).strip()
         rec["fields"][concept] = val
         rec["provenance"][concept] = src
         if not val:

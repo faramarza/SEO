@@ -143,3 +143,16 @@ if __name__ == "__main__":
         fn()
         print(f"  ✓ {fn.__name__}")
     print(f"{len(fns)} tests passed")
+
+
+def test_dec26_no_options_is_not_missing_personalization_and_shipping_info_is_lead_time():
+    from src.analysis.agentic_commerce import build_record
+    meta = {"shipping_info": {"label": "Shipping Info"}}
+    p = {"sku": "3802", "name": "Classroom Rug 7ft 6in x 12ft", "price": 554.95,
+         "custom_attributes": [{"attribute_code": "shipping_info",
+                                "value": "<p>Free shipping</p><p>Ships within 5-7 days of the order</p>"}]}
+    rec = build_record(p, meta)
+    assert "personalization" not in rec["missing_critical"]
+    assert rec["fields"]["personalization"].startswith("no")
+    assert "lead_time" not in rec["missing_critical"]
+    assert "5-7 days" in rec["fields"]["lead_time"] and "<p>" not in rec["fields"]["lead_time"]
