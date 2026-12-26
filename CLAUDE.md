@@ -112,6 +112,12 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 BUILT internal links for hot products (Frank: yes to both; ADR 0012 part 2): weekly 'Popular right
+  now' line on their top categories (marked block, max 3 products/page, 3 pages/run, Undo, graded as links) and blog
+  paste jobs on Stock Update. Independent review said DO NOT DEPLOY first (Undo from the Autopilot page would fail;
+  interlink revert could resurrect or wipe the line; records drift); fixed, re-reviewed: deploy. Lesson: any new
+  undo endpoint must be added to /api/autopilot/undo's allow list, and marked blocks must survive other writers'
+  restores. Superseded changes are no longer graded. Live writes NOT TESTED until the first run after deploy.
 - 2026-12-26 BUILT hot-at-the-maker SEO priority (Frank: 'the best one; everything else was window dressing'; ADR
   0012). CHECKED first: SEO Loop and Q&A feed never used the hot list (Q&A ordered by OUR sales, so hot items we
   rarely sell came last). Now qualifying pushed/PUSH products go first in the SEO Loop (arm 'hot', same safety

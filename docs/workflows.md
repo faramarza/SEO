@@ -26,3 +26,4 @@ Not automated by design (Frank does them): prices, stock applies, products on/of
 | Self-feeding + weekly report (`src/analysis/ap_report.py`, inside the Autopilot run) | daily (avoid list, fail streaks); weekly summary | data/ state, grades, log | Autopilot state (avoided pages), data/ap_report_week.json, bell | avoid after 2 DID NOT WORK; alarm after 3 failed runs; never widens scope (ADR 0010) | logged | bell | watchdog: weekly "report" job late after 8 days |
 
 Note (Dec 26, ADR 0012): the SEO Loop and the Merchant Q&A feed take qualifying Hot at the maker products first (src/analysis/hot_seo.py); no new job, same limits.
+Note (Dec 26, ADR 0012 part 2): Autopilot step 'popular_now' (weekly, under the links switch) writes a marked 'Popular right now' line on up to 3 category pages per run; Undo per page on the Autopilot page; failures logged and listed in the Report; watchdog covers it via REFRESH_EVERY.
