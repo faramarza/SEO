@@ -262,10 +262,19 @@ async function hotSeo(){
     <div style="color:#6b7280;font-size:12.5px;">Pushed or PUSH items get their Google title and Merchant Q&amp;A before anything else, but only when SEO can pay off: sold in 3+ weeks at the maker, switched on, not losing money, and Google already shows the page 50+ times a month.</div>`;
   h+=p.length?'<ul style="margin:6px 0 0 18px;">'+p.map(x=>`<li><b>${suEsc(x.name||x.sku)}</b>: ${suEsc(x.reason)}</li>`).join('')+'</ul>'
              :'<div style="margin-top:6px;">None qualify right now.</div>';
+  const pop=Object.entries(r.popular_on||{});
+  if(pop.length) h+=`<div style="margin-top:8px;"><b>"Popular right now" line</b> is on ${pop.length} categor${pop.length>1?'ies':'y'} (Undo per page on the Autopilot page).</div>`;
+  const bj=r.blog_jobs||[]; HOT_JOBS=bj;
+  if(bj.length){ h+=`<div style="margin-top:8px;"><b>Blog links to paste (${bj.length})</b>: Governor can't write blog posts. Open the post in the admin, paste the line at the very end (HTML view), Save, then click Pasted.</div><ul style="margin:4px 0 0 18px;">`+
+    bj.map((j,i)=>`<li><b>${suEsc(j.post)}</b> → ${suEsc(j.product||j.sku)}<br><code style="font-size:12px;">${suEsc(j.paste)}</code>
+      <button class="su-btn" onclick="hotJob(${i},'pasted',this)">Pasted</button> <button class="su-btn" onclick="hotJob(${i},'skipped',this)">Skip</button></li>`).join('')+'</ul>'; }
   if(n.length) h+=`<details style="margin-top:6px;"><summary>Not yet (${n.length})</summary><ul style="margin:4px 0 0 18px;">`+
       n.map(x=>`<li>${suEsc(x.name||x.sku)}: ${suEsc(x.why)}</li>`).join('')+'</ul></details>';
   el.innerHTML=h;
 }
+let HOT_JOBS=[];
+async function hotJob(i,status,b){ b.disabled=true; const key=(HOT_JOBS[i]||{}).key;
+  await fetch('/api/popular/blog-job',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,status})}); hotSeo(); }
 async function hotBuild(b){ await fetch('/api/hot/build',{method:'POST'}); hotLoad(); }
 async function hotPush(b){
   const skus=[...document.querySelectorAll('.hot-cb:checked')].map(c=>c.value);

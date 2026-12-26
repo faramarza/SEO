@@ -2041,7 +2041,14 @@ def _hot_seo_priority(eval_rows=None):
 
 @app.route("/api/hot/seo")
 def api_hot_seo():
-    return jsonify(_hot_seo_priority())
+    out = _hot_seo_priority()
+    try:
+        st = json.loads((DATA_PATH / "popular_now.json").read_text())
+    except (OSError, ValueError):
+        st = {}
+    out["blog_jobs"] = [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items() if v.get("status") == "open"]
+    out["popular_on"] = {k: v for k, v in (st.get("applied") or {}).items() if v}
+    return jsonify(out)
 
 
 @app.route("/api/hot/build", methods=["POST"])
@@ -18499,6 +18506,17 @@ def _run_autopilot_locked(today=None):
                 ap.log(st, "links", f"No links written on {src}: {res.get('error') or 'nothing new'}", False)
             plan["groups"] = [g for g in plan.get("groups", []) if ap._path(g.get("source_url")) != src]
 
+    # 5b) HOT PRODUCTS (ADR 0012): 'Popular right now' line on their categories + blog paste jobs, weekly.
+    if W.get("links") and "links" not in paused and ap.is_due(st, "popular_now", ap.REFRESH_EVERY["popular_now"], today):
+        st.setdefault("last_run", {})["popular_now"] = today.isoformat()
+        _ap_status("running", "popular right now")
+        try:
+            for msg in _ap_popular_now(st, today, recent):
+                done.append(msg)
+        except Exception as e:
+            ap.log(st, "links", f"Popular-right-now step failed: {e}", False)
+        ap.save_state(st)
+
     if W.get("titles") and "retitle" not in paused:
         _ap_status("running", "titles (SEO Loop)")
         before = {e.get("id"): e.get("status") for e in sl.load_state().get("experiments", [])}
@@ -18858,6 +18876,170 @@ def api_shopper_input():
     path.write_text(json.dumps(store, indent=1))
     return jsonify({"success": True, "type": ptype, "questions": store[ptype],
                     "note": "Products of this type get new Q&A on the next feed build."})
+
+
+_POPULAR = DATA_PATH / "popular_now.json"
+
+
+def _popular_load():
+    try:
+        return json.loads(_POPULAR.read_text())
+    except (OSError, ValueError):
+        return {"applied": {}, "undone": {}, "blog_jobs": {}}
+
+
+def _popular_write(mc, cid, block):
+    """Set (or remove) the marked line on one category; read back to confirm. Returns (ok, error)."""
+    from src.analysis import popular_now as pn
+    sc = mc.scoped_description("category", int(cid))
+    if sc is None:
+        return False, "could not read the category description"
+    new = pn.set_block(sc["store"], block)
+    if new == sc["store"]:
+        return True, None
+    mc.update_category_description(int(cid), new)
+    after = mc.scoped_description("category", int(cid)) or {}
+    want = pn.current_paths(new)
+    return (pn.current_paths(after.get("store") or "") == want), None
+
+
+def _ap_popular_now(st, today, recent):
+    """ADR 0012 part 2. Weekly: put a 'Popular right now' line on the top categories of qualifying hot products
+    (max 3 per page, 3 pages per run, Undo per page), take it off when they stop qualifying, and list blog posts
+    about those products where Frank can paste a link. Returns short 'done' messages."""
+    from datetime import timedelta
+    from src.analysis import autopilot as ap
+    from src.analysis import popular_now as pn
+    from src.data_sources.magento_client import MagentoClient
+    from scripts.hot_products import SKIP_CATEGORIES, TRENDING_KEY
+    try:
+        results = json.loads((DATA_PATH / "latest_evaluation.json").read_text()).get("results", [])
+    except (OSError, ValueError):
+        results = []
+    prio = _hot_seo_priority(results).get("priority") or []
+    state = _popular_load()
+    applied = {str(k): v for k, v in (state.get("applied") or {}).items()}
+    undone = {str(k): v for k, v in (state.get("undone") or {}).items()
+              if v >= (today - timedelta(days=42)).isoformat()}
+    if not prio and not any(applied.values()):
+        ap.log(st, "links", "Popular right now: no hot product qualifies yet (see Stock Update, SEO priority)")
+        return []
+    mc = MagentoClient()
+    trending = (mc.category_by_url_key(TRENDING_KEY) or {}).get("id")
+    impr = {}
+    for r in results:
+        if (r.get("asset_type") or "") == "category":
+            impr[pn.path_of(r.get("url")).lower()] = int(r.get("gsc_impressions") or 0)
+    product_cats, cat_info = {}, {}
+    for r in prio:
+        try:
+            links, _set, _type = mc.product_category_links(r["sku"])
+        except Exception as e:
+            ap.log(st, "links", f"Popular right now: categories of {r['sku']} unreadable: {e}", False)
+            continue
+        cids = [str(l["category_id"]) for l in links
+                if l["category_id"] not in SKIP_CATEGORIES and l["category_id"] != trending]
+        product_cats[r["sku"]] = [c for c in cids if c not in undone]
+        for c in cids:
+            if c in cat_info:
+                continue
+            raw = mc.category_raw(int(c))
+            path = "/" + (mc._attr(raw, "url_path") or mc._attr(raw, "url_key") or "") + ".html"
+            cat_info[c] = {"name": raw.get("name", ""), "active": bool(raw.get("is_active")) and int(raw.get("level") or 0) >= 2,
+                           "path": path, "impressions": impr.get(path.lower(), 0)}
+    p = pn.plan(prio, product_cats, cat_info, applied, recent)
+    for why in p["skipped"]:
+        ap.log(st, "links", f"Popular right now skipped {why}")
+    done = []
+    changes = json.loads(_GOV_CHANGES.read_text()) if _GOV_CHANGES.exists() else []
+    for w in p["writes"]:
+        info = cat_info[w["cid"]]
+        try:
+            ok, err = _popular_write(mc, w["cid"], pn.build_block(w["items"]))
+        except Exception as e:
+            ok, err = False, str(e)[:200]
+        if not ok:
+            ap.log(st, "links", f"Popular right now on {info['path']} not confirmed: {err or 'read-back differs'}", False)
+            continue
+        applied[w["cid"]] = [x[0] for x in w["items"]]
+        undo = {"endpoint": "/api/popular/undo", "payload": {"cid": w["cid"]}}
+        changes.append({"id": f"G{len(changes) + 1}", "date": today.isoformat(),
+                        "check": (today + timedelta(days=42)).isoformat(), "pages": [x[0] for x in w["items"]],
+                        "source_page": info["path"], "queries": [], "type": "links", "auto": True, "undo": undo,
+                        "change": f"popular right now on {info['path']} -> " + ", ".join(x[0] for x in w["items"])})
+        ap.log(st, "links", f"Popular right now on {info['path']}: " + ", ".join(x[1] for x in w["items"]), True, undo)
+        done.append(f"popular-right-now links on {info['path']}")
+        recent.add(info["path"])
+    for c in p["removals"]:
+        try:
+            ok, err = _popular_write(mc, c, "")
+        except Exception as e:
+            ok, err = False, str(e)[:200]
+        if ok:
+            applied[c] = []
+            ap.log(st, "links", f"Popular right now removed from category {c}: its products no longer qualify", True)
+        else:
+            ap.log(st, "links", f"Removing popular right now from category {c} failed: {err}", False)
+    _GOV_CHANGES.write_text(json.dumps(changes, indent=1))
+    state["applied"] = applied
+    # Blog posts ABOUT each product (find_link_sources rules: product named for real, post about it); Frank pastes.
+    try:
+        from scripts.link_sources import list_posts
+        from scripts import product_demand as pd
+        posts = [x for x in list_posts(mc) if x.get("kind", "post") == "post"]
+        jobs = state.setdefault("blog_jobs", {})
+        new = 0
+        for r in prio:
+            if not r.get("query") or not pd.head_kind(r["query"]):
+                continue      # can't tell the product type from its search: no loose blog matches
+            for s_ in pd.find_link_sources(posts, pn.path_of(r["url"]), r["query"], n=2):
+                key = f"{r['sku']}|{s_['url']}"
+                if key not in jobs:
+                    jobs[key] = {"sku": r["sku"], "product": r.get("name"), "post": s_["post"], "post_url": s_["url"],
+                                 "paste": pd.end_of_post_line(s_["paste"]), "found": today.isoformat(), "status": "open"}
+                    new += 1
+        if new:
+            _save_notification({"type": "autopilot", "severity": "info",
+                                "message": f"{new} blog link(s) for hot products are ready to paste (Stock Update, SEO priority)."})
+    except Exception as e:
+        ap.log(st, "links", f"Blog link jobs for hot products failed: {e}", False)
+    _POPULAR.write_text(json.dumps(state, indent=1))
+    return done
+
+
+@app.route("/api/popular/undo", methods=["POST"])
+def api_popular_undo():
+    """Take the 'Popular right now' line off one category and keep it off for 6 weeks."""
+    from src.data_sources.magento_client import MagentoClient
+    cid = str((request.get_json(silent=True) or {}).get("cid") or "")
+    if not re.fullmatch(r"\d{1,6}", cid):
+        return jsonify({"error": "bad category id"}), 400
+    try:
+        ok, err = _popular_write(MagentoClient(), cid, "")
+    except Exception as e:
+        return jsonify({"error": f"Magento write failed: {str(e)[:200]}"}), 502
+    if not ok:
+        return jsonify({"error": err or "the line is still there after the write"}), 502
+    state = _popular_load()
+    state.setdefault("applied", {})[cid] = []
+    state.setdefault("undone", {})[cid] = datetime.now().date().isoformat()
+    _POPULAR.write_text(json.dumps(state, indent=1))
+    return jsonify({"success": True})
+
+
+@app.route("/api/popular/blog-job", methods=["POST"])
+def api_popular_blog_job():
+    """Mark a hot-product blog link as pasted or skipped."""
+    b = request.get_json(silent=True) or {}
+    key, status = str(b.get("key") or ""), b.get("status")
+    if status not in ("pasted", "skipped"):
+        return jsonify({"error": "status must be pasted or skipped"}), 400
+    state = _popular_load()
+    if key not in (state.get("blog_jobs") or {}):
+        return jsonify({"error": "unknown job"}), 404
+    state["blog_jobs"][key].update(status=status, at=datetime.now().date().isoformat())
+    _POPULAR.write_text(json.dumps(state, indent=1))
+    return jsonify({"success": True})
 
 
 def _ap_outreach(st, today):
