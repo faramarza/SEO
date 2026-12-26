@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 BUILT Dashboard page /business (Frank: build it, fix the other charts; ADR 0011): trust lights, tiles
+  (profit after ads last week / last 4 weeks, orders, ad spend, school+business orders, each vs the same weeks last
+  year), weekly YoY, monthly spend vs profit, profit by line, money-search positions with Governor changes marked,
+  spend test. MISTAKE caught: an older /dashboard page existed (my first write overwrote its template; restored, new
+  page moved to /business, old one relabeled 'SEO posture'). Lesson: check a route/template name exists before
+  creating it. Chart legends FIXED (Frank: colors without a legend): Money 6a/6c and Growth AI visibility now name
+  every color. ads_marginal now runs daily. Browser check with sample data PASS; real data NOT TESTED until deploy.
 - 2026-12-26 BUILT charts on Money This Week (Frank: yes to #1 and #2): 6a monthly ad spend vs profit after ads (24
   months, Nov-Dec grey; from data/ads_marginal.json, now refreshed weekly by the Autopilot) and 6c spend test tracker
   (weekly profit after ads, baseline vs test, baseline pace and stop line). Checked in a headless browser with sample
