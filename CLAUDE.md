@@ -112,6 +112,12 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 BUILT (Frank: 'Do both'; ADR 0013): (1) money pages get internal links first: weak = category at
+  #6.5-15, 500+ impr/28d, <30 internal links; daily link step takes Topic Map jobs to them first (same safety
+  rules), one new linking change per page per 21 days, blog paste jobs on the Autopilot page, outreach drafts aimed
+  at them first; stale/missing evaluation alarms instead of acting. (2) Agentic Commerce shows only real problems:
+  customer price incl. specials/sale price, no GTIN for personalized items, missing fields summarised per field.
+  Independent review 11 findings, all fixed, re-review: deploy. Live runs NOT TESTED until deploy.
 - 2026-12-26 Frank reviewed Duplication and Tracking pages. DUPLICATION was dangerous: one 'cluster' of 315 pages
   told him to 301-redirect /name-trains.html etc. into name puzzles. Causes (checked): single-linkage chaining (A~B,
   B~C => A~C) and redirected old URLs (spellmaster -> name-trains = '100%'); real money pages share only 5-6% text.

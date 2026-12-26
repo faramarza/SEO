@@ -27,3 +27,4 @@ Not automated by design (Frank does them): prices, stock applies, products on/of
 
 Note (Dec 26, ADR 0012): the SEO Loop and the Merchant Q&A feed take qualifying Hot at the maker products first (src/analysis/hot_seo.py); no new job, same limits.
 Note (Dec 26, ADR 0012 part 2): Autopilot step 'popular_now' (weekly, under the links switch) writes a marked 'Popular right now' line on up to 3 category pages per run; Undo per page on the Autopilot page; failures logged and listed in the Report; watchdog covers it via REFRESH_EVERY.
+Note (Dec 26, ADR 0013): Autopilot step 'money_links' (weekly, under the links switch) refreshes blog paste jobs to weak money pages; the daily link step orders its jobs money pages first. Missing/stale evaluation = failure logged, nothing changed.
