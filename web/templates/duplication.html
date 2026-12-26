@@ -76,18 +76,19 @@ function render(){
         const others = c.consolidate||[];
         html += `<div class="card" style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <strong style="font-size:14px;">Cluster ${i+1}: ${c.page_count} templated pages · up to ${c.max_overlap}% shared passages</strong>
+                <strong style="font-size:14px;">Group ${i+1}: ${c.page_count} ${escHtml(c.pillar.asset_type||'')} pages sharing up to ${c.max_overlap}% of their text</strong>
             </div>
             <div style="margin-top:8px;font-size:13px;">
                 <div style="padding:6px 10px;background:var(--accent-green,#059669)18;border-left:3px solid var(--accent-green,#059669);border-radius:4px;">
-                    ✅ <strong>KEEP as the pillar</strong> (most demand):
+                    <strong>Main page</strong> (most Google impressions):
                     <a href="${escHtml(c.pillar.url)}" target="_blank">${escHtml(fp(c.pillar.url))}</a>
                     <span style="color:var(--text-muted);">${(c.pillar.impressions||0).toLocaleString()} impr — ${escHtml(c.pillar.title||'')}</span>
                 </div>
                 <div style="margin-top:6px;padding:6px 10px;background:var(--accent-red,#dc2626)12;border-left:3px solid var(--accent-red,#dc2626);border-radius:4px;">
-                    🔀 <strong>CONSOLIDATE into the pillar &amp; 301-redirect</strong> (or make genuinely distinct):
+                    <strong>What to do:</strong> ${escHtml(c.advice||'Review by hand; nothing is changed automatically.')}<br>
+                    <span style="color:var(--text-muted);">Pages that share text with the main page:</span>
                     <ul style="margin:4px 0 0 16px;">
-                    ${others.map(o=>`<li><a href="${escHtml(o.url)}" target="_blank">${escHtml(fp(o.url))}</a> <span style="color:var(--text-muted);">${(o.impressions||0).toLocaleString()} impr</span></li>`).join('')}
+                    ${others.map(o=>`<li><a href="${escHtml(o.url)}" target="_blank">${escHtml(fp(o.url))}</a> <span style="color:var(--text-muted);">${(o.impressions||0).toLocaleString()} impr${o.overlap!=null?', '+o.overlap+'% shared':''}</span></li>`).join('')}
                     </ul>
                 </div>
             </div>

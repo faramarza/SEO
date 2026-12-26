@@ -18150,12 +18150,16 @@ def _dup_scan_job():
                 and (r.get("gsc_impressions", 0) or 0) >= DUP_MIN_IMPRESSIONS]
         cand.sort(key=lambda r: -(r.get("gsc_impressions", 0) or 0))
         cand = cand[:DUP_MAX_PAGES]
-        pages, fetched = [], 0
+        pages, fetched, skipped_redirects = [], 0, []
         for i, r in enumerate(cand):
             _dup_job["phase"] = f"fetching {i+1}/{len(cand)}: {r['url'].rsplit('/',1)[-1][:36]}"
             html = polite_fetch(r["url"], timeout=25)
             if not html:
                 continue
+            canon = dup.canonical_path(html)
+            if canon and canon != dup._path(r["url"]):
+                skipped_redirects.append({"url": r["url"], "is": canon})
+                continue           # redirects/canonicalises to another page: it IS that page, not a copy
             words = dup.page_words(html)
             if len(words) < dup.MIN_WORDS:
                 continue
@@ -18163,7 +18167,7 @@ def _dup_scan_job():
             if not sh:
                 continue
             pages.append({
-                "url": r["url"], "shingles": sh,
+                "url": r["url"], "shingles": sh, "asset_type": r.get("asset_type") or "",
                 "impressions": r.get("gsc_impressions", 0) or 0,
                 "title": (r.get("page_metadata", {}) or {}).get("title", ""),
             })
@@ -18173,6 +18177,7 @@ def _dup_scan_job():
         thr = float(store.get("settings", {}).get("threshold", dup.DUP_THRESHOLD))
         clusters = dup.find_clusters(pages, threshold=thr)
         store["clusters"] = clusters
+        store["redirected"] = skipped_redirects[:200]
         dup.run_report(store, len(cand), fetched, len(clusters))
         dup.save_store(store)
         _dup_job["note"] = (f"Scanned {fetched} pages → {len(clusters)} "

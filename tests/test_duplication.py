@@ -75,3 +75,30 @@ if __name__ == "__main__":
         fn()
         print(f"  ✓ {fn.__name__}")
     print(f"{len(fns)} tests passed")
+
+
+def _pg(url, words, impr, kind="product"):
+    from src.analysis import duplication as d
+    return {"url": url, "shingles": d.shingles(words.split()), "impressions": impr, "title": url, "asset_type": kind}
+
+
+def test_dec26_no_chaining_and_no_cross_type_clusters():
+    """Frank Dec 26: one 'cluster' of 315 pages told him to 301 /name-trains.html into name puzzles."""
+    from src.analysis import duplication as d
+    base = " ".join(f"w{i}" for i in range(60))
+    a = _pg("/a.html", base, 900)                                             # A
+    b = _pg("/b.html", " ".join(f"w{i}" for i in range(30, 90)), 500)         # B overlaps A and C
+    c = _pg("/c.html", " ".join(f"w{i}" for i in range(60, 120)), 100)        # C shares nothing with A
+    cat = _pg("/cat.html", base, 5000, kind="category")                       # same text, but a category
+    cl = d.find_clusters([a, b, c, cat], threshold=12)
+    urls = [sorted([x["pillar"]["url"]] + [m["url"] for m in x["consolidate"]]) for x in cl]
+    assert ["/a.html", "/b.html"] in urls and not any("/c.html" in u and "/a.html" in u for u in urls)
+    assert not any("/cat.html" in u for u in urls)                            # category never grouped with products
+    assert all("redirect" not in x["advice"].lower() or x["pillar"]["asset_type"] == "blog" for x in cl)
+
+
+def test_dec26_canonical_elsewhere_detected():
+    from src.analysis import duplication as d
+    html = '<link rel="canonical" href="https://alphabet-trains.com/name-trains.html" />'
+    assert d.canonical_path(html) == "/name-trains.html"
+    assert d._path("https://alphabet-trains.com/montessori-spellmaster-toy.html") != d.canonical_path(html)

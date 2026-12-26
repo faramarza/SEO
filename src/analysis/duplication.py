@@ -91,66 +91,80 @@ class _UnionFind:
             self.parent[ra] = rb
 
 
-def find_clusters(pages, threshold: float = DUP_THRESHOLD):
-    """pages: [{"url","shingles"(set),"impressions","title"}]. Returns clusters
-    of pages that share > threshold passages, each with the pairwise overlaps.
+def canonical_path(html: str) -> str:
+    """Path of <link rel="canonical">, '' if none. A page whose canonical is another page (or that redirected to
+    one) is not a duplicate: it IS that page (Dec 26 2026: /montessori-spellmaster-toy.html redirects to
+    /name-trains.html and was reported as 100% duplicate)."""
+    m = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]*>', html or "", re.I)
+    if not m:
+        return ""
+    h = re.search(r'href=["\']([^"\']+)', m.group(0))
+    return _path(h.group(1)) if h else ""
 
-    Candidate pairs are generated via an inverted shingle index (only pages
-    that share at least one passage are ever compared) — the scalable way,
-    so this stays fast even over hundreds of pages.
+
+def _path(u: str) -> str:
+    u = (u or "").split("?")[0].split("#")[0]
+    if "://" in u:
+        rest = u.split("://", 1)[1]
+        u = "/" + rest.split("/", 1)[1] if "/" in rest else "/"
+    return u.rstrip("/").lower() or "/"
+
+
+def find_clusters(pages, threshold: float = DUP_THRESHOLD):
+    """pages: [{"url","shingles"(set),"impressions","title","asset_type"}]. Returns clusters of pages that each
+    share > threshold passages WITH THE PILLAR itself.
+
+    Dec 26 2026: this used single-linkage (A~B and B~C put A and C together), which chained 315 unrelated pages
+    (rug variants, track brackets, redirected old products) into one cluster with name puzzles as 'pillar' and
+    told Frank to 301-redirect /name-trains.html. Now star clusters: the highest-impression unassigned page is the
+    pillar and only pages that overlap IT directly join. Pages of a different type (category vs product vs blog)
+    never join each other's cluster.
     """
-    # Inverted index: shingle -> [page indexes]. Only pages sharing a shingle
-    # become candidate pairs.
     index = {}
     for i, p in enumerate(pages):
         for sh in p["shingles"]:
             index.setdefault(sh, []).append(i)
-    candidates = set()
+    neighbours = {}
     for plist in index.values():
-        if len(plist) > 1:
-            for a in range(len(plist)):
-                for b in range(a + 1, len(plist)):
-                    candidates.add((plist[a], plist[b]))
-
-    edges = []
-    for i, j in candidates:
-        pct = overlap_pct(pages[i]["shingles"], pages[j]["shingles"])
-        if pct >= threshold:
-            edges.append((pct, i, j))
-
-    if not edges:
-        return []
-    uf = _UnionFind(range(len(pages)))
-    for _, i, j in edges:
-        uf.union(i, j)
-    # Group page indexes by cluster root
-    groups = {}
-    involved = {i for _, i, j in edges} | {j for _, i, j in edges}
-    for i in involved:
-        groups.setdefault(uf.find(i), set()).add(i)
-
-    clusters = []
-    for members in groups.values():
-        members = sorted(members, key=lambda i: -(pages[i].get("impressions") or 0))
-        pair_overlaps = [
-            {"a": pages[i]["url"], "b": pages[j]["url"], "pct": round(pct, 1)}
-            for pct, i, j in sorted(edges, reverse=True)
-            if i in members and j in members]
-        pillar = pages[members[0]]                # highest-impression page = keep
+        if 1 < len(plist) <= 50:          # a passage on 50+ pages is site chrome, not content
+            for a in plist:
+                neighbours.setdefault(a, set()).update(x for x in plist if x != a)
+    order = sorted(range(len(pages)), key=lambda i: -(pages[i].get("impressions") or 0))
+    assigned, clusters = set(), []
+    for i in order:
+        if i in assigned:
+            continue
+        members = []
+        for j in sorted(neighbours.get(i, ()), key=lambda j: -(pages[j].get("impressions") or 0)):
+            if j in assigned or (pages[j].get("asset_type") or "") != (pages[i].get("asset_type") or ""):
+                continue
+            pct = overlap_pct(pages[i]["shingles"], pages[j]["shingles"])
+            if pct >= threshold:
+                members.append((j, pct))
+        if not members:
+            continue
+        assigned.add(i)
+        assigned.update(j for j, _ in members)
+        pillar = pages[i]
+        kind = pillar.get("asset_type") or ""
         clusters.append({
             "pillar": {"url": pillar["url"], "title": pillar.get("title", ""),
-                       "impressions": pillar.get("impressions", 0)},
-            "consolidate": [
-                {"url": pages[i]["url"], "title": pages[i].get("title", ""),
-                 "impressions": pages[i].get("impressions", 0)}
-                for i in members[1:]],
-            "max_overlap": max((o["pct"] for o in pair_overlaps), default=0),
-            "pair_overlaps": pair_overlaps[:20],
-            "page_count": len(members),
+                       "impressions": pillar.get("impressions", 0), "asset_type": kind},
+            "consolidate": [{"url": pages[j]["url"], "title": pages[j].get("title", ""),
+                             "impressions": pages[j].get("impressions", 0), "overlap": round(pct, 1)}
+                            for j, pct in members],
+            "max_overlap": round(max(p for _, p in members), 1),
+            "pair_overlaps": [{"a": pillar["url"], "b": pages[j]["url"], "pct": round(pct, 1)}
+                              for j, pct in members][:20],
+            "page_count": len(members) + 1,
+            # Advice by page type: never 'redirect' categories (they are shop pages with their own products).
+            "advice": ("Same text on several category pages: make each intro specific to its own products. "
+                       "Do NOT redirect category pages." if kind == "category" else
+                       "Product variants share the maker's description: fine for sizes/colors of one item; "
+                       "if they are separate products, give each its own first paragraph." if kind == "product" else
+                       "Same article at two addresses: keep one and redirect the other."),
         })
-    # Worst (most templated, most demand) first.
-    clusters.sort(key=lambda c: (-c["max_overlap"],
-                                 -(c["pillar"]["impressions"] or 0)))
+    clusters.sort(key=lambda c: (-c["max_overlap"], -(c["pillar"]["impressions"] or 0)))
     return clusters
 
 
