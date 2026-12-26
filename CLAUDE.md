@@ -112,6 +112,13 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 Frank reviewed Duplication and Tracking pages. DUPLICATION was dangerous: one 'cluster' of 315 pages
+  told him to 301-redirect /name-trains.html etc. into name puzzles. Causes (checked): single-linkage chaining (A~B,
+  B~C => A~C) and redirected old URLs (spellmaster -> name-trains = '100%'); real money pages share only 5-6% text.
+  Fixed: star clusters, same page type only, redirect/canonical-elsewhere pages skipped, never 'redirect a category'.
+  Nothing ever acted on those clusters (SEO Loop only uses the /blog/post/ rule). TRACKING said CRITICAL: GSC 28
+  days vs GA4 ~13 clean days (ratio 0.45 = 13/28); now same days and 10+ expected visits per page. Lesson: any
+  comparison must use the same window; any clustering must not chain.
 - 2026-12-26 FIXED (Frank: Plumbing Audit 'Run audit' flips back, second click says already running, never knows
   if it died): 8 background jobs kept their running flag in ONE gunicorn worker's memory; status checks hit other
   workers. Now src/analysis/shared_job.SharedJob (data/jobs/<name>.json, atomic): every worker sees the same state,
