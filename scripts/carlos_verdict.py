@@ -393,6 +393,11 @@ def main():
 
             if not (bi or ci):
                 v = "NO DATA in retained window (demand unknown here, not zero)."
+            elif not bi:
+                # Dec 26 2026: a 0 baseline here is Search Console's ~16-month retention, not zero clicks; comparing
+                # against it called every category 'PAID OFF'.
+                v = ("NO BASELINE, Search Console has no data for the baseline window (it keeps ~16 months), "
+                     "so there is nothing to compare with. Cannot judge from this run.")
             elif selling and converting and (clicks_up or rank_up):
                 v = (f"PAID OFF, rank/clicks up AND organic sells "
                      f"(${c['revenue']:,.0f}, {conv:.1f}% conv).")

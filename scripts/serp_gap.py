@@ -57,14 +57,22 @@ def words(url):
                       headers={"User-Agent": "Mozilla/5.0 (compatible; GovernorSEO/1.0)"})
         t = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", r.text)
         t = re.sub(r"(?s)<[^>]+>", " ", t)
-        return len(re.findall(r"[A-Za-z]{2,}", t))
+        n = len(re.findall(r"[A-Za-z]{2,}", t))
+        # Dec 26 2026: under 50 words = the site served a bot check or a script-only page, not its real text
+        return n if n >= 50 else None
     except Exception:
         return None
 
 
+LINK_ERRORS = {}
+
+
 def links(target):
     s = fetch_backlinks_summary(target)
-    return s.get("referring_domains") if s.get("available") else None
+    if not s.get("available"):
+        LINK_ERRORS[s.get("reason") or "unknown"] = LINK_ERRORS.get(s.get("reason") or "unknown", 0) + 1
+        return None
+    return s.get("referring_domains")
 
 
 def fmt(n):
@@ -108,6 +116,11 @@ def main():
     for q in qs:
         show(q)
     print("\n'links' = number of different websites linking (referring domains), from DataForSEO.")
+    print("'words' '-' = the page could not be read (bot check or script-only page), NOT a short page.")
+    if LINK_ERRORS:
+        print("\n!! LINK DATA MISSING, the link comparison CANNOT be judged from this run. Reason(s):")
+        for reason, n in LINK_ERRORS.items():
+            print(f"   {n}x  {reason}")
 
 
 if __name__ == "__main__":
