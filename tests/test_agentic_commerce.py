@@ -121,6 +121,14 @@ def test_dec26_special_price_is_not_a_conflict_and_missing_is_summarised():
     assert ms.get("gtin") == 3
 
 
+def test_review_gtin_exemption_needs_personalization_evidence():
+    branded_with_rush = _product(name="Guidecraft Rainbow Blocks", options=[{"title": "Rush delivery"}])
+    assert "gtin" in ac.build_record(branded_with_rush, ATTR_META)["missing_critical"]
+    stool = _product(name="Heirloom Step Stool", options=[{"title": "Child's name"}, {"title": "Please Acknowledge"}])
+    assert "gtin" not in ac.build_record(stool, ATTR_META)["missing_critical"]
+    assert ac.is_personalized({"name": "Personalised Book", "options": []})
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

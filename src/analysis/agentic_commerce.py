@@ -90,11 +90,30 @@ def _image_url(product, ca, media_base):
     return path or ""
 
 
+_PERSONAL_RX = None
+
+
+def is_personalized(product) -> bool:
+    """Custom-made for the buyer (name, initials, monogram...). Any option is NOT enough: stools carry a shared
+    lead-time acknowledgement option and name trains a Christmas Express checkbox (review, Dec 26 2026)."""
+    import re
+    global _PERSONAL_RX
+    if _PERSONAL_RX is None:
+        _PERSONAL_RX = re.compile(r"personali[sz]|monogram|custom name|your (child'?s )?name|initials?|"
+                                  r"\bname (train|puzzle|stool|book|blanket)|enter (the )?name|engrav", re.I)
+    if _PERSONAL_RX.search(product.get("name") or ""):
+        return True
+    # an option that asks the buyer for a name, initials or text to put on the item
+    opt_rx = re.compile(r"\bnames?\b|initials?|monogram|personali[sz]|engrav|\btext\b|letters?\b", re.I)
+    return any(opt_rx.search(str(o.get("title") or "")) for o in product.get("options") or [])
+
+
 def effective_price(price, special, frm=None, to=None, today=None):
     """What the customer pays today: the special price when it is active and lower (Dec 26 2026: BK200 regular
     $43.99 with special $39.99 was reported as a feed conflict although both charge $39.99)."""
-    from datetime import date
-    today = (today or date.today()).isoformat()
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = (today or datetime.now(ZoneInfo("America/Los_Angeles")).date()).isoformat()
     try:
         p = float(price)
     except (TypeError, ValueError):
@@ -157,7 +176,7 @@ def build_record(product, attr_meta=None, media_base="", base_url=""):
         if not val:
             rec["missing"].append(concept)
             # Custom-made / personalized items have no GTIN; Google expects 'no identifier' for them (Dec 26 2026).
-            exempt = concept == "gtin" and (is_custom or "personaliz" in _norm(product.get("name")))
+            exempt = concept == "gtin" and is_personalized(product)
             if spec.get("critical") and not exempt:
                 rec["missing_critical"].append(concept)
     return rec

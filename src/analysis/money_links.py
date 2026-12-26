@@ -41,10 +41,13 @@ def weak_money_pages(results: list) -> list:
     return sorted(rows, key=lambda x: -x["impressions"])
 
 
-def prioritize(groups: list, weak: list) -> list:
+def prioritize(groups: list, weak: list, recent=None) -> list:
     """Topic Map link groups with jobs that link to a weak money page moved to the front (those links first inside
-    the group); everything else keeps its order behind them."""
-    targets = {w["path"]: i for i, w in enumerate(weak)}
+    the group); everything else keeps its order behind them. A money page that got links in the last 21 days
+    (it is in `recent`) waits, so each page gets at most one new linking change per 3 weeks and its grade stays
+    readable (review Dec 26 2026)."""
+    recent_l = {(p or "").rstrip("/").lower() for p in (recent or ())}
+    targets = {w["path"]: i for i, w in enumerate(weak) if w["path"] not in recent_l}
     first, rest = [], []
     for g in groups or []:
         hits = [lk for lk in g.get("links") or [] if _path(lk.get("target_url")) in targets]
@@ -68,6 +71,8 @@ def blog_paste_jobs(groups: list, weak: list) -> list:
         for lk in g.get("links") or []:
             if _path(lk.get("target_url")) in targets:
                 href, anchor = _path(lk["target_url"]), (lk.get("anchor") or lk.get("target_title") or "").strip()
+                if not anchor:
+                    continue          # a link with no words is useless
                 out.append({"post": g.get("source_title") or g.get("source_url"), "post_url": g.get("source_url"),
                             "target": href,
                             "paste": f'<p>See our <a href="{_h.escape(href, quote=True)}">{_h.escape(anchor)}</a>.</p>'})

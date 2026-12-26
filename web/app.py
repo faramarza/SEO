@@ -2047,7 +2047,8 @@ def api_hot_seo():
         st = json.loads((DATA_PATH / "popular_now.json").read_text())
     except (OSError, ValueError):
         st = {}
-    out["blog_jobs"] = [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items() if v.get("status") == "open"]
+    out["blog_jobs"] = [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items()
+                        if v.get("status") == "open" and v.get("kind") != "money"]
     out["popular_on"] = {k: v for k, v in (st.get("applied") or {}).items() if v}
     return jsonify(out)
 
@@ -17681,19 +17682,24 @@ def _agentic_feed():
         d = {}
         for ch in item:
             tag = ns(ch.tag)
-            if tag in ("id", "price", "sale_price", "availability", "gtin", "brand",
+            if tag in ("id", "price", "sale_price", "sale_price_effective_date", "availability", "gtin", "brand",
                        "title", "image_link", "link", "product_type", "mpn"):
                 d[tag] = (ch.text or "").strip()
         sku = d.get("id", "")
         slug = re.sub(r"\.html?$", "", (d.get("link", "").rstrip("/").rsplit("/", 1)[-1])) if d.get("link") else ""
-        # normalize price like "59.00 USD" → 59.0
+        # normalize price like "1,299.00 USD" -> 1299.0 (commas stripped: review Dec 26 2026)
+        def _num(v):
+            mnum = re.search(r"[\d.]+", (v or "").replace(",", ""))
+            return float(mnum.group()) if mnum else None
         if d.get("price"):
-            mnum = re.search(r"[\d.]+", d["price"])
-            d["price"] = float(mnum.group()) if mnum else d["price"]
-        if d.get("sale_price"):          # what Google shows as the price when a sale price is sent
-            mnum = re.search(r"[\d.]+", d["sale_price"])
-            if mnum:
-                d["price"] = float(mnum.group())
+            d["price"] = _num(d["price"]) if _num(d["price"]) is not None else d["price"]
+        sp = _num(d.get("sale_price"))
+        if sp is not None and isinstance(d.get("price"), float) and 0 < sp < d["price"]:
+            rng = (d.get("sale_price_effective_date") or "").split("/")
+            today_ = datetime.now().date().isoformat()
+            active = len(rng) != 2 or (rng[0][:10] <= today_ <= rng[1][:10])
+            if active:                   # what Google shows as the price while the sale runs
+                d["price"] = sp
         rec = {"price": d.get("price"), "availability": d.get("availability"),
                "gtin": d.get("gtin"), "brand": d.get("brand"), "name": d.get("title"),
                "image": d.get("image_link")}
@@ -17748,7 +17754,7 @@ def _agentic_run_job():
                 schema = {}
             fd = feed.get(rec["sku"]) or feed.get("slug:" + rec.get("url_key", ""))
             rec["surfaces"] = {"schema": schema, "feed": fd}
-            rec["consistency"] = acx.consistency_audit(rec, storefront=schema, schema=schema, feed=fd)
+            rec["consistency"] = acx.consistency_audit(rec, storefront=None, schema=schema, feed=fd)
             surfaced += 1
 
         # Score every record (surface component only where reconciled).
@@ -18516,11 +18522,14 @@ def _run_autopilot_locked(today=None):
         try:
             plan = _ta_interlink_plan()
             plan = _subtract_applied_interlinks(plan) if plan.get("groups") else plan
-            from src.analysis import money_links as _ml
-            plan["groups"] = _ml.prioritize(plan.get("groups") or [], _weak_money_pages())   # ADR 0013
         except Exception as e:
             plan = {"groups": []}
             ap.log(st, "links", f"Link plan failed: {e}", False)
+        try:                         # ADR 0013: money pages first; a ranking failure keeps the normal order
+            from src.analysis import money_links as _ml
+            plan["groups"] = _ml.prioritize(plan.get("groups") or [], _weak_money_pages(), recent)
+        except Exception as e:
+            ap.log(st, "links", f"Money-page ordering skipped today: {e}", False)
         for _ in range(ap.LINK_PAGES_PER_DAY):
             job = ap.pick_link_job(plan.get("groups"), recent)
             if not job:
@@ -18950,13 +18959,19 @@ def _popular_write(mc, cid, block):
     return (pn.current_paths(after.get("store") or "") == want), None
 
 
-def _weak_money_pages():
-    """ADR 0013: category pages at #6.5-15 with 500+ impressions and few internal links."""
+def _weak_money_pages(strict=False):
+    """ADR 0013: category pages at #6.5-15 with 500+ impressions and few internal links. strict=True raises when
+    the evaluation is missing or older than 35 days (so callers alarm instead of acting on nothing)."""
     from src.analysis import money_links as ml
+    p = DATA_PATH / "latest_evaluation.json"
     try:
-        results = json.loads((DATA_PATH / "latest_evaluation.json").read_text()).get("results", [])
+        results = json.loads(p.read_text()).get("results", [])
     except (OSError, ValueError):
+        if strict:
+            raise RuntimeError("no Search Console evaluation found (run one on Setup)")
         return []
+    if strict and (datetime.now() - datetime.fromtimestamp(p.stat().st_mtime)).days > 35:
+        raise RuntimeError("the Search Console evaluation is over 35 days old (run a new one on Setup)")
     return ml.weak_money_pages(results)
 
 
@@ -18964,7 +18979,11 @@ def _ap_money_blog_jobs(st, today):
     """ADR 0013: Topic Map links from blog posts to weak money pages become paste jobs for Frank (weekly)."""
     from src.analysis import autopilot as ap
     from src.analysis import money_links as ml
-    weak = _weak_money_pages()
+    try:
+        weak = _weak_money_pages(strict=True)
+    except RuntimeError as e:        # stale/missing data: alarm and change nothing (never looks healthy)
+        ap.log(st, "links", f"Money-page links not refreshed: {e}", False)
+        return
     plan = _ta_interlink_plan()
     jobs_new = ml.blog_paste_jobs(plan.get("groups") or [], weak)
     state = _popular_load()
@@ -19118,7 +19137,10 @@ def _ap_popular_now(st, today, recent):
                                 "message": f"{new} blog link(s) for hot products are ready to paste (Stock Update, SEO priority)."})
     except Exception as e:
         ap.log(st, "links", f"Blog link jobs for hot products failed: {e}", False)
-    latest = _popular_load()          # an Undo clicked during this run must not be lost
+    latest = _popular_load()          # an Undo or Pasted/Skip clicked during this run must not be lost
+    for k, j in (latest.get("blog_jobs") or {}).items():
+        if j.get("status") in ("pasted", "skipped") and k in state.get("blog_jobs", {}):
+            state["blog_jobs"][k].update(status=j["status"], at=j.get("at"))
     for c, d_ in (latest.get("undone") or {}).items():
         state.setdefault("undone", {})[c] = max(d_, (state.get("undone") or {}).get(c, ""))
     for c in latest.get("undone") or {}:
@@ -19133,7 +19155,7 @@ def api_money_links():
     st = _popular_load()
     return jsonify({"weak": _weak_money_pages(),
                     "blog_jobs": [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items()
-                                  if v.get("status") == "open"]})
+                                  if v.get("status") == "open" and v.get("kind") == "money"]})
 
 
 @app.route("/api/popular/undo", methods=["POST"])

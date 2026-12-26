@@ -65,7 +65,7 @@ def test_worker_writes_jobs_expires_and_keeps_hot_jobs(tmp_path, monkeypatch):
     money = [j for j in jobs.values() if j.get("kind") == "money"]
     assert len(money) == 1 and money[0]["status"] == "open" and jobs["g1|/blog/z"]["status"] == "open"
     d = app_mod.app.test_client().get("/api/money-links").get_json()
-    assert d["weak"][0]["path"] == "/montessori-mirrors.html" and len(d["blog_jobs"]) == 2
+    assert d["weak"][0]["path"] == "/montessori-mirrors.html" and len(d["blog_jobs"]) == 1   # money jobs only
     # the page moves up: its job expires, the hot-product job is untouched
     moved = [dict(r) for r in RESULTS]
     moved[0]["gsc_position"] = 3.0
@@ -74,3 +74,30 @@ def test_worker_writes_jobs_expires_and_keeps_hot_jobs(tmp_path, monkeypatch):
     jobs = json.loads((tmp_path / "popular_now.json").read_text())["blog_jobs"]
     assert [j["status"] for j in jobs.values() if j.get("kind") == "money"] == ["expired"]
     assert jobs["g1|/blog/z"]["status"] == "open"
+
+
+def test_review_money_page_waits_21_days_after_new_links():
+    weak = ml.weak_money_pages(RESULTS)
+    groups = [{"source_url": B + "/b.html", "links": [{"target_url": B + "/montessori-mirrors.html"}]}]
+    assert ml.prioritize(groups, weak, {"/montessori-mirrors.html"})[0].get("money_page") is None
+
+
+def test_review_stale_or_missing_evaluation_alarms_and_changes_nothing(tmp_path, monkeypatch):
+    import os
+    monkeypatch.setattr(app_mod, "DATA_PATH", tmp_path)
+    monkeypatch.setattr(app_mod, "_POPULAR", tmp_path / "popular_now.json")
+    jobs = {"money|/blog/m|/montessori-mirrors.html": {"kind": "money", "product": "/montessori-mirrors.html",
+                                                        "status": "open"}}
+    (tmp_path / "popular_now.json").write_text(json.dumps({"blog_jobs": jobs}))
+    st = {"log": []}
+    logged = []
+    monkeypatch.setattr("src.analysis.autopilot.log", lambda s, w, m, ok=True, *a: logged.append((m, ok)))
+    app_mod._ap_money_blog_jobs(st, date(2027, 1, 11))                      # no evaluation at all
+    assert logged[-1][1] is False and "no Search Console evaluation" in logged[-1][0]
+    f = tmp_path / "latest_evaluation.json"
+    f.write_text(json.dumps({"results": RESULTS}))
+    old = f.stat().st_mtime - 40 * 86400
+    os.utime(f, (old, old))
+    app_mod._ap_money_blog_jobs(st, date(2027, 1, 11))                      # 40 days old
+    assert logged[-1][1] is False and "35 days" in logged[-1][0]
+    assert json.loads((tmp_path / "popular_now.json").read_text())["blog_jobs"] == jobs   # nothing expired
