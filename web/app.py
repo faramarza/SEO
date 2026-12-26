@@ -18284,7 +18284,8 @@ def _run_autopilot_locked(today=None):
     for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
                         ("profit_view", "profit_view.py"), ("ads_tracking", "ads_tracking_check.py"),
                         ("merchant_qa", "merchant_qa_feed.py"), ("merchant_status", "merchant_status.py"),
-                        ("bing", "bing_check.py"), ("ads_marginal", "ads_marginal.py")):
+                        ("bing", "bing_check.py"), ("ads_marginal", "ads_marginal.py"),
+                        ("dashboard_positions", "dashboard_positions.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18567,6 +18568,48 @@ def _data_health():
             return None
     facts = dh.facts_from_files(DATA_PATH)
     return dh.checks(facts, datetime.now().date()), facts
+
+
+@app.route("/business")
+def business_page():
+    """Dashboard: one-page view of how the business is doing (Magento profit and orders, ad spend, positions,
+    data health). Distinct from the older SEO posture page at /dashboard."""
+    return render_template("business.html")
+
+
+@app.route("/api/business")
+def api_business():
+    from src.analysis import dashboard as dash
+    from src.analysis import watchdog as wd
+    today = datetime.now().date()
+
+    def _j(name, default):
+        try:
+            return json.loads((DATA_PATH / name).read_text())
+        except (OSError, ValueError):
+            return default
+    am = _j("ads_marginal.json", {})
+    weekly = am.get("weekly") or []
+    out = {"built": am.get("built"), "has_weekly": bool(weekly),
+           "tiles": dash.tiles(weekly, today) if weekly else None,
+           "yoy": dash.yoy_weeks(weekly, today) if weekly else [],
+           "monthly": [{k: r.get(k) for k in ("month", "spend", "contribution", "profit_after_ads", "orders")}
+                       for r in am.get("monthly") or []],
+           "monthly_by_line": am.get("monthly_by_line") or {}, "errors": am.get("errors") or []}
+    pos = _j("dashboard_positions.json", {})
+    changes = _j("governor_changes.json", [])
+    out["positions"] = {"built": pos.get("built"), "errors": pos.get("errors") or [],
+                        "queries": [{**q, "changes": dash.changes_for(changes, q["query"], q.get("page"))}
+                                    for q in pos.get("queries") or []]}
+    tests = [t for t in _j("spend_tests.json", []) if (t.get("weekly") or {}).get("weeks")]
+    out["spend_test"] = tests[-1] if tests else None
+    health, _facts = _data_health()
+    jobs = _watchdog_results()
+    out["status"] = {"health_fail": [h["name"] for h in health if h.get("level") == "fail"],
+                     "health_warn": [h["name"] for h in health if h.get("level") == "warn"],
+                     "jobs_bad": [f"{p['job']} ({p['status']})" for p in wd.problems(jobs)],
+                     "unread": sum(1 for n in _load_notifications() if not n.get("read"))}
+    return jsonify(out)
 
 
 @app.route("/api/data-health")

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}📊 Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.db{max-width:1100px;}
+.db-card{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:16px 18px;margin:12px 0;}
+.db-h{font-size:16px;font-weight:800;margin:0 0 6px;}
+.db-sub{font-size:13px;color:#6b7280;margin-bottom:8px;}
+.db-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+.db-tile{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit;display:block;}
+.db-tile:hover{border-color:#93c5fd;}
+.db-label{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.02em;}
+.db-big{font-size:28px;font-weight:800;margin:4px 0 2px;}
+.db-cmp{font-size:13px;color:#374151;}
+.up{color:#047857;font-weight:700;} .down{color:#b91c1c;font-weight:700;}
+.db-status{display:flex;gap:10px;flex-wrap:wrap;}
+.db-light{display:flex;align-items:center;gap:8px;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:8px 12px;font-size:13px;text-decoration:none;color:inherit;}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;} .dot.g{background:#16a34a;} .dot.a{background:#d97706;} .dot.r{background:#dc2626;}
+.db-note{font-size:13px;padding:9px 12px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;margin:6px 0;}
+.db-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;} @media(max-width:900px){.db-two{grid-template-columns:1fr;}}
+</style>
+<div class="db" id="db">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/static/govcharts.js"></script>
+<script>
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $m=v=>(v<0?'-$':'$')+Math.abs(Math.round(v||0)).toLocaleString();
+function cmp(now,ly,has,money){
+  if(!has) return '<span class="db-sub">no data for the same weeks last year</span>';
+  const d=now-ly, cls=d>=0?'up':'down', s=d>=0?'+':'-';
+  const shown=money?$m(Math.abs(d)):Math.abs(Math.round(d));
+  return `<span class="${cls}">${s}${money?shown.replace('-',''):shown}</span> vs ${money?$m(ly):Math.round(ly)} last year`;
+}
+function tile(label,val,sub,href){return `<a class="db-tile" href="${href}"><div class="db-label">${label}</div><div class="db-big">${val}</div><div class="db-cmp">${sub}</div></a>`;}
+function light(ok,warn,text,href){return `<a class="db-light" href="${href}"><span class="dot ${ok?'g':(warn?'a':'r')}"></span>${text}</a>`;}
+async function load(){
+  let d; try{ d=await (await fetch('/api/business')).json(); }catch(x){ document.getElementById('db').innerHTML='<div class="db-note">Could not load the dashboard: '+e(x)+'</div>'; return; }
+  const s=d.status||{}, t=d.tiles;
+  let h='';
+  // status lights
+  h+=`<div class="db-card"><div class="db-h">Can these numbers be trusted?</div><div class="db-status">`+
+    light(!s.health_fail.length&&!s.health_warn.length, !s.health_fail.length,
+      s.health_fail.length?'Data problem: '+e(s.health_fail.join(', ')):(s.health_warn.length?'Data warning: '+e(s.health_warn.join(', ')):'Data checks OK'),'/money')+
+    light(!s.jobs_bad.length,false,s.jobs_bad.length?'Jobs late or stuck: '+e(s.jobs_bad.join(', ')):'Scheduled jobs on time','/autopilot')+
+    light(!s.unread,true,s.unread?s.unread+' unread alert'+(s.unread>1?'s':''):'No unread alerts','/notifications')+
+    `</div></div>`;
+  if(!d.has_weekly){
+    h+=`<div class="db-note">The weekly numbers are not built yet. The Autopilot builds them daily (scripts/ads_marginal.py); or run it once by hand.</div>`;
+  } else {
+    const lw=t.last_week, l4=t.last_4_weeks, so=t.week_so_far;
+    h+=`<div class="db-sub">Numbers from Magento orders (profit = what the order kept after product, shipping, card fees and Awin) minus Alphabet Trains Google Ads spend. Built ${e(d.built)}, refreshed daily. Weeks run Monday to Sunday; last year = the same weeks 52 weeks earlier.</div>`;
+    h+=`<div class="db-tiles">`+
+      tile('Profit after ads, last week',$m(lw.profit_after_ads),cmp(lw.profit_after_ads,lw.last_year.profit_after_ads,lw.last_year_has_data,true)+`<br><span class="db-sub">${e(lw.from)} to ${e(lw.to)}</span>`,'/money')+
+      tile('Profit after ads, last 4 weeks',$m(l4.profit_after_ads),cmp(l4.profit_after_ads,l4.last_year.profit_after_ads,l4.last_year_has_data,true),'/money')+
+      tile('Orders, last 4 weeks',Math.round(l4.orders),cmp(l4.orders,l4.last_year.orders,l4.last_year_has_data,false)+`<br><span class="db-sub">this week so far: ${so.orders} in ${so.days} day${so.days>1?'s':''}</span>`,'/money')+
+      tile('Ad spend, last 4 weeks',$m(l4.spend),cmp(l4.spend,l4.last_year.spend,l4.last_year_has_data,true).replace('class="up"','class="db-sub"').replace('class="down"','class="db-sub"'),'/paid-search')+
+      tile('School and business orders, last 4 weeks',Math.round(l4.org),cmp(l4.org,l4.last_year.org,l4.last_year_has_data,false)+'<br><span class="db-sub">orders from schools, daycares and companies</span>','/schools')+
+      `</div>`;
+    if(d.errors.length) h+=`<div class="db-note">Some data failed to load: ${e(d.errors.join('; '))}</div>`;
+    h+=`<div class="db-card"><div class="db-h">Profit after ads: this year vs last year, week by week</div>
+      <div class="db-sub">The last 26 complete weeks. Hover a point for the orders that week.</div><div style="height:270px;"><canvas id="c-yoy"></canvas></div></div>`;
+    h+=`<div class="db-card"><div class="db-h">Ad spend vs profit after ads, month by month</div>
+      <div class="db-sub">Each bar is what that month left after paying for ads; the bar is already net of ad spend, so do not compare its height with the blue line.</div><div style="height:280px;"><canvas id="c-monthly"></canvas></div></div>`;
+    h+=`<div class="db-card"><div class="db-h">Profit by product line, month by month</div>
+      <div class="db-sub">Profit BEFORE ads (ads are not split by line here). Shows which lines carry the business and whether any is shrinking.</div><div style="height:300px;"><canvas id="c-lines"></canvas></div></div>`;
+  }
+  const P=d.positions||{};
+  h+=`<div class="db-card"><div class="db-h">Google position of the money searches, week by week</div>
+    <div class="db-sub">Search Console average position for each search, whichever of our pages ranks (1 = top of Google; lower on the chart is worse). Triangles mark weeks when Governor changed the page meant to rank for it. ${P.built?'Built '+e(P.built)+', refreshed weekly.':''} The searches are set in config (dashboard.money_queries).</div>
+    ${(P.queries||[]).some(q=>(q.weeks||[]).length)?'<div style="height:340px;"><canvas id="c-pos"></canvas></div>':'<div class="db-note">Not built yet: the Autopilot builds it weekly (scripts/dashboard_positions.py).</div>'}
+    ${(P.errors||[]).length?'<div class="db-note">'+e(P.errors.join('; '))+'</div>':''}</div>`;
+  h+=`<div class="db-card"><div class="db-h">Name-train ad spend test</div>
+    ${d.spend_test?'<div style="height:260px;"><canvas id="c-test"></canvas></div>':'<div class="db-sub">No test data yet. The test is planned for January 19 (baseline from January 5); plan it on Money This Week, section 6b.</div>'}</div>`;
+  document.getElementById('db').innerHTML=h;
+  if(d.has_weekly){ chartYoY('c-yoy',d.yoy); chartMonthly('c-monthly',d.monthly); chartLines('c-lines',d.monthly_by_line); }
+  chartPositions('c-pos',P.queries); chartTest('c-test',d.spend_test);
+}
+load();
+</script>
+{% endblock %}

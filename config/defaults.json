@@ -131,5 +131,14 @@
                    "long_lead": {"Name puzzle stools": "Cubby Hole stools ship in 12+ weeks (Hollow Woodworks 3-4 weeks)"}},
   "merchant_center": {"account_id": "", "credentials_path": "", "api_version": "v1",
                       "_note": "Step 7: Merchant Center ID and a service account that Frank added as a user in Merchant Center (read access). Empty = BLOCKED."},
-  "merchant_feed": {"id_field": "sku", "_note": "What Merchant Center shows as Item ID for your products: sku or entity_id. Frank to confirm (Dec 24 2026)."}
+  "merchant_feed": {"id_field": "sku", "_note": "What Merchant Center shows as Item ID for your products: sku or entity_id. Frank to confirm (Dec 24 2026)."},
+  "dashboard": {"_note": "Money searches tracked on the Dashboard (Search Console position by week, 16 months). page = the page meant to rank; used to mark Governor changes.",
+    "money_queries": [
+      {"query": "name train", "page": "/name-trains.html"},
+      {"query": "name trains", "page": "/name-trains.html"},
+      {"query": "name puzzle", "page": "/wooden-name-puzzles.html"},
+      {"query": "classroom rugs", "page": "/classroom-rugs.html"},
+      {"query": "sensory toys", "page": "/sensory-toys.html"},
+      {"query": "montessori toys", "page": "/montessori-toys.html"},
+      {"query": "personalized step stool", "page": "/personalized-step-stools.html"}]}
 }

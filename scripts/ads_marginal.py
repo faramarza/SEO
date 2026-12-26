@@ -105,6 +105,19 @@ def main():
         res["errors"].append(f"monthly spend: {str(e)[:200]}")
     res["other_business_spend"] = {k: {m: round(v, 2) for m, v in sorted(d.items())} for k, d in other_spend.items()}
 
+    # Week by week (feeds the Dashboard): same campaign filter as the monthly spend.
+    from src.analysis import dashboard as dash
+    wspend = collections.defaultdict(float)
+    try:
+        for r in q(svc, cid, f"SELECT campaign.name, segments.week, metrics.cost_micros FROM campaign "
+                             f"WHERE segments.date BETWEEN '{START}' AND '{today}'"):
+            if ours.search(r.campaign.name):
+                wspend[r.segments.week[:10]] += r.metrics.cost_micros / 1e6
+    except Exception as e:
+        res["errors"].append(f"weekly spend: {str(e)[:200]}")
+    res["weekly"] = dash.weekly_table(orders, dict(wspend))
+    res["monthly_by_line"] = dash.monthly_by_line(orders, line_of)
+
     # 2. monthly table + season
     table = am.monthly_table(dict(spend), orders)
     res["monthly"] = table

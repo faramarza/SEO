@@ -411,13 +411,6 @@ function renderVisibilityChart(vis) {
     const notMentioned = engines.map(e => (byEngine[e].total || 0) - (byEngine[e].mentioned || 0));
     const engineLabels = engines.map(e => e.charAt(0).toUpperCase() + e.slice(1));
 
-    const colors = {
-        chatgpt: '#10a37f',
-        claude: '#d4a574',
-        gemini: '#4285f4',
-        perplexity: '#20808d',
-    };
-
     if (visibilityChart) visibilityChart.destroy();
     visibilityChart = new Chart(canvas, {
         type: 'bar',
@@ -425,12 +418,12 @@ function renderVisibilityChart(vis) {
             labels: engineLabels,
             datasets: [
                 {
-                    label: 'Mentioned',
+                    label: 'Answers that named Alphabet Trains',
                     data: mentioned,
-                    backgroundColor: engines.map(e => colors[e] || '#2563eb'),
+                    backgroundColor: '#16a34a',
                 },
                 {
-                    label: 'Not Mentioned',
+                    label: 'Answers that did not name us',
                     data: notMentioned,
                     backgroundColor: '#e5e7eb',
                 },
@@ -453,7 +446,7 @@ function renderVisibilityChart(vis) {
             },
             scales: {
                 x: { stacked: true },
-                y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Prompts' } },
+                y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Buyer questions asked' } },
             },
         },
     });

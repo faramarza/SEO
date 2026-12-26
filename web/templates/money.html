@@ -25,6 +25,7 @@ table.mw-t td{padding:6px 8px;border-bottom:1px solid #f1f1f3;}
 <div class="mw" id="pv"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/static/govcharts.js"></script>
 <script>
 function e(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const $=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -84,32 +85,9 @@ function awinBox(){return `<div style="margin-top:10px;font-size:13px">Upload th
 
 // Profit view (plan approved Dec 23 2026): ads budget card, product profit (Pareto), repeat buying. Magento + Ads API only.
 
-let CH1=null, CH2=null;
 function drawCharts(d){
-  if(typeof Chart==='undefined') return;
-  const m=d.monthly||[];
-  const c1=document.getElementById('ch-monthly');
-  if(c1&&m.length){
-    if(CH1) CH1.destroy();
-    const peak=r=>['11','12'].includes(r.month.slice(5,7));
-    CH1=new Chart(c1,{data:{labels:m.map(r=>r.month),datasets:[
-      {type:'bar',label:'Profit after ads ($)',data:m.map(r=>r.profit_after_ads),
-       backgroundColor:m.map(r=>peak(r)?'#cbd5e1':(r.profit_after_ads>=0?'#16a34a':'#dc2626'))},
-      {type:'line',label:'Ad spend ($)',data:m.map(r=>r.spend),borderColor:'#2563eb',backgroundColor:'#2563eb',tension:0,yAxisID:'y'}]},
-      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',onClick:null,labels:{generateLabels:()=>[{text:'Profit after ads (money left after paying for ads)',fillStyle:'#16a34a',strokeStyle:'#16a34a'},{text:'Loss after ads (ads cost more than the margin they brought)',fillStyle:'#dc2626',strokeStyle:'#dc2626'},{text:'Nov-Dec gift peak (profit after ads, not comparable)',fillStyle:'#cbd5e1',strokeStyle:'#cbd5e1'},{text:'Ad spend',fillStyle:'#2563eb',strokeStyle:'#2563eb'}]}}},scales:{y:{title:{display:true,text:'$ per month'}}}}});
-  }
-  const t=(d.spend_tests||[]).filter(x=>(x.weekly||{}).weeks&&x.weekly.weeks.length).slice(-1)[0];
-  const c2=document.getElementById('ch-test');
-  if(c2&&t){
-    if(CH2) CH2.destroy();
-    const w=t.weekly.weeks, n=w.length;
-    const flat=v=>Array(n).fill(v);
-    CH2=new Chart(c2,{data:{labels:w.map(x=>x.from+(x.days<7?' (part)':'')),datasets:[
-      {type:'bar',label:'Profit after ads per week ($)',data:w.map(x=>x.net),backgroundColor:w.map(x=>x.phase==='test'?'#16a34a':'#60a5fa')},
-      {type:'line',label:'Baseline pace',data:flat(t.weekly.baseline_pace),borderColor:'#1f2937',borderDash:[6,4],pointRadius:0},
-      {type:'line',label:'Stop line',data:flat(t.weekly.stop_line),borderColor:'#dc2626',pointRadius:0}]},
-      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},title:{display:true,text:t.campaign+': $'+t.budget_before+' to $'+t.budget_test+' a day'}}}});
-  }
+  chartMonthly('ch-monthly', d.monthly||[]);
+  chartTest('ch-test', (d.spend_tests||[]).filter(x=>(x.weekly||{}).weeks&&x.weekly.weeks.length).slice(-1)[0]);
 }
 async function loadPV(){
   let d; try{ d=await (await fetch('/api/profit-view')).json(); }catch(x){ return; }
@@ -142,7 +120,7 @@ async function loadPV(){
     <div class="mw-sub">Each bar is what that month left after paying for ads (Magento contribution minus all Alphabet Trains ad spend): green above zero, red below. The bar is already net of ad spend, so do not compare it with the blue line's height. Grey = November and December: real profit, but gift-season demand makes them not comparable with other months. Blue line = ad spend that month. ${d.monthly_built?'Data from '+e(d.monthly_built)+' (refreshed weekly).':''}</div>
     ${(d.monthly||[]).length?'<div style="height:260px;"><canvas id="ch-monthly"></canvas></div>':'<p class="mw-sub">Not built yet: the Autopilot builds it weekly (or run scripts/ads_marginal.py).</p>'}</div>
   <div class="mw-card"><div class="mw-h">6c. Ad spend test tracker</div>
-    <div class="mw-sub">Each bar is one week of name-train profit after ads (weekly pace). Blue = baseline weeks at the old budget, green = test weeks. Dashed line = baseline pace; red line = stop line (two test weeks in a row below it means go back to the old budget).</div>
+    <div class="mw-sub">Each bar is one week of name-train profit after ads (a part week is scaled to a full week). The legend under the chart names every color.</div>
     ${(d.spend_tests||[]).some(t=>(t.weekly||{}).weeks&&t.weekly.weeks.length)?'<div style="height:240px;"><canvas id="ch-test"></canvas></div>':'<p class="mw-sub">No test data yet. Plan the test (6b below); the chart fills in from the baseline start (Jan 5) once the weekly run has data.</p>'}</div>
   <div class="mw-card"><div class="mw-h">6b. Ad spend tests</div>
     <div class="mw-sub">Instead of trusting a ratio, test a budget change: 14 days as it is, then 14 days at the new budget, judged on Magento orders and profit after ad spend. You change the budget in Google Ads; Governor confirms it from the Ads API and reports the result (bell). Tests never start between Nov 20 and Jan 4: the gift peak and the January slump would be measured instead of the ads.</div>
