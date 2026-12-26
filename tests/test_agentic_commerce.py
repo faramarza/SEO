@@ -48,8 +48,10 @@ def test_build_record_maps_concepts_and_never_invents():
     assert rec["fields"]["learning_skill"] == "fine motor, letter recognition"
     assert rec["fields"]["material"] == "Solid maple"
     assert rec["fields"]["personalization"].startswith("customizable")  # from options
-    # GTIN not present → listed as a missing CRITICAL gap, never filled
-    assert rec["fields"]["gtin"] == "" and "gtin" in rec["missing_critical"]
+    # GTIN never filled; a personalized (custom-made) item is NOT asked for one (Frank, Dec 26 2026)
+    assert rec["fields"]["gtin"] == "" and "gtin" in rec["missing"] and "gtin" not in rec["missing_critical"]
+    plain = ac.build_record(_product(name="Wooden Block Set", options=[]), ATTR_META, base_url="https://x.com")
+    assert "gtin" in plain["missing_critical"]
 
 
 def test_score_and_hard_fails():
@@ -94,7 +96,7 @@ def test_resolve_marks_unknown_when_field_absent():
 
 
 def test_opportunities_needs_human_data_for_identifiers():
-    rec = ac.build_record(_product(), ATTR_META, base_url="https://x.com")
+    rec = ac.build_record(_product(name="Wooden Block Set", options=[]), ATTR_META, base_url="https://x.com")
     opps = ac.opportunities(rec, demand={"impressions": 500, "revenue": 200})
     gtin = next(o for o in opps if o["field"] == "gtin")
     assert gtin["proposal"] == "needs human data" and gtin["auto_eligible"] is False
@@ -104,6 +106,19 @@ def test_opportunities_needs_human_data_for_identifiers():
     price_opp = next(o for o in copps if o["field"] == "price")
     assert price_opp["type"] == "surface_conflict" and price_opp["auto_eligible"] is False
     assert ac.priority(price_opp) > 0
+
+
+def test_dec26_special_price_is_not_a_conflict_and_missing_is_summarised():
+    p = _product(price=43.99, custom_attributes=_product()["custom_attributes"] + [
+        {"attribute_code": "special_price", "value": "39.99"}])
+    rec = ac.build_record(p, ATTR_META, base_url="https://x.com")
+    assert rec["effective_price"] == 39.99
+    assert ac.consistency_audit(rec, feed={"price": 39.99}) == []                       # BK200 case
+    assert [c["field"] for c in ac.consistency_audit(rec, feed={"price": 35.0})] == ["price"]
+    assert ac.effective_price(43.99, "39.99", to="2020-01-01") == 43.99                # expired special
+    recs = [ac.build_record(_product(sku=f"S{i}", name="Block", options=[]), ATTR_META) for i in range(3)]
+    ms = {m["field"]: m["products"] for m in ac.missing_summary(recs)}
+    assert ms.get("gtin") == 3
 
 
 if __name__ == "__main__":

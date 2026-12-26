@@ -17690,6 +17690,10 @@ def _agentic_feed():
         if d.get("price"):
             mnum = re.search(r"[\d.]+", d["price"])
             d["price"] = float(mnum.group()) if mnum else d["price"]
+        if d.get("sale_price"):          # what Google shows as the price when a sale price is sent
+            mnum = re.search(r"[\d.]+", d["sale_price"])
+            if mnum:
+                d["price"] = float(mnum.group())
         rec = {"price": d.get("price"), "availability": d.get("availability"),
                "gtin": d.get("gtin"), "brand": d.get("brand"), "name": d.get("title"),
                "image": d.get("image_link")}
@@ -17757,9 +17761,12 @@ def _agentic_run_job():
             rec["components"] = sc["components"]
 
         # Opportunities (ranked by measured priority).
+        # Real cross-surface conflicts stay one row each; missing attributes become one summary line per field.
         opps = []
         for rec in records:
-            opps += acx.opportunities(rec, consistency=rec.get("consistency"), demand=rec.get("demand"))
+            opps += [o for o in acx.opportunities(rec, consistency=rec.get("consistency"), demand=rec.get("demand"))
+                     if o.get("type") == "surface_conflict"]
+        missing_summary = acx.missing_summary(records)
         for o in opps:
             o["priority"] = acx.priority(o)
         opps.sort(key=lambda o: -o["priority"])
@@ -17784,6 +17791,7 @@ def _agentic_run_job():
                        "queries_total": len(queries)},
             "products": [_agentic_product_row(r) for r in ranked],
             "opportunities": opps[:300],
+            "missing_summary": missing_summary,
             "queries": queries,
         }
         (DATA_PATH / "agentic_commerce.json").write_text(json.dumps(result, indent=2, default=str))

@@ -52,7 +52,7 @@ function render(){
   let html=`<div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
     ${tabBtn('overview','Overview')} ${tabBtn('products','Products ('+t.products+')')}
     ${tabBtn('queries','Agent queries ('+t.queries_fully_resolvable+'/'+t.queries_total+')')}
-    ${tabBtn('opps','Opportunities ('+t.opportunities+')')}</div>`;
+    ${tabBtn('opps','Mismatches ('+t.opportunities+')')}</div>`;
   if(agTab==='overview') html+=agOverview(r);
   else if(agTab==='products') html+=agProducts(r);
   else if(agTab==='queries') html+=agQueries(r);
@@ -104,7 +104,18 @@ function agQueries(r){
   return h||'<p class="empty-state">No queries.</p>';
 }
 function agOpps(r){
-  let h=`<table class="pb-table"><thead><tr><th>Sev</th><th>Product</th><th>Field</th><th>Issue</th><th>Proposal (not applied)</th><th>Auto?</th><th>Priority</th></tr></thead><tbody>`;
+  let h='';
+  const ms=r.missing_summary||[];
+  if(ms.length){
+    h+=`<div class="card" style="margin-bottom:12px;"><div style="font-weight:700;">Catalog fields that are missing (one line per field, not a to-do per product)</div>
+      <div style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Filling these is a catalog data project, not a quick fix. Nothing here is urgent; it only limits filtering by AI shopping tools. Personalized/custom items are never asked for a GTIN.</div>
+      <table class="pb-table"><thead><tr><th>Field</th><th>Products missing it</th><th>Most-searched examples</th></tr></thead><tbody>`+
+      ms.map(m=>`<tr><td style="font-weight:600;">${escHtml(m.field)}</td><td>${m.products.toLocaleString()}</td><td style="font-size:12px;">${(m.examples||[]).map(escHtml).join(', ')}</td></tr>`).join('')+
+      `</tbody></table></div>`;
+  }
+  h+=`<div style="font-weight:700;margin:6px 0;">Real mismatches between the store and the Google feed or page data (${(r.opportunities||[]).length})</div>`;
+  if(!(r.opportunities||[]).length) return h+'<p class="empty-state">None found: the feed and pages agree with Magento (price compared as the price customers actually pay).</p>';
+  h+=`<table class="pb-table"><thead><tr><th>Sev</th><th>Product</th><th>Field</th><th>Issue</th><th>Proposal (not applied)</th><th>Auto?</th><th>Priority</th></tr></thead><tbody>`;
   (r.opportunities||[]).slice(0,200).forEach(o=>{
     const s=SEV[o.severity]||SEV.low;
     h+=`<tr>

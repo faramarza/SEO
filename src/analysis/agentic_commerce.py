@@ -90,6 +90,23 @@ def _image_url(product, ca, media_base):
     return path or ""
 
 
+def effective_price(price, special, frm=None, to=None, today=None):
+    """What the customer pays today: the special price when it is active and lower (Dec 26 2026: BK200 regular
+    $43.99 with special $39.99 was reported as a feed conflict although both charge $39.99)."""
+    from datetime import date
+    today = (today or date.today()).isoformat()
+    try:
+        p = float(price)
+    except (TypeError, ValueError):
+        return price
+    try:
+        sp = float(special) if special not in (None, "") else None
+    except (TypeError, ValueError):
+        sp = None
+    active = (not frm or str(frm)[:10] <= today) and (not to or str(to)[:10] >= today)
+    return sp if (sp is not None and active and 0 < sp < p) else p
+
+
 def build_record(product, attr_meta=None, media_base="", base_url=""):
     """Normalize one Magento product into an Agentic Product Record with per-
     field provenance. Missing agent-critical fields are listed, never filled."""
@@ -113,6 +130,8 @@ def build_record(product, attr_meta=None, media_base="", base_url=""):
         "url_key": url_key,
         "price": product.get("price"),
         "special_price": ca.get("special_price"),
+        "effective_price": effective_price(product.get("price"), ca.get("special_price"),
+                                           ca.get("special_from_date"), ca.get("special_to_date")),
         "in_stock": stock.get("is_in_stock"),
         "qty": stock.get("qty"),
         "image": _image_url(product, ca, media_base),
@@ -137,7 +156,9 @@ def build_record(product, attr_meta=None, media_base="", base_url=""):
         rec["provenance"][concept] = src
         if not val:
             rec["missing"].append(concept)
-            if spec.get("critical"):
+            # Custom-made / personalized items have no GTIN; Google expects 'no identifier' for them (Dec 26 2026).
+            exempt = concept == "gtin" and (is_custom or "personaliz" in _norm(product.get("name")))
+            if spec.get("critical") and not exempt:
                 rec["missing_critical"].append(concept)
     return rec
 
@@ -196,7 +217,7 @@ def consistency_audit(rec, storefront=None, schema=None, feed=None):
     surfaces = {"storefront": storefront or {}, "schema": schema or {}, "feed": feed or {}}
     checks = {
         "name": rec.get("name"),
-        "price": rec.get("price"),
+        "price": rec.get("effective_price", rec.get("price")),
         "availability": rec.get("in_stock"),
         "canonical_url": rec.get("canonical_url"),
         "image": rec.get("image"),
@@ -359,6 +380,22 @@ def _constraint_ok(key, want, rec):
 
 
 # ── Opportunities ────────────────────────────────────────────────────────
+def missing_summary(records: list) -> list:
+    """One line per missing field (count + the 5 most-searched examples) instead of one row per product per field
+    (Dec 26 2026: 11,596 rows of the same advice). Adding catalog attributes is a data project for Frank, not a
+    per-product fix."""
+    by = {}
+    for r in records:
+        for c in r.get("missing_critical") or []:
+            by.setdefault(c, []).append(r)
+    out = []
+    for c, rs in by.items():
+        rs.sort(key=lambda r: -((r.get("demand") or {}).get("impressions") or 0))
+        out.append({"field": c, "products": len(rs), "never_invent": bool(CONCEPTS[c].get("never_invent")),
+                    "examples": [r.get("sku") for r in rs[:5]]})
+    return sorted(out, key=lambda x: -x["products"])
+
+
 def opportunities(rec, consistency=None, demand=None):
     """One Governor opportunity per gap/conflict. Missing critical fields →
     'needs human data' (never a fabricated value). Conflicts → report both
