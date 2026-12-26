@@ -242,6 +242,7 @@ def logout():
 # Global state for background jobs — synced to a JSON file so all gunicorn
 # workers can read the current state via /api/job-status.
 JOB_STATE_PATH = DATA_PATH / "job_state.json"
+from src.analysis.shared_job import SharedJob  # noqa: E402  (job status every worker can see, Dec 26 2026)
 
 # In-process cache for the (expensive) /api/opportunities payload. Keyed on the
 # mtimes of every file the endpoint reads, so it's invalidated automatically
@@ -10536,7 +10537,7 @@ def api_click_yield():
     return jsonify(cy)
 
 
-_cy_job = {"running": False, "phase": "", "note": ""}
+_cy_job = SharedJob("click_yield", lambda: DATA_PATH / "jobs")
 
 
 def _cy_refresh_job(days):
@@ -13368,7 +13369,7 @@ INST_DRAFT_SYSTEM = (
     "ONLY with JSON: {\"subject\": \"...\", \"body\": \"...\"}"
 )
 
-_inst_job = {"running": False, "phase": "", "note": ""}
+_inst_job = SharedJob("institutional", lambda: DATA_PATH / "jobs")
 
 
 def _inst_footer(settings):
@@ -13736,7 +13737,7 @@ def api_institutional_check_sources():
 # Ahrefs exports. Neither is "the truth" — the two indexes count referring
 # domains differently, so the page shows both and lets the operator compare.
 
-_lt_job = {"running": False, "phase": "", "note": ""}
+_lt_job = SharedJob("link_targets", lambda: DATA_PATH / "jobs")
 
 
 @app.route("/link-targets")
@@ -14267,7 +14268,7 @@ def api_competitor_gap():
 
 # ── Content Gap "battle plan" ────────────────────────────────────────────────
 _CONTENT_GAP_PATH = DATA_PATH / "content_gap.json"
-_cg_job = {"running": False, "phase": "", "note": ""}
+_cg_job = SharedJob("content_gaps", lambda: DATA_PATH / "jobs")
 
 
 def _cg_load() -> dict:
@@ -17416,8 +17417,7 @@ def _whatif_single(url):
     return {"head_query": queries[0] if queries else "", "gsc_queries": queries}
 
 
-_wf_job = {"running": False, "phase": "", "note": "", "url": "",
-           "progress": 0, "total": 0}
+_wf_job = SharedJob("website_check", lambda: DATA_PATH / "jobs", url="", progress=0, total=0)
 WHATIF_MAX_BATCH = int(os.environ.get("WHATIF_MAX_BATCH", "30"))
 
 
@@ -17578,7 +17578,7 @@ def api_whatif_promote():
 # a prioritized sample, run the canonical shopper queries, and surface gaps as
 # Governor opportunities. Never writes; never invents a product fact.
 
-_agentic_job = {"running": False, "phase": "", "note": ""}
+_agentic_job = SharedJob("agentic_commerce", lambda: DATA_PATH / "jobs")
 AGENTIC_MAX_SURFACE = int(os.environ.get("AGENTIC_MAX_SURFACE", "60"))
 AGENTIC_CANONICAL_QUERIES = [
     "Find a personalized wooden train for a 4-year-old named Oliver under $70.",
@@ -17838,7 +17838,7 @@ def api_agentic_commerce_query():
 # reads GSC + sitemap + robots, and produces a findings report. It NEVER writes
 # to Magento and never applies a fix.
 
-_audit_job = {"running": False, "phase": "", "note": ""}
+_audit_job = SharedJob("plumbing_audit", lambda: DATA_PATH / "jobs")
 AUDIT_MAX_URLS = int(os.environ.get("AUDIT_MAX_URLS", "1200"))
 AUDIT_MAX_DEPTH = int(os.environ.get("AUDIT_MAX_DEPTH", "6"))
 _AUDIT_UA = ("Mozilla/5.0 (compatible; AlphabetTrains-PlumbingAudit/1.0; "
@@ -18129,7 +18129,7 @@ def api_plumbing_audit_csv(which):
 # page content (nav/header/footer stripped) — not a stored preview. Finds
 # clusters of templated pages and recommends which to keep vs consolidate.
 
-_dup_job = {"running": False, "phase": "", "note": ""}
+_dup_job = SharedJob("duplicates", lambda: DATA_PATH / "jobs")
 DUP_MAX_PAGES = int(os.environ.get("DUP_MAX_PAGES", "400"))
 DUP_MIN_IMPRESSIONS = int(os.environ.get("DUP_MIN_IMPRESSIONS", "0"))
 
