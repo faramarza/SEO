@@ -112,6 +112,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 Frank: weekly and monthly charts 'contradict'. They did not (weekly showed only Jun 22-Dec 14 2026,
+  all profitable months; the Feb-Apr 2026 losses were outside it) but the different spans misled. Weekly now covers 52
+  weeks and says which months; charts with many series use 10 distinct hues. Lesson: charts placed together must
+  cover the same period or say plainly that they do not. Real position data: 'sensory toys', 'montessori toys',
+  'classroom rugs' exact searches get 1-10 impressions/week (noise); stronger searches per page not yet chosen.
 - 2026-12-26 BUILT Dashboard page /business (Frank: build it, fix the other charts; ADR 0011): trust lights, tiles
   (profit after ads last week / last 4 weeks, orders, ad spend, school+business orders, each vs the same weeks last
   year), weekly YoY, monthly spend vs profit, profit by line, money-search positions with Governor changes marked,
