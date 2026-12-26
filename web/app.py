@@ -5807,6 +5807,16 @@ def api_data_quality():
         eval_data = json.load(f)
 
     results = eval_data.get("results", [])
+    # Dec 26 2026 (Frank: page said CRITICAL): GSC covers 28 days but GA4 is cut to start on the clean date
+    # (ga4_client.clean_start, Dec 11 2026: cookie banner removed), so raw totals compare 28 days with ~13.
+    # Scale GSC clicks to the days GA4 actually covers before judging anything.
+    from datetime import timedelta as _td
+    from src.data_sources.ga4_client import clean_start as _clean_start
+    _run = datetime.fromtimestamp(eval_path.stat().st_mtime).date()
+    _gsc_days = 28
+    _ga4_days = max(1, (_run - _clean_start(_run - _td(days=_gsc_days))).days)
+    _scale = min(1.0, _ga4_days / _gsc_days)
+    MIN_EXPECTED = 10       # judge a page only when it should have had 10+ GA4 visits in the GA4 days
 
     # Normalize /blog/post/ URLs to canonical /blog/ and merge duplicates
     merged = {}
@@ -5883,13 +5893,13 @@ def api_data_quality():
         # Clicks-to-sessions ratio (only meaningful with ≥5 clicks)
         ratio = None
         ratio_status = "insufficient_data"
-        if gsc_clicks >= 5:
+        if gsc_clicks * _scale >= MIN_EXPECTED:
             if ga4_sessions == 0:
                 ratio = 0.0
                 ratio_status = "zero_sessions"
                 zero_sessions += 1
             else:
-                ratio = round(ga4_sessions / gsc_clicks, 2)
+                ratio = round(ga4_sessions / (gsc_clicks * _scale), 2)
                 if 0.7 <= ratio <= 1.3:
                     ratio_status = "healthy"
                     ratio_ok += 1
@@ -5925,7 +5935,7 @@ def api_data_quality():
     pages.sort(key=lambda p: (status_priority.get(p["ratio_status"], 5), -p["gsc_clicks"]))
 
     # Aggregate ratio for site-wide check
-    site_ratio = round(total_ga4_sessions / total_gsc_clicks, 2) if total_gsc_clicks > 0 else None
+    site_ratio = round(total_ga4_sessions / (total_gsc_clicks * _scale), 2) if total_gsc_clicks > 0 else None
 
     # Determine overall status
     ratio_checked = ratio_ok + ratio_low + ratio_high + zero_sessions
@@ -5933,6 +5943,11 @@ def api_data_quality():
     if ratio_checked == 0:
         overall_status = "no_data"
         status_color = "gray"
+    elif site_ratio is not None and 0.7 <= site_ratio <= 1.3 and zero_sessions <= 2:
+        # Site-wide GSC clicks and GA4 visits agree on the same days: a few odd pages are normal
+        # (ad blockers, GA4 landing-page attribution), not a tracking failure.
+        overall_status = "healthy"
+        status_color = "green"
     elif zero_sessions > 5:
         overall_status = "critical"
         status_color = "red"
@@ -5962,6 +5977,11 @@ def api_data_quality():
         "total_gsc_impressions": total_gsc_impressions,
         "total_ga4_revenue": round(total_ga4_revenue, 2),
         "site_ratio": site_ratio,
+        "gsc_days": _gsc_days, "ga4_days": _ga4_days,
+        "window_note": (f"GA4 counts only from its clean start date ({_ga4_days} days in this run) while Search "
+                        f"Console covers {_gsc_days}; clicks are scaled to the same {_ga4_days} days before comparing. "
+                        f"Pages are judged only when they should have had {MIN_EXPECTED}+ visits.")
+                       if _scale < 1 else f"Both cover {_gsc_days} days.",
         "status": overall_status,
         "status_color": status_color,
     }
