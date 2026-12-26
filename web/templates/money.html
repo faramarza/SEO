@@ -96,7 +96,7 @@ function drawCharts(d){
       {type:'bar',label:'Profit after ads ($)',data:m.map(r=>r.profit_after_ads),
        backgroundColor:m.map(r=>peak(r)?'#cbd5e1':(r.profit_after_ads>=0?'#16a34a':'#dc2626'))},
       {type:'line',label:'Ad spend ($)',data:m.map(r=>r.spend),borderColor:'#2563eb',backgroundColor:'#2563eb',tension:0,yAxisID:'y'}]},
-      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'$ per month'}}}}});
+      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',onClick:null,labels:{generateLabels:()=>[{text:'Profit after ads (money left after paying for ads)',fillStyle:'#16a34a',strokeStyle:'#16a34a'},{text:'Loss after ads (ads cost more than the margin they brought)',fillStyle:'#dc2626',strokeStyle:'#dc2626'},{text:'Nov-Dec gift peak (profit after ads, not comparable)',fillStyle:'#cbd5e1',strokeStyle:'#cbd5e1'},{text:'Ad spend',fillStyle:'#2563eb',strokeStyle:'#2563eb'}]}}},scales:{y:{title:{display:true,text:'$ per month'}}}}});
   }
   const t=(d.spend_tests||[]).filter(x=>(x.weekly||{}).weeks&&x.weekly.weeks.length).slice(-1)[0];
   const c2=document.getElementById('ch-test');
@@ -139,7 +139,7 @@ async function loadPV(){
       ${b.holiday?'<br><b>These 30 days are the Christmas peak:</b> no raise is suggested on them; the card re-judges on January orders.':''}</div>
     <table class="mw-t"><tr><th>Campaign</th><th>Spend</th><th>Ads ROAS</th><th>Break-even</th><th>Suggest</th><th>Why</th></tr>${camp||'<tr><td colspan=6>No Ads data.</td></tr>'}</table></div>
   <div class="mw-card"><div class="mw-h">6a. Ad spend vs profit after ads, month by month</div>
-    <div class="mw-sub">Bars: profit after ads (Magento contribution minus all Alphabet Trains ad spend). Line: ad spend. Grey bars are Nov-Dec gift peaks. ${d.monthly_built?'Data from '+e(d.monthly_built)+' (refreshed weekly).':''}</div>
+    <div class="mw-sub">Each bar is what that month left after paying for ads (Magento contribution minus all Alphabet Trains ad spend): green above zero, red below. The bar is already net of ad spend, so do not compare it with the blue line's height. Grey = November and December: real profit, but gift-season demand makes them not comparable with other months. Blue line = ad spend that month. ${d.monthly_built?'Data from '+e(d.monthly_built)+' (refreshed weekly).':''}</div>
     ${(d.monthly||[]).length?'<div style="height:260px;"><canvas id="ch-monthly"></canvas></div>':'<p class="mw-sub">Not built yet: the Autopilot builds it weekly (or run scripts/ads_marginal.py).</p>'}</div>
   <div class="mw-card"><div class="mw-h">6c. Ad spend test tracker</div>
     <div class="mw-sub">Each bar is one week of name-train profit after ads (weekly pace). Blue = baseline weeks at the old budget, green = test weeks. Dashed line = baseline pace; red line = stop line (two test weeks in a row below it means go back to the old budget).</div>
