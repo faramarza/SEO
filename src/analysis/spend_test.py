@@ -97,3 +97,24 @@ def stop_check(t: dict, orders: dict, profit: dict, spend: dict, today: date) ->
     if base_ord and test_ord < base_ord * (1 - STOP_ORDERS_DROP):
         why.append(f"orders {test_ord * 7:.1f}/week vs baseline {base_ord * 7:.1f}/week")
     return {"date": today.isoformat(), "why": why} if why else None
+
+
+
+def weekly_series(t: dict, profit: dict, spend: dict, orders: dict, today: date) -> dict:
+    """Week-by-week profit after ads for the baseline and the test (for the tracker chart), the baseline weekly pace
+    and the stop line (pace minus STOP_PROFIT_PER_WEEK). Weeks after today are left out. Pure."""
+    def weeks(w, tag):
+        d, e, out = date.fromisoformat(w[0]), date.fromisoformat(w[1]), []
+        while d <= e and d <= today:
+            end = min(d + timedelta(days=6), e, today)
+            n = (end - d).days + 1
+            ks = [(d + timedelta(days=i)).isoformat() for i in range(n)]
+            net = sum(profit.get(k, 0) for k in ks) - sum(spend.get(k, 0) for k in ks)
+            out.append({"phase": tag, "from": d.isoformat(), "days": n, "net": round(net * 7 / n, 2),
+                        "orders": round(sum(orders.get(k, 0) for k in ks) * 7 / n, 1)})
+            d += timedelta(days=7)
+        return out
+    base = weeks(t["baseline"], "baseline")
+    pace = round(sum(w["net"] for w in base) / len(base), 2) if base else None
+    return {"weeks": base + weeks(t["test"], "test"), "baseline_pace": pace,
+            "stop_line": round(pace - STOP_PROFIT_PER_WEEK, 2) if pace is not None else None}

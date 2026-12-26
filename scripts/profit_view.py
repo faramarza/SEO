@@ -127,7 +127,7 @@ def _steps_4_to_6(cfg, today, mc, out, results, camps, notes):
     out["advice"] = {"logged": len(log), "graded": grades[-20:], "track_record": ag.track_record(grades)}
     # 6. spend tests: confirm the budget change, judge finished tests
     tests = _j(SPEND_TESTS, [])
-    if any(t.get("status") in ("planned", "running") for t in tests):
+    if any(t.get("status") in ("planned", "running", "done") for t in tests):
         first = min(date.fromisoformat(t["baseline"][0]) for t in tests if t.get("status") in ("planned", "running"))
         spend = campaign_spend_daily(cfg, first.isoformat(), today.isoformat())
     for t in tests:
@@ -176,6 +176,11 @@ def _steps_4_to_6(cfg, today, mc, out, results, camps, notes):
                        "want in Google Ads (Governor never changes budgets).", severity="info")
             except Exception as ex:
                 notes.append(f"spend-test bell failed: {ex}")
+    for t in tests:
+        if t.get("status") in ("planned", "running", "done"):
+            series = dl.get(pv.PARETO_LINE.get(t.get("line") or "", ""), {})
+            t["weekly"] = stt.weekly_series(t, {d: v["profit"] for d, v in series.items()}, spend.get(t["campaign"], {}),
+                                            {d: v["orders"] for d, v in series.items()}, today)
     SPEND_TESTS.write_text(json.dumps(tests, indent=1))
     out["spend_tests"] = tests
     out["campaign_budgets"] = budgets

@@ -91,3 +91,13 @@ def test_stop_rule():
     assert br and len(br["why"]) == 2
     assert st.stop_check(t, base, prof, {}, date(2027, 1, 22)) is None          # under 7 days in
     assert st.stop_check(t, {k: 2 for k in days}, {k: 40 for k in days}, {}, date(2027, 1, 27)) is None
+
+
+def test_weekly_series_for_tracker():
+    t = {"baseline": ["2027-01-05", "2027-01-18"], "test": ["2027-01-19", "2027-02-01"]}
+    days = [date(2027, 1, 5) + __import__("datetime").timedelta(days=i) for i in range(28)]
+    profit = {d.isoformat(): 30 for d in days}
+    spend = {d.isoformat(): (40 if d < date(2027, 1, 19) else 25) for d in days}
+    w = st.weekly_series(t, profit, spend, {}, date(2027, 1, 25))
+    assert [x["phase"] for x in w["weeks"]] == ["baseline", "baseline", "test"]
+    assert w["baseline_pace"] == -70 and w["stop_line"] == -120 and w["weeks"][2]["net"] == 35

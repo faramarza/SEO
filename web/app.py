@@ -18284,7 +18284,7 @@ def _run_autopilot_locked(today=None):
     for key, script in (("scheduled_checks", "scheduled_checks.py"), ("money_report", "money_report.py"),
                         ("profit_view", "profit_view.py"), ("ads_tracking", "ads_tracking_check.py"),
                         ("merchant_qa", "merchant_qa_feed.py"), ("merchant_status", "merchant_status.py"),
-                        ("bing", "bing_check.py")):
+                        ("bing", "bing_check.py"), ("ads_marginal", "ads_marginal.py")):
         if ap.is_due(st, key, ap.REFRESH_EVERY[key], today):
             _ap_status("running", f"refreshing {script}")
             try:
@@ -18585,6 +18585,13 @@ def api_profit_view():
     health, facts = _data_health()
     d["health"] = health
     d["ads_tracking"] = facts.get("ads_tracking")
+    try:
+        am = json.loads((DATA_PATH / "ads_marginal.json").read_text())
+        d["monthly"] = [{k: r.get(k) for k in ("month", "spend", "contribution", "profit_after_ads", "orders")}
+                        for r in am.get("monthly") or []]
+        d["monthly_built"] = am.get("built")
+    except (OSError, ValueError):
+        d["monthly"] = []
     if d.get("budget"):
         d["budget"] = dh.gate_budget(d["budget"], health)
     return jsonify(d)
