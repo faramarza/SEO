@@ -113,6 +113,9 @@ function agOpps(r){
       ms.map(m=>`<tr><td style="font-weight:600;">${escHtml(m.field)}</td><td>${m.products.toLocaleString()}</td><td style="font-size:12px;">${(m.examples||[]).map(escHtml).join(', ')}</td></tr>`).join('')+
       `</tbody></table></div>`;
   }
+  // older saved runs still hold the per-product 'missing field' rows: show only real mismatches
+  r.opportunities=(r.opportunities||[]).filter(o=>o.type==='surface_conflict' && o.field!=='image');
+  if(!r.missing_summary) h+='<div class="card" style="margin-bottom:10px;">This list is from a run before the Dec 26 fixes (special prices, GTIN, stock, names, images). Click <b>Run readiness audit</b> to refresh it.</div>';
   h+=`<div style="font-weight:700;margin:6px 0;">Real mismatches between the store and the Google feed or page data (${(r.opportunities||[]).length})</div>`;
   if(!(r.opportunities||[]).length) return h+'<p class="empty-state">None found: the feed and pages agree with Magento (price compared as the price customers actually pay).</p>';
   h+=`<table class="pb-table"><thead><tr><th>Sev</th><th>Product</th><th>Field</th><th>Issue</th><th>Proposal (not applied)</th><th>Auto?</th><th>Priority</th></tr></thead><tbody>`;

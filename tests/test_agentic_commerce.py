@@ -129,6 +129,14 @@ def test_review_gtin_exemption_needs_personalization_evidence():
     assert ac.is_personalized({"name": "Personalised Book", "options": []})
 
 
+def test_dec26_name_entities_and_images_not_conflicts():
+    rec = ac.build_record(_product(name="Maple Landmark's 4 Letter Train", options=[]), ATTR_META,
+                          base_url="https://x.com", media_base="https://x.com/m")
+    out = ac.consistency_audit(rec, feed={"name": "Maple Landmark&#039;s 4 Letter Train",
+                                          "image": "https://x.com/m/other-photo.jpg"})
+    assert out == []
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:

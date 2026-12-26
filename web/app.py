@@ -17660,6 +17660,7 @@ def _agentic_schema_surface(html):
 
 
 def _agentic_feed():
+    import html as html_lib
     """{sku|slug: {price, availability, gtin, brand, title, …}} from the Google
     product feed, if AGENTIC_FEED_URL (or config data_sources.product_feed.url)
     is set. Empty when no feed source is configured."""
@@ -17702,7 +17703,8 @@ def _agentic_feed():
             if active:                   # what Google shows as the price while the sale runs
                 d["price"] = sp
         rec = {"price": d.get("price"), "availability": d.get("availability"),
-               "gtin": d.get("gtin"), "brand": d.get("brand"), "name": d.get("title"),
+               "gtin": d.get("gtin"), "brand": d.get("brand"),
+               "name": html_lib.unescape(d.get("title") or "") or None,   # feed sends &#039; for an apostrophe
                "image": d.get("image_link")}
         if sku:
             feed[sku] = rec
@@ -17736,6 +17738,17 @@ def _agentic_run_job():
             n += 1
             if n % 100 == 0:
                 _agentic_job["phase"] = f"read {n} products"
+        # This store's product list carries no stock (Dec 26 2026: every product read 'no availability signal'):
+        # read it the way Stock Update does. Unknown stays None (reported), never a made-up value.
+        _agentic_job["phase"] = "reading stock"
+        try:
+            stock = mc.get_stock([r["sku"] for r in records if r.get("in_stock") is None])
+            for r in records:
+                st_ = stock.get(r["sku"]) or {}
+                if r.get("in_stock") is None and st_.get("in_stock") is not None:
+                    r.update(in_stock=bool(st_["in_stock"]), qty=st_.get("qty"))
+        except Exception as e:
+            print(f"[Agentic] stock read failed, availability stays unknown: {e}")
 
         # Surface reconciliation for the top-N by demand (bounded crawl).
         ranked = sorted(records, key=lambda r: -((r.get("demand") or {}).get("impressions", 0)))

@@ -239,7 +239,8 @@ def consistency_audit(rec, storefront=None, schema=None, feed=None):
         "price": rec.get("effective_price", rec.get("price")),
         "availability": rec.get("in_stock"),
         "canonical_url": rec.get("canonical_url"),
-        "image": rec.get("image"),
+        # image left out (Dec 26 2026): the feed and pages may use another photo of the same product or Magento's
+        # resized cache copy; that is not wrong for a buyer and drowned the real mismatches.
         "brand": rec["fields"].get("brand"),
         "gtin": rec["fields"].get("gtin"),
     }
@@ -266,6 +267,9 @@ def _values_match(field, a, b):
         return _norm(a).rstrip("/") == _norm(b).rstrip("/")
     if field == "availability":
         return _avail(a) == _avail(b)
+    if field == "name":
+        import html as _h
+        return _norm(_h.unescape(str(a))) == _norm(_h.unescape(str(b)))
     return _norm(a) == _norm(b)
 
 
