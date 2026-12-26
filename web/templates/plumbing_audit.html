@@ -5,11 +5,12 @@
 <div class="page-header">
     <h1>🔧 Plumbing Audit</h1>
     <p class="page-description">
-        A <strong>read-only</strong> technical-SEO audit of where Google's crawl and indexing are
-        being wasted on the Magento store — parameter/filter junk, canonicals, and internal linking.
+        A <strong>read-only</strong> technical-SEO check of the Magento store: URLs Google could index that it
+        should not, canonicals, the sitemap, and internal linking. Each URL is judged by what the page itself tells
+        Google (noindex, canonical, redirect, robots.txt), not by whether it has a '?'.
         It crawls the live site politely (~1 request/sec, capped) and reads GSC + the sitemap + robots.
         <strong>It never changes anything</strong> — every fix is a proposal with where it lives in
-        Magento and its risk. Impact is measured (counts + junk ratio), never invented.
+        Magento and its risk. Counts are measured, never estimated.
     </p>
 </div>
 
@@ -57,8 +58,11 @@ function render(){
     const jr=r.junk||{};
     let html = `<div class="card" style="margin-bottom:12px;">
         <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
-            <div style="font-size:34px;font-weight:800;color:${jr.ratio>=0.2?'#dc2626':'#d97706'};">${Math.round((jr.ratio||0)*100)}%</div>
-            <div style="font-size:13px;max-width:760px;">${escHtml(r.summary||'')}</div>
+            ${jr.open===undefined
+              ? `<div style="font-size:13px;max-width:760px;"><b>This run is from before the Dec 26 fix</b> and counted every URL with a '?' as junk without reading the page. Click <b>Run audit</b> to refresh.</div>`
+              : `<div style="text-align:center;"><div style="font-size:34px;font-weight:800;color:${jr.open>50?'#d97706':'#16a34a'};">${jr.open}</div>
+                 <div style="font-size:11px;color:var(--text-muted);">URLs open to indexing<br>that should not be</div></div>
+                 <div style="font-size:13px;max-width:760px;">${escHtml(r.summary||'')}</div>`}
         </div>
         <div style="margin-top:8px;font-size:12px;">
             <a class="pb-task-btn pb-task-btn-alt" href="/api/plumbing-audit/csv/crawl">⬇ crawl.csv</a>
@@ -79,7 +83,7 @@ function render(){
                 <div style="font-size:10px;color:var(--text-muted);">${CATLABEL[f.category]||f.category} · ${escHtml(f.source||'')}</div></td>
             <td style="font-weight:700;font-size:15px;">${f.url_count}</td>
             <td style="max-width:240px;">${ex}</td>
-            <td style="max-width:280px;font-size:12px;">${escHtml(f.proposed_fix||'')}</td>
+            <td style="max-width:280px;font-size:12px;">${escHtml(f.proposed_fix||'')}${f.metric?`<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${escHtml(f.metric)}</div>`:''}</td>
             <td style="max-width:280px;font-size:11px;color:var(--text-muted);">${escHtml(f.magento_location||'')}<div style="margin-top:3px;">risk: <strong>${escHtml(f.risk||'')}</strong></div></td>
         </tr>`;
     });

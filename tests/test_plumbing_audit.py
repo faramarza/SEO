@@ -20,9 +20,12 @@ def test_parameter_and_system_url_detection():
 
 def test_check_A_flags_param_and_system_and_sitemap_gaps():
     crawl = [
+        # Dec 26 2026: a self-canonical, indexable sort URL is open; page 2 of a category is normal pagination
+        {"url": "https://x.com/toys.html?product_list_order=price", "status": 200},
         {"url": "https://x.com/toys.html?p=2", "status": 200},
         {"url": "https://x.com/catalogsearch/result/?q=z", "status": 200},
         {"url": "https://x.com/toys.html", "status": 200, "canonical": "https://x.com/toys.html"},
+        {"url": "https://x.com/secret.html", "status": 200, "canonical": "https://x.com/secret.html"},
     ]
     gsc = [{"url": "https://x.com/secret.html", "impressions": 300},
            {"url": "https://x.com/toys.html", "impressions": 900}]
@@ -89,7 +92,9 @@ def test_junk_ratio_measured():
              {"url": "https://x.com/toys.html"},
              {"url": "https://x.com/rugs.html"}]
     jr = pa.junk_ratio(crawl, [])
-    assert jr["total"] == 4 and jr["junk"] == 2 and jr["ratio"] == 0.5
+    # Dec 26 2026: the big number is the share OPEN to indexing, not every URL with a '?'
+    # (?p=2 is pagination = handled; the checkout URL is open because nothing blocks it here)
+    assert jr["total"] == 4 and jr["junk"] == 2 and jr["handled"] == 1 and jr["open"] == 1 and jr["ratio"] == 0.25
 
 
 def test_run_audit_ranks_high_first_and_every_finding_has_a_fix():
@@ -110,3 +115,49 @@ if __name__ == "__main__":
         fn()
         print(f"  ✓ {fn.__name__}")
     print(f"{len(fns)} tests passed")
+
+
+
+def test_dec26_param_urls_judged_by_their_own_tags_and_robots():
+    crawl = [
+        {"url": "https://x.com/b.html?shape=225", "status": 200, "robots": "noindex"},
+        {"url": "https://x.com/b.html?product_list_limit=all", "status": 200, "canonical": "https://x.com/b.html"},
+        {"url": "https://x.com/b.html?p=2", "status": 200, "canonical": "https://x.com/b.html?p=2"},
+        {"url": "https://x.com/b.html?product_list_mode=list", "status": 200},
+    ]
+    out = {f["id"]: f for f in pa.check_A_indexation(crawl, [], set(), ["/*?*product_list_mode="])}
+    assert "param_urls" not in out           # every one is handled
+    assert pa.param_state("https://x.com/b.html?shape=225", crawl[0]) == "noindex"
+    assert pa.param_state("https://x.com/b.html?product_list_limit=all", crawl[1]) == "canonical"
+    assert pa.param_state("https://x.com/b.html?p=2", crawl[2]) == "pagination"
+    assert pa.robots_blocked("https://x.com/b.html?product_list_mode=list", ["/*?*product_list_mode="])
+    assert not pa.robots_blocked("https://x.com/b.html?p=2", ["/*?*product_list_mode="])
+    res = pa.run_audit(crawl_rows=crawl, robots_disallow=["/*?*product_list_mode="])
+    assert "Crawl budget is being wasted" not in res["summary"] and res["junk"]["open"] == 0
+
+
+def test_dec26_sitemap_gap_reasons_redirect_and_out_of_stock_are_not_gaps():
+    crawl = [
+        {"url": "https://x.com/blog/post/a", "status": 200, "final_url": "https://x.com/blog/a",
+         "canonical": "https://x.com/blog/a"},
+        {"url": "https://x.com/puppet-theatre.html", "status": 200, "out_of_stock": True,
+         "canonical": "https://x.com/puppet-theatre.html", "final_url": "https://x.com/puppet-theatre.html"},
+        {"url": "https://x.com/real.html", "status": 200, "canonical": "https://x.com/real.html",
+         "final_url": "https://x.com/real.html"},
+    ]
+    gsc = [{"url": "https://x.com/blog/post/a", "impressions": 500},
+           {"url": "https://x.com/puppet-theatre.html", "impressions": 200},
+           {"url": "https://x.com/real.html", "impressions": 50}]
+    res = pa.run_audit(crawl_rows=crawl, gsc_pages=gsc, sitemap_urls={"https://x.com/blog/a"})
+    f = {x["id"]: x for x in res["findings"]}
+    assert f["gsc_not_in_sitemap"]["examples"] == ["https://x.com/real.html"]
+    assert f["out_of_stock_impressions"]["examples"] == ["https://x.com/puppet-theatre.html"]
+    assert res["sitemap_reasons"] == {"redirects_to_sitemap_page": 1, "out_of_stock": 1, "gap": 1}
+
+
+def test_dec26_footer_pages_are_not_orphans():
+    crawl = [{"url": "https://x.com/about-us", "status": 200, "inlinks": 0},
+             {"url": "https://x.com/return-policy", "status": 200, "inlinks": 0},
+             {"url": "https://x.com/lost.html", "status": 200, "inlinks": 0}]
+    out = {f["id"]: f for f in pa.check_C_internal_links(crawl, [], {u["url"] for u in crawl})}
+    assert out["orphans"]["examples"] == ["https://x.com/lost.html"]

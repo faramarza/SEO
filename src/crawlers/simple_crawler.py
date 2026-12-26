@@ -58,6 +58,15 @@ def _types_via_regex(raw: str) -> list:
     return out
 
 
+def _first_availability_oos(html):
+    """True/False from the page's first schema.org availability (the main product's offer), None when absent."""
+    m = re.search(r'"availability"\s*:\s*"[^"]*?(InStock|OutOfStock|PreOrder|BackOrder|Discontinued|SoldOut|LimitedAvailability)"',
+                  html or "")
+    if not m:
+        return None
+    return m.group(1) in ("OutOfStock", "Discontinued", "SoldOut")
+
+
 @dataclass
 class CrawlResult:
     """Result from crawling a single URL."""
@@ -78,6 +87,8 @@ class CrawlResult:
     schema_types: list = None  # List of JSON-LD @type values found on the page
     schema_facts: dict = None  # Per-type key-field presence (see _record_schema_facts)
     error: Optional[str] = None
+    final_url: Optional[str] = None     # where redirects ended (None when not fetched)
+    out_of_stock: Optional[bool] = None  # schema.org OutOfStock on the page (Dec 26 2026)
 
     def __post_init__(self):
         if self.internal_outlinks is None:
@@ -629,6 +640,7 @@ class SimpleCrawler:
                 if response.status_code != 200:
                     return CrawlResult(
                         url=url,
+                        final_url=str(response.url),
                         status_code=response.status_code,
                         canonical_url=None,
                         indexable=True,
@@ -675,6 +687,8 @@ class SimpleCrawler:
                     breadcrumb_links=parser.get_breadcrumb_links(),
                     schema_types=parser.get_schema_types(),
                     schema_facts=parser.get_schema_facts(),
+                    final_url=str(response.url),
+                    out_of_stock=_first_availability_oos(response.text),
                 )
 
             except httpx.TimeoutException:

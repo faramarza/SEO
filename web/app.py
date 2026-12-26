@@ -17889,6 +17889,7 @@ def api_agentic_commerce_query():
 _audit_job = SharedJob("plumbing_audit", lambda: DATA_PATH / "jobs")
 AUDIT_MAX_URLS = int(os.environ.get("AUDIT_MAX_URLS", "1200"))
 AUDIT_MAX_DEPTH = int(os.environ.get("AUDIT_MAX_DEPTH", "6"))
+AUDIT_EXTRA_URLS = int(os.environ.get("AUDIT_EXTRA_URLS", "400"))
 _AUDIT_UA = ("Mozilla/5.0 (compatible; AlphabetTrains-PlumbingAudit/1.0; "
              "read-only first-party site audit)")
 
@@ -18007,6 +18008,8 @@ def _plumbing_audit_job():
                     "depth": d, "title": res.title or "",
                     "asset_type": _audit_type(u, sitemap),
                     "in_sitemap": pa._norm(u) in sm_norm,
+                    "final_url": getattr(res, "final_url", None) or "",
+                    "out_of_stock": getattr(res, "out_of_stock", None),
                     "outlinks": [ol.get("target_url", "") for ol in (res.internal_outlinks or [])]}
 
         frontier, d = [base + "/"], 0
@@ -18042,6 +18045,25 @@ def _plumbing_audit_job():
                 seen.add(pa._norm(res.url))
                 rows.append(_row(res, None))
 
+        # Dec 26 2026: judge URLs by their own tags, so fetch the ones the depth crawl skipped: parameter URLs
+        # (the crawl dedups ignoring '?...') and pages with impressions that are not in the sitemap.
+        have = {pa._nq(r["url"]) for r in rows}
+        linked = [t for r in rows for t in r.get("outlinks", [])]
+        param_todo = [u for u in dict.fromkeys(linked + [g["url"] for g in gsc_pages])
+                      if u.startswith("http") and pa.is_parameter_url(u) and pa._nq(u) not in have
+                      and not any(a in u for a in pa.ACTION_PATTERNS)
+                      and not pa.robots_blocked(u, robots)][:AUDIT_EXTRA_URLS]
+        gap_todo = [g["url"] for g in sorted(gsc_pages, key=lambda g: -(g.get("impressions") or 0))
+                    if (g.get("impressions") or 0) > 0 and pa._norm(g["url"]) not in sm_norm
+                    and not pa.is_parameter_url(g["url"]) and not pa.is_system_url(g["url"])
+                    and pa._nq(g["url"]) not in have][:AUDIT_EXTRA_URLS]
+        for label, todo in (("filter/parameter URLs", param_todo), ("pages missing from the sitemap", gap_todo)):
+            if todo:
+                _audit_job["phase"] = f"checking {len(todo)} {label}"
+                for res in crawler.crawl_urls(todo, show_progress=False):
+                    rows.append(_row(res, None))
+                    have.add(pa._nq(res.url))
+
         # Inlink counts from crawled outlinks.
         from collections import defaultdict
         inl = defaultdict(set)
@@ -18054,6 +18076,8 @@ def _plumbing_audit_job():
 
         # Blog posts with no product/category outlink.
         blog_nolink = [r["url"] for r in rows if r.get("asset_type") == "blog"
+                       and not any(x in r["url"].lower() for x in ("/blog/author/", "/blog/tag/", "/blog/category/"))
+                       and r["url"].rstrip("/").lower().split("/")[-1] != "blog"
                        and not any(_audit_type(t, sitemap) in ("product", "category")
                                    for t in r.get("outlinks", []))]
 
@@ -18067,9 +18091,9 @@ def _plumbing_audit_job():
                        "sitemap_urls": len(sitemap), "inspected": len(inspections),
                        "generated_at": datetime.now().isoformat(timespec="seconds")})
         _audit_save(result, rows, gsc_pages, inspections)
-        _audit_job["note"] = (f"Done: {result['counts']['findings']} findings, "
-                              f"{int(result['junk']['ratio']*100)}% junk of "
-                              f"{result['junk']['total']} URLs.")
+        _audit_job["note"] = (f"Done: {result['counts']['findings']} findings; "
+                              f"{result['junk']['open']} of {result['junk']['total']} URLs open to indexing "
+                              f"that probably should not be.")
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -18118,11 +18142,11 @@ def _audit_save(result, rows, gsc_pages, inspections):
     (DATA_PATH / "plumbing_audit.json").write_text(json.dumps(result, indent=2))
     with open(DATA_PATH / "plumbing_crawl.csv", "w", newline="") as f:
         w = _csv.writer(f)
-        w.writerow(["url", "status", "canonical", "robots", "depth", "inlinks",
+        w.writerow(["url", "status", "final_url", "canonical", "robots", "out_of_stock", "depth", "inlinks",
                     "asset_type", "in_sitemap", "title"])
         for r in rows:
-            w.writerow([r["url"], r.get("status"), r.get("canonical"), r.get("robots"),
-                        r.get("depth"), r.get("inlinks"), r.get("asset_type"),
+            w.writerow([r["url"], r.get("status"), r.get("final_url"), r.get("canonical"), r.get("robots"),
+                        r.get("out_of_stock"), r.get("depth"), r.get("inlinks"), r.get("asset_type"),
                         r.get("in_sitemap"), r.get("title")])
     with open(DATA_PATH / "plumbing_gsc.csv", "w", newline="") as f:
         w = _csv.writer(f)
