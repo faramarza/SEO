@@ -112,6 +112,16 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 FIXED Plumbing Audit (Frank: 'how can I fix the crawl budget'): its '32% junk, crawl budget wasted'
+  was false. CHECKED live: filter URLs (?shape=) already noindex,nofollow; ?product_list_limit=all canonical to the
+  clean category; ?p=2 self-canonical (normal pagination, keep crawlable). Crawl budget is not a concern at ~2,200
+  URLs. Audit now judges each URL by its own tags; sitemap check gives reasons: /blog/post/ URLs redirect to /blog/
+  (in sitemap); products missing are OUT OF STOCK (Magento leaves them out), e.g. TAG Toys P22, SM10, ES12, SR3W:
+  still live and indexable (Frank: TAG Toys were removed). Footer pages are not orphans. Optional robots lines for
+  product_list_limit/order/mode given to Frank (admin: Content > Design > Configuration > Search Engine Robots).
+  Lesson: an audit must read the page's own noindex/canonical before calling a URL junk.
+- 2026-12-26 Agentic Commerce: products with no custom options = 'not personalizable' (not missing); shipping_info
+  counts as lead time. Frank's 08:56 run predated the stock/name/image fix.
 - 2026-12-26 BUILT (Frank: 'Do both'; ADR 0013): (1) money pages get internal links first: weak = category at
   #6.5-15, 500+ impr/28d, <30 internal links; daily link step takes Topic Map jobs to them first (same safety
   rules), one new linking change per page per 21 days, blog paste jobs on the Autopilot page, outreach drafts aimed
