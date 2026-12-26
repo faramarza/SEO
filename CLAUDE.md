@@ -112,6 +112,15 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 LINKS QUESTION (Frank: 'data, not guesses'; Claude had said 'not links' before and hinted 'links' now,
+  both without link data). serp_gap run: DataForSEO link columns EMPTY (reason now printed), so links vs rivals is
+  NOT MEASURED. carlos_verdict --split 2025-05-01: every GSC baseline = 0 because GSC keeps ~16 months, so its
+  'PAID OFF' verdicts were invalid (fixed: NO BASELINE); its GA4 conversion side ran on broken tracking, so any
+  earlier 'bottleneck is conversion, not links' conclusion had no valid basis. MEASURED (Serper, Dec 26 snapshot):
+  name train #5 behind NY Transit Museum shop, Maple Landmark's own NameTrains site, Hopscotch, The Red Wagon;
+  name puzzle, classroom rugs, montessori toys, sensory toys: we are not in the top 10; classroom rugs and
+  montessori toys page 1 is mostly marketplaces, Pinterest and 'best of' articles (store category pages hold 1-2
+  slots). Lesson: no cause of rankings is stated until the comparison table has real numbers in every cell.
 - 2026-12-26 FIXED Plumbing Audit (Frank: 'how can I fix the crawl budget'): its '32% junk, crawl budget wasted'
   was false. CHECKED live: filter URLs (?shape=) already noindex,nofollow; ?product_list_limit=all canonical to the
   clean category; ?p=2 self-canonical (normal pagination, keep crawlable). Crawl budget is not a concern at ~2,200
