@@ -112,6 +112,11 @@
   OPEN: HTTPS for Governor (login travels over plain http) needs a DNS name from Frank.
 
 ## Decisions and lessons (newest first)
+- 2026-12-26 Frank: charts 'need a course to read'. REDONE in plain form: each chart answers one question in its
+  title ('Did ads pay for themselves each month?': green earned before ads vs orange paid to Ads, side by side;
+  'Better or worse than last year?': left after ads by month vs same month last year); Google positions became a
+  table (4-week average, 3 months ago, a year ago, trend, times shown; under 100 times = not judged). Lesson: Frank
+  reads side-by-side bars and tables, not net bars against a line or many-line charts; title = the question.
 - 2026-12-26 Frank: weekly and monthly charts 'contradict'. They did not (weekly showed only Jun 22-Dec 14 2026,
   all profitable months; the Feb-Apr 2026 losses were outside it) but the different spans misled. Weekly now covers 52
   weeks and says which months; charts with many series use 10 distinct hues. Lesson: charts placed together must

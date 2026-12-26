@@ -23,3 +23,8 @@ scripts/dashboard_positions.py (Search Console, 16 months) runs weekly. Both rea
 ## Limits
 Week buckets use Magento's order date (UTC); Ads weeks are the account's time zone (Pacific). Evening orders on a
 Sunday can land in the next week: fine for trends, not for day-level checks.
+
+## Revision 2026-12-26 (Frank: charts too hard to read)
+Charts state their question in the title and use side-by-side bars: earned before ads vs paid to Google Ads per month,
+and left after ads vs the same month last year. Google positions are a table (4-week impression-weighted average now,
+3 months ago, a year ago; searches shown under 100 times in 4 weeks are listed but not judged), not a line chart.
