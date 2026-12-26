@@ -2,6 +2,9 @@
    Every color on a chart has a legend entry that says what it means. */
 const GC = {green:'#16a34a', red:'#dc2626', grey:'#cbd5e1', blue:'#2563eb', lightblue:'#60a5fa', dark:'#1f2937',
             amber:'#d97706', purple:'#7c3aed', teal:'#0d9488', pink:'#db2777', slate:'#64748b', lime:'#65a30d'};
+/* 10 clearly different hues (Tableau 10): no two greens, no two blues. Used for charts with many series. */
+const CAT = ['#4e79a7','#f28e2b','#59a14f','#e15759','#b07aa1','#edc948','#76b7b2','#ff9da7','#9c755f','#17becf'];
+const OTHER_GREY = '#bab0ac';
 const _charts = {};
 function _mk(id, cfg){ const c=document.getElementById(id); if(!c||typeof Chart==='undefined') return null;
   if(_charts[id]) _charts[id].destroy(); _charts[id]=new Chart(c,cfg); return _charts[id]; }
@@ -61,11 +64,9 @@ function chartLines(id, byMonth){
   if(!months.length) return;
   const tot={}; months.forEach(m=>Object.entries(byMonth[m]).forEach(([l,v])=>tot[l]=(tot[l]||0)+v));
   const lines=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
-  const top=lines.slice(0,6), rest=lines.slice(6);
-  const pal=[GC.green,GC.blue,GC.amber,GC.purple,GC.teal,GC.pink,GC.slate];
-  const series=top.map(l=>({label:l,data:months.map(m=>Math.round(byMonth[m][l]||0))}));
-  if(rest.length) series.push({label:'All other lines',data:months.map(m=>Math.round(rest.reduce((s,l)=>s+(byMonth[m][l]||0),0)))});
-  series.forEach((s,i)=>{s.backgroundColor=pal[i%pal.length];});
+  const top=lines.slice(0,9), rest=lines.slice(9);
+  const series=top.map((l,i)=>({label:l,data:months.map(m=>Math.round(byMonth[m][l]||0)),backgroundColor:CAT[i]}));
+  if(rest.length) series.push({label:'All other lines',data:months.map(m=>Math.round(rest.reduce((s,l)=>s+(byMonth[m][l]||0),0))),backgroundColor:OTHER_GREY});
   _mk(id,{type:'bar',data:{labels:months,datasets:series},
     options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+_money(c.parsed.y)}}},
@@ -77,13 +78,13 @@ function chartPositions(id, qs){
   qs=(qs||[]).filter(q=>(q.weeks||[]).length);
   if(!qs.length) return;
   const weeks=[...new Set(qs.flatMap(q=>q.weeks.map(w=>w.week)))].sort();
-  const pal=[GC.green,GC.blue,GC.amber,GC.purple,GC.teal,GC.pink,GC.slate,GC.lime];
+  const pal=CAT;
   const ws=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10);};
   const ds=[];
   qs.forEach((q,i)=>{const by=Object.fromEntries(q.weeks.map(w=>[w.week,w.position]));
     const marks=new Set((q.changes||[]).filter(c=>!c.undone).map(c=>ws(c.date)));
     ds.push({label:'"'+q.query+'"',data:weeks.map(w=>by[w]??null),borderColor:pal[i%pal.length],
-      backgroundColor:pal[i%pal.length],spanGaps:true,tension:0,
+      backgroundColor:pal[i%pal.length],spanGaps:true,tension:0,borderWidth:2,
       pointStyle:weeks.map(w=>marks.has(w)?'triangle':'circle'),pointRadius:weeks.map(w=>marks.has(w)?7:0)});});
   _mk(id,{type:'line',data:{labels:weeks,datasets:ds},
     options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},

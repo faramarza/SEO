@@ -60,15 +60,15 @@ async function load(){
       `</div>`;
     if(d.errors.length) h+=`<div class="db-note">Some data failed to load: ${e(d.errors.join('; '))}</div>`;
     h+=`<div class="db-card"><div class="db-h">Profit after ads: this year vs last year, week by week</div>
-      <div class="db-sub">The last 26 complete weeks. Hover a point for the orders that week.</div><div style="height:270px;"><canvas id="c-yoy"></canvas></div></div>`;
+      <div class="db-sub">The last 52 complete weeks (${e((d.yoy[0]||{}).week)} to ${e((d.yoy[d.yoy.length-1]||{}).week)}), the same months as the last 12 bars of the monthly chart below, so a red month there shows here as weeks under zero. Hover a point for the orders that week.</div><div style="height:270px;"><canvas id="c-yoy"></canvas></div></div>`;
     h+=`<div class="db-card"><div class="db-h">Ad spend vs profit after ads, month by month</div>
-      <div class="db-sub">Each bar is what that month left after paying for ads; the bar is already net of ad spend, so do not compare its height with the blue line.</div><div style="height:280px;"><canvas id="c-monthly"></canvas></div></div>`;
+      <div class="db-sub">Each bar is what that month left after paying for ads; the bar is already net of ad spend, so do not compare its height with the blue line. 25 months, so it starts earlier than the weekly chart above.</div><div style="height:280px;"><canvas id="c-monthly"></canvas></div></div>`;
     h+=`<div class="db-card"><div class="db-h">Profit by product line, month by month</div>
       <div class="db-sub">Profit BEFORE ads (ads are not split by line here). Shows which lines carry the business and whether any is shrinking.</div><div style="height:300px;"><canvas id="c-lines"></canvas></div></div>`;
   }
   const P=d.positions||{};
   h+=`<div class="db-card"><div class="db-h">Google position of the money searches, week by week</div>
-    <div class="db-sub">Search Console average position for each search, whichever of our pages ranks (1 = top of Google; lower on the chart is worse). Triangles mark weeks when Governor changed the page meant to rank for it. ${P.built?'Built '+e(P.built)+', refreshed weekly.':''} The searches are set in config (dashboard.money_queries).</div>
+    <div class="db-sub">Search Console average position for each search, whichever of our pages ranks (1 = top of Google; lower on the chart is worse). Triangles mark weeks when Governor changed the page meant to rank for it. Click a search in the legend to hide or show its line. ${P.built?'Built '+e(P.built)+', refreshed weekly.':''} The searches are set in config (dashboard.money_queries).</div>
     ${(P.queries||[]).some(q=>(q.weeks||[]).length)?'<div style="height:340px;"><canvas id="c-pos"></canvas></div>':'<div class="db-note">Not built yet: the Autopilot builds it weekly (scripts/dashboard_positions.py).</div>'}
     ${(P.errors||[]).length?'<div class="db-note">'+e(P.errors.join('; '))+'</div>':''}</div>`;
   h+=`<div class="db-card"><div class="db-h">Name-train ad spend test</div>

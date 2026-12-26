@@ -18592,7 +18592,7 @@ def api_business():
     weekly = am.get("weekly") or []
     out = {"built": am.get("built"), "has_weekly": bool(weekly),
            "tiles": dash.tiles(weekly, today) if weekly else None,
-           "yoy": dash.yoy_weeks(weekly, today) if weekly else [],
+           "yoy": dash.yoy_weeks(weekly, today, 52) if weekly else [],
            "monthly": [{k: r.get(k) for k in ("month", "spend", "contribution", "profit_after_ads", "orders")}
                        for r in am.get("monthly") or []],
            "monthly_by_line": am.get("monthly_by_line") or {}, "errors": am.get("errors") or []}
