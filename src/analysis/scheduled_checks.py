@@ -90,7 +90,10 @@ GRADE_VERSION = 2   # Dec 23 2026: links graded on their target, page-3 'newly s
 def due_entries(entries: list, graded: dict, today: date) -> list:
     """Change log entries whose check date has passed and that are not graded yet (or were graded under an
     older grading rule). Pure."""
-    return [e for e in entries if (e["id"] not in graded or (graded[e["id"]].get("v") or 1) < GRADE_VERSION)
+    # superseded (Dec 26, ADR 0012): a later Governor change replaced it inside the window, so its effect can't be
+    # told apart; grading it would feed noise into the learning (paused kinds, avoided pages).
+    return [e for e in entries if not e.get("superseded")
+            and (e["id"] not in graded or (graded[e["id"]].get("v") or 1) < GRADE_VERSION)
             and datetime.strptime(e["check"], "%Y-%m-%d").date() <= today]
 
 

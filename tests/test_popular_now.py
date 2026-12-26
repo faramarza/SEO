@@ -170,3 +170,9 @@ def test_review_names_not_double_escaped_and_shrink_allowed_on_recent_page():
     assert p["writes"] and p["writes"][0]["items"] == [("/a.html", "A")]     # shrinking a recent page is allowed
     p = pn.plan([_prio("a", 9), _prio("b", 8)], {"a": ["10"], "b": ["10"]}, info, {"10": ["/a.html"]}, {"/CAT.html"})
     assert p["writes"] == []                                                 # growing it is not (case-insensitive)
+
+
+def test_review2_superseded_entries_not_graded():
+    from src.analysis import scheduled_checks as sc
+    e = [{"id": "G1", "check": "2027-01-01", "superseded": True}, {"id": "G2", "check": "2027-01-01"}]
+    assert [x["id"] for x in sc.due_entries(e, {}, date(2027, 2, 1))] == ["G2"]
