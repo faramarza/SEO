@@ -18516,6 +18516,8 @@ def _run_autopilot_locked(today=None):
         try:
             plan = _ta_interlink_plan()
             plan = _subtract_applied_interlinks(plan) if plan.get("groups") else plan
+            from src.analysis import money_links as _ml
+            plan["groups"] = _ml.prioritize(plan.get("groups") or [], _weak_money_pages())   # ADR 0013
         except Exception as e:
             plan = {"groups": []}
             ap.log(st, "links", f"Link plan failed: {e}", False)
@@ -18552,6 +18554,14 @@ def _run_autopilot_locked(today=None):
                 done.append(msg)
         except Exception as e:
             ap.log(st, "links", f"Popular-right-now step failed: {e}", False)
+        ap.save_state(st)
+
+    if W.get("links") and "links" not in paused and ap.is_due(st, "money_links", ap.REFRESH_EVERY["money_links"], today):
+        st.setdefault("last_run", {})["money_links"] = today.isoformat()
+        try:
+            _ap_money_blog_jobs(st, today)
+        except Exception as e:
+            ap.log(st, "links", f"Money-page blog links step failed: {e}", False)
         ap.save_state(st)
 
     if W.get("titles") and "retitle" not in paused:
@@ -18940,6 +18950,45 @@ def _popular_write(mc, cid, block):
     return (pn.current_paths(after.get("store") or "") == want), None
 
 
+def _weak_money_pages():
+    """ADR 0013: category pages at #6.5-15 with 500+ impressions and few internal links."""
+    from src.analysis import money_links as ml
+    try:
+        results = json.loads((DATA_PATH / "latest_evaluation.json").read_text()).get("results", [])
+    except (OSError, ValueError):
+        return []
+    return ml.weak_money_pages(results)
+
+
+def _ap_money_blog_jobs(st, today):
+    """ADR 0013: Topic Map links from blog posts to weak money pages become paste jobs for Frank (weekly)."""
+    from src.analysis import autopilot as ap
+    from src.analysis import money_links as ml
+    weak = _weak_money_pages()
+    plan = _ta_interlink_plan()
+    jobs_new = ml.blog_paste_jobs(plan.get("groups") or [], weak)
+    state = _popular_load()
+    jobs = state.setdefault("blog_jobs", {})
+    targets = {w["path"] for w in weak}
+    new = 0
+    for j in jobs_new:
+        key = f"money|{j['post_url']}|{j['target']}"
+        if key not in jobs:
+            jobs[key] = {"kind": "money", "sku": "", "product": j["target"], "post": j["post"],
+                         "post_url": j["post_url"], "paste": j["paste"], "found": today.isoformat(), "status": "open"}
+            new += 1
+    for j in jobs.values():          # page no longer weak (moved up or got its links): stop asking
+        if j.get("kind") == "money" and j.get("status") == "open" and j.get("product") not in targets:
+            j.update(status="expired", at=today.isoformat())
+    _POPULAR.write_text(json.dumps(state, indent=1))
+    ap.log(st, "links", f"Money pages getting links first: {len(weak)} "
+                        f"({', '.join(w['path'] for w in weak[:4])}{'...' if len(weak) > 4 else ''}); "
+                        f"{new} new blog link(s) to paste")
+    if new:
+        _save_notification({"type": "autopilot", "severity": "info",
+                            "message": f"{new} blog link(s) to weak money pages are ready to paste (Autopilot page)."})
+
+
 def _ap_popular_now(st, today, recent):
     """ADR 0012 part 2. Weekly: put a 'Popular right now' line on the top categories of qualifying hot products
     (max 3 per page, 3 pages per run, Undo per page), take it off when they stop qualifying, and list blog posts
@@ -19062,7 +19111,7 @@ def _ap_popular_now(st, today, recent):
                     new += 1
         qualifying = {r["sku"] for r in prio}
         for j in jobs.values():       # product no longer qualifies: don't ask Frank to paste for it
-            if j.get("status") == "open" and j.get("sku") not in qualifying:
+            if j.get("kind") != "money" and j.get("status") == "open" and j.get("sku") not in qualifying:
                 j.update(status="expired", at=today.isoformat())
         if new:
             _save_notification({"type": "autopilot", "severity": "info",
@@ -19077,6 +19126,14 @@ def _ap_popular_now(st, today, recent):
             state["applied"].pop(c, None)
     _POPULAR.write_text(json.dumps(state, indent=1))
     return done
+
+
+@app.route("/api/money-links")
+def api_money_links():
+    st = _popular_load()
+    return jsonify({"weak": _weak_money_pages(),
+                    "blog_jobs": [dict(v, key=k) for k, v in (st.get("blog_jobs") or {}).items()
+                                  if v.get("status") == "open"]})
 
 
 @app.route("/api/popular/undo", methods=["POST"])
@@ -19167,7 +19224,13 @@ def _ap_outreach(st, today):
                 break
         lp = load_link_prospects() or {}
     status = load_statuses()
-    for p in [x for x in lp.get("prospects", []) if x.get("tier", 0) in (1, 2) and not x.get("draft")
+    from src.analysis import money_links as _ml
+    try:
+        _weak = _weak_money_pages()
+    except Exception as e:
+        _weak = []
+        notes.append(f"money-page order unavailable: {e}")
+    for p in [x for x in _ml.outreach_order(lp.get("prospects", []), _weak) if x.get("tier", 0) in (1, 2) and not x.get("draft")
               and not (status.get((x.get("domain") or "").lower()) or {}).get("status")]:
         if made >= ap.OUTREACH_PER_WEEK:
             break

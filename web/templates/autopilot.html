@@ -24,6 +24,7 @@ label.ap-t{margin-right:16px;font-size:13px;}
   </div>
   <div class="ap-card" id="rep"></div>
   <div class="ap-card" id="wdog"></div>
+  <div class="ap-card" id="money-links"></div>
   <div class="ap-card" id="outr"></div>
   <div class="ap-card" id="mqa"></div>
   <div class="ap-card"><div style="font-weight:800;">What it did</div><div id="ap-log"><p class="ap-sub">Loading…</p></div></div>
@@ -139,5 +140,26 @@ async function loadRep(p){ if(p) REP_P=p;
    ${(r.improvements||[]).length?r.improvements.slice(0,12).map(i=>`<div class="ap-row"><span>🔧</span><div>${e(i.what)}${i.times?' <span class="ap-sub">('+i.times+' times)</span>':''}<div class="ap-sub">${e(i.who)}</div></div></div>`).join(''):'<p class="ap-sub">Nothing repeated or blocked.</p>'}`;
 }
 loadRep();
+let ML_JOBS=[];
+async function loadMoneyLinks(){
+  let d; try{ d=await (await fetch('/api/money-links')).json(); }catch(x){ return; }
+  const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const w=d.weak||[]; ML_JOBS=d.blog_jobs||[];
+  let h=`<div style="font-weight:800;">Money pages that get internal links first</div>
+    <div class="ap-sub">Category pages Google already shows a lot (500+ times a month) at positions 7 to 15, with fewer than 30 internal links. The daily link step works on these before anything else, and outreach drafts point at them first.</div>`;
+  h+= w.length ? '<table style="width:100%;font-size:13px;margin-top:6px;border-collapse:collapse;"><tr style="text-align:left;color:#6b7280;font-size:12px;"><th>Page</th><th>Google position</th><th>Shown (28 days)</th><th>Internal links</th></tr>'+
+      w.map(x=>`<tr style="border-top:1px solid #f1f1f3;"><td style="padding:5px 0;">${E(x.path)}</td><td>#${x.position}</td><td>${(x.impressions||0).toLocaleString()}</td><td>${x.inlinks}</td></tr>`).join('')+'</table>'
+    : '<p class="ap-sub">None right now (or the evaluation has not run yet).</p>';
+  if(ML_JOBS.length){
+    h+=`<div style="font-weight:700;margin-top:10px;">Blog links for you to paste (${ML_JOBS.length})</div>
+      <div class="ap-sub">Governor can't write blog posts. Open the post in the admin, paste the line at the very end (HTML view), Save, then click Pasted.</div><ul style="margin:4px 0 0 18px;font-size:13px;">`+
+      ML_JOBS.map((j,i)=>`<li><b>${E(j.post)}</b> to ${E(j.product||j.sku)}<br><code style="font-size:12px;">${E(j.paste)}</code>
+        <button onclick="mlJob(${i},'pasted',this)">Pasted</button> <button onclick="mlJob(${i},'skipped',this)">Skip</button></li>`).join('')+'</ul>';
+  }
+  document.getElementById('money-links').innerHTML=h;
+}
+async function mlJob(i,status,b){ b.disabled=true; const key=(ML_JOBS[i]||{}).key;
+  await fetch('/api/popular/blog-job',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,status})}); loadMoneyLinks(); }
+loadMoneyLinks();
 </script>
 {% endblock %}
